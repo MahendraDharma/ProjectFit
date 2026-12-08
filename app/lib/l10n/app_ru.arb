@@ -8219,5 +8219,11 @@
   "metricDetailRangeShortYear": "Г",
   "@metricDetailRangeShortYear": {"description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."},
   "skeletonLoading": "Загрузка",
-  "@skeletonLoading": {"description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."}
+  "@skeletonLoading": {"description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."},
+  "fieldTextShow": "Показать",
+  "@fieldTextShow": {"description": "Button on a hidden text field (an access token) that shows what was typed."},
+  "fieldTextHide": "Скрыть",
+  "@fieldTextHide": {"description": "Button on a shown text field (an access token) that hides what was typed again."},
+  "devicesCouldNotRenameBand": "Не удалось переименовать браслет. Держите его рядом и попробуйте ещё раз.",
+  "@devicesCouldNotRenameBand": {"description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."}
 }

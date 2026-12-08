@@ -230,6 +230,10 @@ const _vitals = HomeVitals(
 );
 
 /// Everything, in the order the gallery lists it.
+// Gallery-only controllers: synthetic text, never a real address or token.
+final _galleryUrl = TextEditingController(text: 'https://example.ts.net:8771');
+final _galleryToken = TextEditingController(text: 'synthetic-token');
+
 void _galleryNoop(bool _) {}
 
 Map<String, Widget> galleryCases() => {...componentCases(), ...extraCases()};
@@ -896,6 +900,21 @@ Map<String, Widget> extraCases() => {
       'disclosure_closed': const Disclosure(
         title: 'Today in detail',
         children: [VitalChips(_vitals)],
+      ),
+      'field_text': FieldText(
+        controller: _galleryUrl,
+        label: 'Server address',
+        hint: 'https://machine.tailnet.ts.net:8771',
+      ),
+      'field_text_error': FieldText(
+        controller: _galleryUrl,
+        label: 'Server address',
+        errorText: 'Use your tailnet name, ending in .ts.net',
+      ),
+      'field_text_obscure': FieldText(
+        controller: _galleryToken,
+        label: 'Access token',
+        obscure: true,
       ),
       'skeleton': const Skeleton(),
       'skeleton_card': const Skeleton.card(),

@@ -32,6 +32,10 @@ class _PersonalServerScreenState extends State<PersonalServerScreen> {
   String? _note;
   bool _noteFailed = false;
 
+  /// The address's problem, written under the field rather than in the
+  /// result card at the top.
+  String? _urlError;
+
   @override
   void initState() {
     super.initState();
@@ -96,7 +100,9 @@ class _PersonalServerScreenState extends State<PersonalServerScreen> {
 
   Future<(String, bool)> _save(AppLocalizations? l) async {
     final problem = _urlProblem(l, _url.text);
-    if (problem != null) return (problem, true);
+    if (mounted) setState(() => _urlError = problem);
+    // Said under the field; an empty note draws no result card.
+    if (problem != null) return ('', true);
     final typed = _token.text.trim();
     await _sync.settings.save(
       baseUrl: _url.text.trim(),
@@ -229,16 +235,30 @@ class _PersonalServerScreenState extends State<PersonalServerScreen> {
                           : (v) => _run(() => _toggle(l, v)),
                     ),
                   ),
-                  _field(c, _url, l?.pserverUrl ?? 'Server address',
-                      hint: l?.pserverUrlHint ??
-                          'https://machine.tailnet.ts.net:8771',
-                      keyboard: TextInputType.url),
-                  _field(c, _token, l?.pserverToken ?? 'Access token',
-                      hint: cfg.hasToken
-                          ? (l?.pserverTokenSaved ??
-                              'A token is saved. Type a new one to replace it')
-                          : '',
-                      obscure: true),
+                  const SizedBox(height: S.x2),
+                  FieldText(
+                    controller: _url,
+                    label: l?.pserverUrl ?? 'Server address',
+                    hint: l?.pserverUrlHint ??
+                        'https://machine.tailnet.ts.net:8771',
+                    keyboard: TextInputType.url,
+                    autofillHints: const [AutofillHints.url],
+                    errorText: _urlError,
+                    onChanged: (_) {
+                      if (_urlError != null) setState(() => _urlError = null);
+                    },
+                  ),
+                  const SizedBox(height: S.x3),
+                  FieldText(
+                    controller: _token,
+                    label: l?.pserverToken ?? 'Access token',
+                    hint: cfg.hasToken
+                        ? (l?.pserverTokenSaved ??
+                            'A token is saved. Type a new one to replace it')
+                        : '',
+                    obscure: true,
+                  ),
+                  const SizedBox(height: S.x2),
                   SetRow(LucideIcons.save, C.green, l?.pserverSave ?? 'Save',
                       onTap: _busy ? null : () => _run(() => _save(l))),
                   SetRow(LucideIcons.plugZap, C.teal,
@@ -304,39 +324,6 @@ class _PersonalServerScreenState extends State<PersonalServerScreen> {
             ),
           ),
         ]),
-      ),
-    );
-  }
-
-  Widget _field(
-    BuildContext c,
-    TextEditingController ctl,
-    String label, {
-    String hint = '',
-    bool obscure = false,
-    TextInputType? keyboard,
-  }) {
-    final p = P.of(c);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: S.x2),
-      child: TextField(
-        controller: ctl,
-        obscureText: obscure,
-        autocorrect: false,
-        enableSuggestions: false,
-        keyboardType: keyboard,
-        style: F.body.copyWith(color: p.ink),
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: F.cap.copyWith(color: p.ink3),
-          hintText: hint.isEmpty ? null : hint,
-          hintStyle: F.cap.copyWith(color: p.ink3),
-          isDense: true,
-          enabledBorder:
-              UnderlineInputBorder(borderSide: BorderSide(color: p.field)),
-          focusedBorder:
-              UnderlineInputBorder(borderSide: BorderSide(color: p.ink2)),
-        ),
       ),
     );
   }

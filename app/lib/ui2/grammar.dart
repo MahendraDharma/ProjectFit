@@ -3056,3 +3056,119 @@ class Skeleton extends StatelessWidget {
     );
   }
 }
+
+/// A text field with its label above it, at least [S.tap] tall, a `P.field`
+/// outline, its problem written under it, and — when [obscure] — an eye that
+/// shows and hides what was typed.
+class FieldText extends StatefulWidget {
+  final TextEditingController controller;
+  final String label;
+  final String hint;
+
+  /// What is wrong with the value, under the field. Null: nothing.
+  final String? errorText;
+  final bool obscure;
+  final TextInputType? keyboard;
+  final Iterable<String>? autofillHints;
+  final ValueChanged<String>? onChanged;
+
+  const FieldText({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.hint = '',
+    this.errorText,
+    this.obscure = false,
+    this.keyboard,
+    this.autofillHints,
+    this.onChanged,
+  });
+
+  @override
+  State<FieldText> createState() => _FieldTextState();
+}
+
+class _FieldTextState extends State<FieldText> {
+  late bool _hidden = widget.obscure;
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final l = AppLocalizations.of(c);
+    final red = p.on(C.red);
+    OutlineInputBorder edge(Color color) => OutlineInputBorder(
+        borderRadius: R.rMd, borderSide: BorderSide(color: color));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(
+          child: Text(widget.label, style: F.cap.copyWith(color: p.ink2)),
+        ),
+        const SizedBox(height: S.x1),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: S.tap),
+          child: Semantics(
+            label: widget.label,
+            child: TextField(
+              controller: widget.controller,
+              obscureText: _hidden,
+              autocorrect: false,
+              enableSuggestions: false,
+              keyboardType: widget.keyboard,
+              autofillHints: widget.autofillHints,
+              onChanged: widget.onChanged,
+              style: F.body.copyWith(color: p.ink),
+              cursorColor: p.ink,
+              decoration: InputDecoration(
+                hintText: widget.hint.isEmpty ? null : widget.hint,
+                hintStyle: F.cap.copyWith(color: p.ink3),
+                hintMaxLines: 3,
+                errorText: widget.errorText,
+                errorStyle: F.cap.copyWith(color: red),
+                errorMaxLines: 4,
+                contentPadding: const EdgeInsets.symmetric(
+                    horizontal: S.x3, vertical: S.x3),
+                enabledBorder: edge(p.field),
+                focusedBorder: edge(p.ink2),
+                errorBorder: edge(red),
+                focusedErrorBorder: edge(red),
+                suffixIcon: widget.obscure
+                    ? IconButton(
+                        tooltip: _hidden
+                            ? (l?.fieldTextShow ?? 'Show')
+                            : (l?.fieldTextHide ?? 'Hide'),
+                        icon: Icon(
+                            _hidden ? LucideIcons.eye : LucideIcons.eyeOff,
+                            size: I.md,
+                            color: p.ink2),
+                        onPressed: () => setState(() => _hidden = !_hidden),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The bar at the bottom. [ok] goes away by itself; [error] stays until the
+/// user closes it, and takes a sentence written for a person — never an
+/// exception's text.
+abstract final class Toast {
+  static void ok(ScaffoldMessengerState? m, String text) =>
+      m?.showSnackBar(SnackBar(content: Text(text)));
+
+  static void error(ScaffoldMessengerState? m, String text) =>
+      m?.showSnackBar(SnackBar(
+        content: Text(text),
+        persist: true,
+        showCloseIcon: true,
+      ));
+
+  /// [ok] or [error], for a result that can go either way.
+  static void show(ScaffoldMessengerState? m, String text,
+          {required bool failed}) =>
+      failed ? error(m, text) : ok(m, text);
+}

@@ -1932,7 +1932,7 @@ Future<void> _syncRing(BuildContext c, String? family) async {
               'Could not reach the ring. It has to be nearby, and not '
                   'connected to another app.'),
         };
-  messenger?.showSnackBar(SnackBar(content: Text(message)));
+  Toast.show(messenger, message, failed: !ok);
 }
 
 /// Hold a session with the paired watch, now, because the user asked. There
@@ -1945,15 +1945,13 @@ Future<void> _syncCorosWatch(BuildContext c) async {
   messenger?.showSnackBar(SnackBar(content: Text(uiText(c, 'Syncing…'))));
   final ok = await CorosLink.instance.sync();
   if (!c.mounted) return;
-  messenger?.showSnackBar(SnackBar(
-    content: Text(ok
+  Toast.show(messenger, failed: !ok, ok
         ? (l?.devicesSynced ?? 'Synced.')
         // Its OWN string, not the ring's — `devicesCouldNotReachRing` names
         // the device in its text, and a watch synced through here is not one.
         : (l?.devicesCouldNotReachCorosWatch ??
             'Could not reach it. It has to be nearby, and not connected to '
-                'another app.')),
-  ));
+                'another app.'));
 }
 
 /// Hold a session with the paired watch, now, because the user asked: reopen
@@ -1974,14 +1972,12 @@ Future<void> _syncGarminWatch(BuildContext c, {bool ciq = false}) async {
   try {
     c.read<AppState>().bumpInsights();
   } catch (_) {}
-  messenger?.showSnackBar(SnackBar(
-    content: Text(ok
+  Toast.show(messenger, failed: !ok, ok
         ? (l?.devicesSynced ?? 'Synced.')
         // The device-neutral string: the ring's names a ring.
         : (l?.devicesCouldNotReachCorosWatch ??
             'Could not reach it. It has to be nearby, and not connected to '
-                'another app.')),
-  ));
+                'another app.'));
 }
 
 /// Drain the Ultrahuman ring, now, because the user asked. Same shape as
@@ -1995,13 +1991,11 @@ Future<void> _syncUltrahumanRing(BuildContext c) async {
       SnackBar(content: Text(l?.devicesSyncingTheRing ?? 'Syncing the ring…')));
   final ok = await UltrahumanLink.instance.sync();
   if (!c.mounted) return;
-  messenger?.showSnackBar(SnackBar(
-    content: Text(ok
+  Toast.show(messenger, failed: !ok, ok
         ? (l?.devicesSynced ?? 'Synced.')
         : (l?.devicesCouldNotReachRing ??
             'Could not reach the ring. It has to be nearby, and not connected '
-                'to another app.')),
-  ));
+                'to another app.'));
 }
 
 /// Drain the Mi Band, now, because the user asked. Same shape as
@@ -2015,12 +2009,10 @@ Future<void> _syncMiband(BuildContext c) async {
       SnackBar(content: Text(l?.devicesSyncing ?? 'Syncing')));
   final ok = await MiBand234Link.instance.sync();
   if (!c.mounted) return;
-  messenger?.showSnackBar(SnackBar(
-    content: Text(ok
+  Toast.show(messenger, failed: !ok, ok
         ? (l?.devicesSynced ?? 'Synced.')
         : 'Could not reach the band. It has to be nearby, and not '
-            'connected to another app.'),
-  ));
+            'connected to another app.');
 }
 
 /// Drain the watch, now, because the user asked: one bounded window (see
@@ -2032,14 +2024,12 @@ Future<void> _syncPebble(BuildContext c) async {
       SnackBar(content: Text(l?.devicesSyncing ?? 'Syncing')));
   final ok = await PebbleLink.instance.sync();
   if (!c.mounted) return;
-  messenger?.showSnackBar(SnackBar(
-    content: Text(ok
+  Toast.show(messenger, failed: !ok, ok
         ? (l?.devicesSynced ?? 'Synced.')
         // The device-neutral string.
         : (l?.devicesCouldNotReachCorosWatch ??
             'Could not reach it. It has to be nearby, and not connected to '
-                'another app.')),
-  ));
+                'another app.'));
 }
 
 /// Drain any other paired sensor family, now, because the user asked. Same
@@ -2053,13 +2043,11 @@ Future<void> _syncSensor(BuildContext c, Future<bool> Function() sync) async {
           Text(l?.devicesSyncingTheSensor ?? 'Syncing the sensor…')));
   final ok = await sync();
   if (!c.mounted) return;
-  messenger?.showSnackBar(SnackBar(
-    content: Text(ok
+  Toast.show(messenger, failed: !ok, ok
         ? (l?.devicesSynced ?? 'Synced.')
         : (l?.devicesCouldNotReachSensor ??
             'Could not reach the sensor. It has to be nearby, and not '
-                'connected to another app.')),
-  ));
+                'connected to another app.'));
 }
 
 /// Same as [_syncRing], for a paired Colmi ring — the "sync now" affordance
@@ -2073,13 +2061,11 @@ Future<void> _syncColmiRing(BuildContext c) async {
       SnackBar(content: Text(l?.devicesSyncingTheRing ?? 'Syncing the ring…')));
   final ok = await ColmiLink.instance.sync();
   if (!c.mounted) return;
-  messenger?.showSnackBar(SnackBar(
-    content: Text(ok
+  Toast.show(messenger, failed: !ok, ok
         ? (l?.devicesSynced ?? 'Synced.')
         : (l?.devicesCouldNotReachRing ??
             'Could not reach the ring. It has to be nearby, and not connected '
-                'to another app.')),
-  ));
+                'to another app.'));
 }
 
 /// Forget a paired sensor. Same promise as forgetting the band — the source
@@ -2181,12 +2167,14 @@ Future<void> _renameBand(BuildContext c, AppState app, String current) async {
     await app.renameStrap(name);
     messenger?.showSnackBar(
         SnackBar(content: Text(l?.devicesRenamedTo(name) ?? 'Renamed to $name')));
-  } catch (e) {
+  } catch (_) {
     // The write goes to the strap, so a dropped link loses it. Say that,
-    // rather than leaving the old name on screen with no explanation.
-    messenger?.showSnackBar(SnackBar(
-        content: Text(l?.devicesCouldNotRename(e.toString()) ??
-            'Could not rename the band: $e')));
+    // rather than leaving the old name on screen with no explanation — in
+    // words, not the exception's text — and keep it up until it is read.
+    Toast.error(
+        messenger,
+        l?.devicesCouldNotRenameBand ??
+            'Could not rename the band. Keep it close and try again.');
   }
 }
 

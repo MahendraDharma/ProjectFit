@@ -2849,5 +2849,11 @@
   "metricDetailRangeShortYear": "J",
   "@metricDetailRangeShortYear": {"description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."},
   "skeletonLoading": "Wird geladen",
-  "@skeletonLoading": {"description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."}
+  "@skeletonLoading": {"description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."},
+  "fieldTextShow": "Anzeigen",
+  "@fieldTextShow": {"description": "Button on a hidden text field (an access token) that shows what was typed."},
+  "fieldTextHide": "Ausblenden",
+  "@fieldTextHide": {"description": "Button on a shown text field (an access token) that hides what was typed again."},
+  "devicesCouldNotRenameBand": "Das Band konnte nicht umbenannt werden. Halte es in der Nähe und versuche es erneut.",
+  "@devicesCouldNotRenameBand": {"description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."}
 }
