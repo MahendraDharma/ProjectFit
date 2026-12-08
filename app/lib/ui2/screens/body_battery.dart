@@ -133,7 +133,7 @@ class _BodyBatteryScreenState extends State<BodyBatteryScreen> with RevisionRelo
     if (d == null) {
       return detailScaffold(c, title, const [
         SizedBox(height: S.x8),
-        Center(child: CircularProgressIndicator()),
+        Skeleton(),
       ]);
     }
     final loc = l?.localeName ?? 'en';

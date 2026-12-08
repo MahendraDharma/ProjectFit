@@ -260,7 +260,7 @@ class _JournalComposeState extends State<JournalCompose> {
                 sub: _date, onBack: () => Navigator.of(c).pop()),
             Expanded(
               child: _loading
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const Skeleton()
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x8),
                       children: [
@@ -918,7 +918,7 @@ class _WeightTrendState extends State<_WeightTrend> {
     if (_loading) {
       return detailScaffold(c, title, const [
         SizedBox(height: S.x8),
-        Center(child: CircularProgressIndicator()),
+        Skeleton(),
       ]);
     }
     final p = P.of(c);

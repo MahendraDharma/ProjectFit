@@ -897,6 +897,8 @@ Map<String, Widget> extraCases() => {
         title: 'Today in detail',
         children: [VitalChips(_vitals)],
       ),
+      'skeleton': const Skeleton(),
+      'skeleton_card': const Skeleton.card(),
       'material_text_button': Wrap(children: [
         TextButton(onPressed: () {}, child: const Text('Back to today')),
         TextButton(onPressed: () {}, child: const Text('Edit')),

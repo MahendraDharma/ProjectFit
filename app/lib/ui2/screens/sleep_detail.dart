@@ -548,7 +548,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     if (_loading && _d == null) {
       return _frame(c, title, const [
         SizedBox(height: S.x8),
-        Center(child: CircularProgressIndicator()),
+        Skeleton(),
       ]);
     }
 

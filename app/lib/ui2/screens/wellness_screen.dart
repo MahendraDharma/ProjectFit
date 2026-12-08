@@ -240,7 +240,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
     final l = AppLocalizations.of(c);
     if (widget.sleepPlanOnly) {
       return _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Skeleton()
           : _recovery(c);
     }
     final last = _breathing.isEmpty ? null : _breathing.first;
@@ -282,7 +282,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
               color: C.domMind),
           const SizedBox(height: S.x5),
           if (_loading)
-            const Center(child: CircularProgressIndicator())
+            const Skeleton()
           else ...[
             // Mind is the only tab here with something to START. The other
             // four are logs and reviews, and a "begin" card over a medication
@@ -1576,7 +1576,7 @@ class _JournalFindingsState extends State<JournalFindings> {
     if (_loading) {
       return detailScaffold(c, title, const [
         SizedBox(height: S.x8),
-        Center(child: CircularProgressIndicator()),
+        Skeleton(),
       ]);
     }
     final p = P.of(c);

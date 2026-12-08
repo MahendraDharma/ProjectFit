@@ -142,7 +142,7 @@ class _GarminStressScreenState extends State<GarminStressScreen> with RevisionRe
     if (d == null) {
       return detailScaffold(c, title, const [
         SizedBox(height: S.x8),
-        Center(child: CircularProgressIndicator()),
+        Skeleton(),
       ]);
     }
     final note = Text(

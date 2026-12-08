@@ -205,7 +205,7 @@ class _ReadinessDetailState extends State<ReadinessDetail> with RevisionReload {
     return detailScaffold(c, l?.readinessDetailTitle ?? 'Recovery', [
       if (_loading && _d == null) ...[
         const SizedBox(height: S.x8),
-        const Center(child: CircularProgressIndicator()),
+        const Skeleton(),
       ] else ...[
         if (live) ...dayNavRow(todayLabel(), _days, _goDay),
         // Where today's number came from, when the owner's primary-source

@@ -1971,7 +1971,7 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
         const SizedBox(height: S.x3),
         const DetectedActivitiesCard(),
         if (_loading)
-          const Center(child: CircularProgressIndicator())
+          const Skeleton()
         else if (_failed)
           StatusCard(
             l?.homeLoadFailedTitle ?? 'Today could not be read',

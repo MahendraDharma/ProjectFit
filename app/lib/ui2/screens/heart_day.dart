@@ -68,7 +68,7 @@ class _HeartRateDayScreenState extends State<HeartRateDayScreen> with RevisionRe
       if (v == null)
         const Padding(
           padding: EdgeInsets.only(top: S.x8),
-          child: Center(child: CircularProgressIndicator()),
+          child: Skeleton(),
         )
       else ...[
         DetailTiles([

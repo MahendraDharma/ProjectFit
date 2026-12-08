@@ -3001,3 +3001,58 @@ class NavBar extends StatelessWidget {
     );
   }
 }
+
+/// Loading placeholder: static `card2` blocks at roughly the shape of what is
+/// coming, so the content does not jump in under a spinner. There is no
+/// shimmer (nothing repeats); a screen reader hears one "Loading".
+///
+/// In a list it is as tall as its blocks; in a bounded box it fills the top
+/// of it and clips what does not fit.
+class Skeleton extends StatelessWidget {
+  /// The block heights, top to bottom.
+  final List<double> blocks;
+
+  const Skeleton({
+    super.key,
+    this.blocks = const [Ch.detail, Ch.card, Ch.card],
+  });
+
+  /// One card-sized block, for a card that is still loading.
+  const Skeleton.card({super.key}) : blocks = const [Ch.card];
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final column = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < blocks.length; i++)
+          Padding(
+            padding: EdgeInsets.only(
+                bottom: i == blocks.length - 1 ? 0 : S.cardGap),
+            child: Container(
+              height: blocks[i],
+              decoration:
+                  BoxDecoration(color: p.card2, borderRadius: p.cardRadius),
+            ),
+          ),
+      ],
+    );
+    return Semantics(
+      label: AppLocalizations.of(c)?.skeletonLoading ?? 'Loading',
+      child: ExcludeSemantics(
+        child: LayoutBuilder(
+          builder: (c, box) => box.hasBoundedHeight
+              ? ClipRect(
+                  child: OverflowBox(
+                    alignment: Alignment.topCenter,
+                    maxHeight: double.infinity,
+                    child: column,
+                  ),
+                )
+              : column,
+        ),
+      ),
+    );
+  }
+}

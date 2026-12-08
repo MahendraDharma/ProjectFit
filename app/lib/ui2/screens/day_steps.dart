@@ -309,7 +309,7 @@ class _DayStepsDetailState extends State<DayStepsDetail> with RevisionReload {
       ...dayNavRow(_day ?? d.day, d.days, _goDay),
       if (_loading && _d == null) ...[
         const SizedBox(height: S.x8),
-        const Center(child: CircularProgressIndicator()),
+        const Skeleton(),
       ] else if (d.spans.isEmpty)
         _absent(c, d)
       else ...[

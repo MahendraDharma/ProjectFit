@@ -104,7 +104,7 @@ class _MonthlyReportScreenState extends State<MonthlyReportScreen> {
         sub: l?.monthlyReportSub ?? 'Last 30 days against the 30 before', [
       if (rows == null) ...[
         const SizedBox(height: S.x8),
-        const Center(child: CircularProgressIndicator()),
+        const Skeleton(),
       ] else ...[
         for (final r in rows) ...[
           MonthlyRowTile(r),

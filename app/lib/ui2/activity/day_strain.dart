@@ -235,7 +235,7 @@ class _DayStrainDetailState extends State<DayStrainDetail> {
       [
         if (_loading && _d == null) ...[
           const SizedBox(height: S.x8),
-          const Center(child: CircularProgressIndicator()),
+          const Skeleton(),
         ] else ...[
           ...dayNavRow(_day ?? (day == null ? null : dayLabelOf(day)), _days, _goDay),
           ..._trace(p, l, d),
