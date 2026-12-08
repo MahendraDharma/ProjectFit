@@ -828,10 +828,11 @@ void main() {
         final db = await LocalDb.instance;
         expect(LocalDb.lastRebuild, isNull,
             reason: 'the ladder ran; no quarantine-and-rebuild');
-        expect(LocalDb.schemaVersion, 61);
+        // The ladder runs on past v61 to the current version.
+        expect(LocalDb.schemaVersion, greaterThanOrEqualTo(61));
         expect(
           (await db.rawQuery('PRAGMA user_version')).first.values.first,
-          61,
+          LocalDb.schemaVersion,
         );
         final cols = {
           for (final c in await db.rawQuery(
