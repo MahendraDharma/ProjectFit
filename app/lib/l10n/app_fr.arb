@@ -2702,5 +2702,9 @@
   "pserverRestore": "Restaurer depuis le serveur",
   "pserverRestoreNote": "Les données de ce téléphone sont perdues, ou vous avez restauré une ancienne sauvegarde ? « Restaurer depuis le serveur » retrouve les jours que garde votre serveur pour que l’app puisse les récupérer quand elle en a besoin. Rien n’est téléchargé avant cela.",
   "pserverRestoreDone": "{listed} sur le serveur : {restored} rajoutés, {known} déjà connus, {skipped} ignorés",
-  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}}
+  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}},
+  "bandFirmwareLabel": "Micrologiciel du bracelet",
+  "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
+  "bandFirmwareUnavailable": "Indisponible",
+  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."}
 }

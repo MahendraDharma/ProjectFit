@@ -2731,5 +2731,9 @@
   "pserverRestore": "Restaurar desde el servidor",
   "pserverRestoreNote": "¿Perdiste los datos de este teléfono o restauraste una copia antigua? «Restaurar desde el servidor» encuentra los días que guarda tu servidor para que la app pueda recuperarlos cuando los necesite. Hasta entonces no se descarga nada.",
   "pserverRestoreDone": "{listed} en el servidor: {restored} recuperados, {known} ya conocidos, {skipped} omitidos",
-  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}}
+  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}},
+  "bandFirmwareLabel": "Firmware de la banda",
+  "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
+  "bandFirmwareUnavailable": "No disponible",
+  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."}
 }

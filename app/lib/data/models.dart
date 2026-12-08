@@ -439,6 +439,11 @@ class DeviceState {
   /// into the transport layer.
   String? generation;
 
+  /// The band's firmware version as its HELLO reported it on this link
+  /// (gen5 `Gen5HelloInfo.firmwareVersion`, revision-1 layout only). Null
+  /// until one arrives, and on a band whose HELLO does not carry it.
+  String? firmware;
+
   DeviceState({this.connection = 'disconnected'});
 
   /// Back to "no band has ever connected this process".
@@ -466,6 +471,7 @@ class DeviceState {
     alarmEpoch = null;
     strapName = null;
     generation = null;
+    firmware = null;
     connection = 'disconnected';
     standardHrFallback = false;
     needsRepairGuide = false;

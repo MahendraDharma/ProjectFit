@@ -834,6 +834,10 @@ class HealthSource {
   /// is not a sync, and a multi-minute offload used to look identical to one.
   final bool syncing;
   final double? batteryPct;
+
+  /// The connected band's firmware, as its HELLO reported it. Null when not
+  /// connected or not reported; only the band's own row carries it.
+  final String? bandFirmware;
   final bool charging;
 
   /// The battery pack's own charge, while one sits on the band. Null when
@@ -885,6 +889,7 @@ class HealthSource {
     this.connected = false,
     this.syncing = false,
     this.batteryPct,
+    this.bandFirmware,
     this.charging = false,
     this.batteryPackPct,
     this.lastData,
@@ -980,6 +985,9 @@ List<HealthSource> liveSources(AppState app,
           connected: app.isConnected,
           syncing: app.syncingNow,
           batteryPct: app.device.batteryPct,
+          // Only while the link is up: a firmware from an earlier link may
+          // have been updated since.
+          bandFirmware: app.isConnected ? app.device.firmware : null,
           charging: app.device.charging ?? false,
           batteryPackPct: app.device.batteryPackPct,
           lastData: app.lastRecordAt,
@@ -2456,6 +2464,11 @@ class DeviceDetailView extends StatelessWidget {
                             onTap: onWearing),
                         Divider(color: p.line, height: 1),
                       ],
+                      SetRow(LucideIcons.cpu, C.blue,
+                          l?.bandFirmwareLabel ?? 'Band firmware',
+                          value: s.bandFirmware ??
+                              (l?.bandFirmwareUnavailable ?? 'Unavailable')),
+                      Divider(color: p.line, height: 1),
                       SetRow(LucideIcons.batteryMedium, C.green,
                           l?.devicesBattery ?? 'Battery',
                           value: battery == null ? '' : '${battery.round()}%',

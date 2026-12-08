@@ -16482,5 +16482,9 @@
   "pserverRestore": "Restore from server",
   "pserverRestoreNote": "Lost this phone’s data, or restored an older backup? Restore from server finds the days your server holds so the app can fetch them back when it needs them. Nothing is downloaded until then.",
   "pserverRestoreDone": "{listed} on the server: {restored} added back, {known} already known, {skipped} skipped",
-  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}}
+  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}},
+  "bandFirmwareLabel": "Band firmware",
+  "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
+  "bandFirmwareUnavailable": "Unavailable",
+  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."}
 }

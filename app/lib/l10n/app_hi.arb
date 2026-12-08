@@ -2702,5 +2702,9 @@
   "pserverRestore": "सर्वर से बहाल करें",
   "pserverRestoreNote": "इस फ़ोन का डेटा खो गया, या कोई पुराना बैकअप बहाल किया? सर्वर से बहाल करें आपके सर्वर पर रखे दिन ढूँढता है ताकि ज़रूरत पड़ने पर ऐप उन्हें वापस ला सके। तब तक कुछ भी डाउनलोड नहीं होता।",
   "pserverRestoreDone": "सर्वर पर {listed}: {restored} वापस जोड़े गए, {known} पहले से ज्ञात, {skipped} छोड़े गए",
-  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}}
+  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}},
+  "bandFirmwareLabel": "बैंड का फ़र्मवेयर",
+  "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
+  "bandFirmwareUnavailable": "उपलब्ध नहीं",
+  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."}
 }

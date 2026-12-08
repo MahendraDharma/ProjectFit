@@ -8197,5 +8197,9 @@
   "pserverRestore": "Восстановить с сервера",
   "pserverRestoreNote": "Данные этого телефона потеряны или вы восстановили старую резервную копию? «Восстановить с сервера» находит дни, которые хранит ваш сервер, чтобы приложение могло загрузить их обратно, когда они понадобятся. До тех пор ничего не скачивается.",
   "pserverRestoreDone": "На сервере: {listed}; добавлено обратно: {restored}, уже известно: {known}, пропущено: {skipped}",
-  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}}
+  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}},
+  "bandFirmwareLabel": "Прошивка браслета",
+  "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
+  "bandFirmwareUnavailable": "Недоступно",
+  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."}
 }

@@ -2827,5 +2827,9 @@
   "pserverRestore": "Vom Server wiederherstellen",
   "pserverRestoreNote": "Die Daten dieses Telefons verloren oder ein älteres Backup wiederhergestellt? „Vom Server wiederherstellen“ findet die Tage, die dein Server aufbewahrt, damit die App sie bei Bedarf zurückholen kann. Bis dahin wird nichts heruntergeladen.",
   "pserverRestoreDone": "{listed} auf dem Server: {restored} wieder hinzugefügt, {known} schon bekannt, {skipped} übersprungen",
-  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}}
+  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}},
+  "bandFirmwareLabel": "Firmware des Bands",
+  "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
+  "bandFirmwareUnavailable": "Nicht verfügbar",
+  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."}
 }

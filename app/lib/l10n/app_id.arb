@@ -853,5 +853,9 @@
   "pserverRestoreDone": "{listed} di server: {restored} ditambahkan kembali, {known} sudah dikenal, {skipped} dilewati",
   "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}},
   "investigateCvhrNoComparisonYet": "Belum ada cukup malam lama di belakang malam-malam terakhirmu untuk mengatakan apakah siklus detak jantung yang dihitung layar ini lebih tinggi dari biasanya.",
-  "@investigateCvhrNoComparisonYet": {"description": "Sentence: too few older nights exist yet to compare the recent heart-rate cycling against"}
+  "@investigateCvhrNoComparisonYet": {"description": "Sentence: too few older nights exist yet to compare the recent heart-rate cycling against"},
+  "bandFirmwareLabel": "Firmware gelang",
+  "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
+  "bandFirmwareUnavailable": "Tidak tersedia",
+  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."}
 }
