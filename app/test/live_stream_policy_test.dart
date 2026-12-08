@@ -229,4 +229,41 @@ void main() {
       );
     });
   });
+
+  test('a held IMU ON (gen4 drain running) still lets HR through, and the '
+      'bundle goes out once the hold lifts', () {
+    expect(
+      nextLiveStreamStep(applied: _off, desired: _both, holdImuOn: true),
+      LiveStreamStep.hrOn,
+    );
+    expect(
+      nextLiveStreamStep(
+          applied: _hrOnly, desired: _both, imuFresh: true, holdImuOn: true),
+      isNull,
+    );
+    expect(
+      nextLiveStreamStep(applied: _hrOnly, desired: _both, imuFresh: true),
+      LiveStreamStep.imuOn,
+    );
+  });
+
+  test('the night-optics owner is held by the drain like any IMU owner', () {
+    // ProjectFit's nightly red/IR recorder owns the gen4 high-rate bundle
+    // through the IMU intent, so a history offload holds its arm too: the
+    // drain is never silenced by the optical stream starting mid-burst.
+    final want = desiredLiveStreams(
+      const LiveStreamOwners(nightOptics: true),
+      gen5: false,
+      standardHrFallback: false,
+    );
+    expect(want.imu, isTrue);
+    expect(
+      nextLiveStreamStep(applied: _off, desired: want, holdImuOn: true),
+      isNull,
+    );
+    expect(
+      nextLiveStreamStep(applied: _off, desired: want),
+      LiveStreamStep.imuOn,
+    );
+  });
 }

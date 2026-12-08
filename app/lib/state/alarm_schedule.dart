@@ -219,7 +219,7 @@ DateTime alarmRearmFrom(DateTime now, int? firedEpoch) {
 /// Result of [armNextScheduledOccurrence]. [epoch] is the newly-armed unix
 /// instant, or null when nothing changed on the strap (no enabled day and
 /// already unarmed, the target already matches what's armed, or the write
-/// was refused/failed). [disabled] is true only when this call actively sent
+/// was refused/failed). [disabled] is true only when this call delivered
 /// DISABLE_ALARM because the schedule now has nothing enabled but the strap
 /// still held a live arm — the case a caller must clear its own
 /// persisted/optimistic epoch for.
@@ -244,7 +244,10 @@ Future<AlarmArmResult> armNextScheduledOccurrence({
     // an explicit cancel-all) must not leave the strap holding its last arm
     // forever — nothing else in this flow ever tells the band to give it up.
     if (currentArmedEpoch == null) return (epoch: null, disabled: false);
-    await engine.disableAlarm();
+    // Only report the disable once it reached the band: the caller clears
+    // the armed epoch on `disabled`, and with it gone this branch never
+    // runs again, so a failed write would leave the strap armed for good.
+    if (!await engine.disableAlarm()) return (epoch: null, disabled: false);
     return (epoch: null, disabled: true);
   }
   final epoch = next.millisecondsSinceEpoch ~/ 1000;
@@ -296,6 +299,27 @@ bool alarmArmsTonight(int? armedEpochSec, DateTime now) {
   if (at.isBefore(DateTime(now.year, now.month, now.day, 12))) return false;
   final endOfTonight = DateTime(now.year, now.month, now.day + 1, 12, 0);
   return at.isBefore(endOfTonight);
+}
+
+/// Whether the user's own weekly schedule has a wake alarm due tonight — an
+/// enabled slot whose next occurrence lands in the same "tonight" window
+/// [alarmArmsTonight] uses. False for someone who never set an alarm (every
+/// slot defaults to off) and for a night deliberately left off, e.g. Friday
+/// for a weekdays-only schedule. The 7pm "no alarm set for tonight" check is
+/// only meaningful when this is true: without it, it went off every evening
+/// for everyone who does not use the band alarm at all.
+///
+/// Searched from noon when [now] is earlier, so a still-ahead alarm THIS
+/// morning cannot shadow tomorrow morning's slot.
+bool scheduleExpectsAlarmTonight(
+  List<AlarmScheduleEntry> schedule,
+  DateTime now,
+) {
+  final noon = DateTime(now.year, now.month, now.day, 12);
+  final from = now.isBefore(noon) ? noon : now;
+  final next = nextAlarmOccurrence(schedule, from);
+  if (next == null) return false;
+  return alarmArmsTonight(next.millisecondsSinceEpoch ~/ 1000, now);
 }
 
 /// Whether the latch-failure safety notification should fire for [epoch]: the

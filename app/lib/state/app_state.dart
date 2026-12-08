@@ -3281,6 +3281,8 @@ class AppState extends ChangeNotifier {
         medDefs: meds.defs,
         medDosesToday: meds.doses,
         armedTonight: _alarmArmedTonight,
+        alarmExpectedTonight:
+            scheduleExpectsAlarmTonight(_schedule, DateTime.now()),
       );
       // The strap-buzz half of the medication reminder, off the SAME schedule
       // read the OS dose slots above were armed from — one read feeds both
@@ -4776,6 +4778,10 @@ class AppState extends ChangeNotifier {
     );
     await _loadAlarmSchedule();
     notifyListeners();
+    // The 7pm "no alarm set for tonight" check keys off the schedule: a night
+    // just switched off must not still be warned about, and one just switched
+    // on must be.
+    unawaited(_ensureRemindersScheduled());
     if (isConnected) await _armNextAlarmOccurrence();
   }
 
@@ -5045,6 +5051,9 @@ class AppState extends ChangeNotifier {
     _armAlarmGraceTimer(when);
     unawaited(_syncPhoneAlarm());
     notifyListeners();
+    // Nothing is scheduled now, so the 7pm "no alarm set for tonight" check
+    // armed earlier today must go too.
+    unawaited(_ensureRemindersScheduled());
   }
 
   /// (Re)arm the "grace window elapsed" timer. One helper so the grace
@@ -5179,7 +5188,12 @@ class AppState extends ChangeNotifier {
   /// in `alarm_schedule` can silently re-arm this on the next connect/sync.
   Future<void> disableAlarm() async {
     if (!isConnected) throw Exception('Connect to your strap first');
-    await engine.disableAlarm();
+    // A timed-out or dropped write leaves the alarm armed on the strap. Keep
+    // the schedule and epoch so the app still shows it (and the next sync can
+    // retry) instead of reporting a cancel the band never received.
+    if (!await engine.disableAlarm()) {
+      throw Exception("Couldn't reach your strap, so the alarm is still set");
+    }
     _savedAlarm = null;
     device.alarmEpoch = null;
     _alarm.disable();
@@ -5203,9 +5217,12 @@ class AppState extends ChangeNotifier {
   /// machine matches the raw ids so it stays dependency-free.
   void _handleAlarmEvent(int id, int ts) {
     // The strap stamps events on its own RTC; the alarm was armed at
-    // `when - driftSec` in that frame, so map back the same way.
+    // `when - driftSec` in that frame, so map back the same way. The fire time
+    // shown and persisted below must use this mapped value too, or a strap
+    // whose RTC never latched reports the alarm firing early/late by the drift.
+    final wallTs = ts + (engine.clockRef?.driftSec ?? 0);
     final effect = _alarm.onEvent(id, DateTime.now().millisecondsSinceEpoch,
-        tsSec: ts + (engine.clockRef?.driftSec ?? 0));
+        tsSec: wallTs);
     if (effect == null) return;
     switch (effect) {
       case AlarmEffect.confirmed:
@@ -5231,9 +5248,9 @@ class AppState extends ChangeNotifier {
         break;
       case AlarmEffect.fired:
         _log('[alarm] strap FIRED — EXECUTED (event $id) received.');
-        _alarmFiredAt = DateTime.fromMillisecondsSinceEpoch(ts * 1000);
+        _alarmFiredAt = DateTime.fromMillisecondsSinceEpoch(wallTs * 1000);
         unawaited(SharedPreferences.getInstance()
-            .then((p) => p.setInt('alarm_fired_at', ts))
+            .then((p) => p.setInt('alarm_fired_at', wallTs))
             .catchError((Object e) {
           _log('[alarm] persisting the fire time failed: $e');
           return false;
@@ -5292,9 +5309,14 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _notifyAlarmFired() async {
+    if (!_alarm.firedJustNow(DateTime.now().millisecondsSinceEpoch)) {
+      _log('[alarm] fire delivered late (stamped ${_alarm.firedTsSec}), '
+          'not notifying.');
+      return;
+    }
     try {
       await NotificationCenter.instance.emit(NotificationEvent(
-        dedupeKey: 'alarm_fired:${_alarm.firedAt ?? 0}',
+        dedupeKey: _alarm.firedNoticeKey,
         category: NotifCategory.reminders,
         priority: NotifPriority.critical,
         title: 'Alarm',
