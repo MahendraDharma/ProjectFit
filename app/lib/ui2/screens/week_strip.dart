@@ -49,10 +49,13 @@ class WeekStrip extends StatelessWidget {
         key: ValueKey('week-$label'),
         onTap: ok && !on ? () => onDay(label) : null,
         semanticLabel: dayNavLabel(label, l),
+        // A day with nothing recorded is a disabled control, said as one, not
+        // a faint number that only colour tells apart.
+        disabledLook: !ok && !on,
         child: Semantics(
           selected: on,
           child: Container(
-            width: S.x12,
+            width: S.tap,
             padding: const EdgeInsets.symmetric(vertical: S.x2),
             decoration: BoxDecoration(
               color: on ? p.ink : const Color(0x00000000),
@@ -63,9 +66,13 @@ class WeekStrip extends StatelessWidget {
                   maxLines: 1,
                   style: F.over.copyWith(color: on ? p.bg : p.ink3)),
               const SizedBox(height: S.x1),
+              // No data: struck through as well as dimmed, so the state is
+              // not carried by colour alone.
               Text('${d.day}',
                   style: F.n17.copyWith(
-                      color: on ? p.bg : (ok ? p.ink : p.ink3.withValues(alpha: .5)))),
+                      color: on ? p.bg : (ok ? p.ink : p.ink3),
+                      decoration: ok || on ? null : TextDecoration.lineThrough,
+                      decorationColor: p.ink3)),
             ]),
           ),
         ),
@@ -79,7 +86,7 @@ class WeekStrip extends StatelessWidget {
           reverse: true, // today (the last cell) starts in view
           child: Row(children: [
             for (final d in cells) Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 1),
+              padding: const EdgeInsets.symmetric(horizontal: S.touchGap / 2),
               child: cell(d),
             ),
           ]),

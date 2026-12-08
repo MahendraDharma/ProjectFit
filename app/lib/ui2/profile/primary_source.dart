@@ -67,9 +67,11 @@ class _PrimarySourceCardState extends State<PrimarySourceCard> {
             key: ValueKey('primary-source-${s.name}'),
             sub: sub,
             chevron: false,
+            // A radio group: each row says whether it is the current choice.
+            selected: s == _mode,
             trailing: s == _mode
-                ? Icon(LucideIcons.check, size: I.md, color: p.on(C.blue))
-                : const SizedBox(width: 18),
+                ? Icon(LucideIcons.check, size: I.sm, color: p.on(C.blue))
+                : const SizedBox(width: I.sm),
             onTap: () => _pick(s));
     return Column(
       key: const ValueKey('primary-source-card'),

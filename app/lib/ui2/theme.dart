@@ -448,6 +448,10 @@ class S {
   /// The minimum comfortable target, enforced inside `Pressable`. Apple HIG
   /// and WCAG 2.5.5 both land here.
   static const tap = 44.0;
+
+  /// The least space between two neighbouring tap targets. 44 pt targets
+  /// that touch are still mis-tapped; 8 is the platform guidance.
+  static const touchGap = x2;
 }
 
 /// ── ICON SIZES ── one family (Lucide), five steps and two illustrations ────

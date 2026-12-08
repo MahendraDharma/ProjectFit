@@ -66,11 +66,27 @@ class Pressable extends StatefulWidget {
   // guarantee, so the opt-out is gone and the seven visuals are unchanged —
   // only their hit boxes grew.
 
+  /// With no [onTap]: show the control as DISABLED — dimmed to .38 and
+  /// announced as not enabled — rather than as plain content. For a control
+  /// that is there but cannot be used right now (a day with nothing on it);
+  /// colour alone must not be what says so.
+  final bool disabledLook;
+
+  /// Passed to the semantics node: a tab, a day, a radio option that is the
+  /// current choice. Null says nothing either way.
+  final bool? selected;
+
+  /// Part of a set where exactly one is chosen (a radio group).
+  final bool inMutuallyExclusiveGroup;
+
   const Pressable({
     super.key,
     required this.child,
     this.onTap,
     this.semanticLabel,
+    this.disabledLook = false,
+    this.selected,
+    this.inMutuallyExclusiveGroup = false,
   });
 
   @override
@@ -96,12 +112,28 @@ class _PressableState extends State<Pressable> {
       ),
     );
     if (widget.onTap == null) {
-      return widget.semanticLabel == null
+      if (widget.disabledLook) {
+        return Semantics(
+          button: true,
+          enabled: false,
+          selected: widget.selected,
+          label: widget.semanticLabel,
+          child: Opacity(opacity: .38, child: out),
+        );
+      }
+      return widget.semanticLabel == null && widget.selected == null
           ? out
-          : Semantics(label: widget.semanticLabel, child: out);
+          : Semantics(
+              label: widget.semanticLabel,
+              selected: widget.selected,
+              child: out);
     }
     return Semantics(
       button: true,
+      enabled: true,
+      selected: widget.selected,
+      inMutuallyExclusiveGroup:
+          widget.inMutuallyExclusiveGroup ? true : null,
       label: widget.semanticLabel,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

@@ -249,7 +249,8 @@ class _Tab extends StatelessWidget {
         onTap: onTap,
         semanticLabel: domain.title(c),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
+          // Half the touch gap each side: neighbouring discs sit 8 pt apart.
+          padding: const EdgeInsets.symmetric(horizontal: S.touchGap / 2),
           child: AnimatedContainer(
             duration: motion(c, Motion.base),
             width: S.x12,

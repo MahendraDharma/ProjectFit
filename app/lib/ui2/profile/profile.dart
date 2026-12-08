@@ -36,6 +36,10 @@ class SetRow extends StatelessWidget {
   final bool danger, chevron;
   final VoidCallback? onTap;
 
+  /// One option of a radio group: announced as selected (or not) and as part
+  /// of a mutually exclusive set. Null for an ordinary settings row.
+  final bool? selected;
+
   /// Replaces the value and chevron (e.g. a [Switch]).
   final Widget? trailing;
 
@@ -51,6 +55,7 @@ class SetRow extends StatelessWidget {
       this.danger = false,
       this.chevron = true,
       this.trailing,
+      this.selected,
       this.onTap})
       : glyph = null;
 
@@ -62,7 +67,11 @@ class SetRow extends StatelessWidget {
       this.chevron = true,
       this.onTap})
       : icon = null,
-        trailing = null;
+        trailing = null,
+        selected = null;
+
+  /// The icon disc: 36 pt, named rather than a literal.
+  static const _disc = S.x8 + S.x1;
 
   @override
   Widget build(BuildContext c) {
@@ -71,12 +80,14 @@ class SetRow extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       semanticLabel: sub.isEmpty ? title : '$title. $sub',
+      selected: selected,
+      inMutuallyExclusiveGroup: selected != null,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: S.x3),
         child: Row(children: [
           Container(
-            width: 36,
-            height: 36,
+            width: _disc,
+            height: _disc,
             alignment: Alignment.center,
             decoration: BoxDecoration(
                 color: p.wash(accent, strength: 1.4), shape: BoxShape.circle),
