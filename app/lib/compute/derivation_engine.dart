@@ -429,7 +429,7 @@ import 'vendor_sleep.dart';
 // shifted event_kind/event_payload) — the importer read columns by name so it
 // never misparsed, but it dropped `steps` into its default branch and every
 // imported day reported steps = 0 while the band had actually counted them
-// (2,572 over the 3.5 h in the MahendraDharma/Project-Fit#160 export). The counter is now
+// (2,572 over the 3.5 h in the OpenStrap/edge#160 export). The counter is now
 // differenced into contiguous runs and written to `live_coverage`, the same
 // table the live 100 Hz pedometer uses, so imported and live days count steps
 // identically and the 1 Hz estimate still cannot double-count those minutes.

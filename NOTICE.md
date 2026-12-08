@@ -13,11 +13,22 @@ ProjectFit is a modified version of [OpenStrap](https://github.com/OpenStrap):
 | `packages/protocol/` | `OpenStrap/protocol` | `89080bcfac7767b3a871fd3a7d9307f5f30dad26` |
 | `packages/analytics/` | `OpenStrap/analytics` | `77fe373eb819fda235f80610e898a4bc20a7a249` |
 
-Copyright (c) 2026 OpenStrap and its contributors. Licensed under AGPL-3.0.
+Copyright (c) 2026 OpenStrap and its contributors.
 
-The upstream `edge` code was MIT-licensed up to commit
-`1140dac1508397ad9ccd2c36396b7209d30044c4` and AGPL-3.0 after it. ProjectFit is based on
-a later commit, so the AGPL-3.0 applies.
+Licenses of the imported code:
+
+- `app/`: the upstream `edge` code was MIT-licensed up to commit
+  `1140dac1508397ad9ccd2c36396b7209d30044c4` and AGPL-3.0 after it. ProjectFit is based
+  on a later commit, so the AGPL-3.0 applies.
+- `packages/protocol/` and `packages/analytics/`: imported before those repositories
+  were relicensed from MIT to AGPL-3.0 (`OpenStrap/protocol` dba7856, `OpenStrap/analytics`
+  a1ccc53; the import bases above do not contain them, and their LICENSE files are MIT).
+  The code as imported therefore stays available under the MIT License (Copyright (c)
+  2026 OpenStrap). Upstream changes ported into these packages afterwards come from the
+  AGPL-3.0 versions and are AGPL-3.0, as is ProjectFit as a whole.
+
+Upstream commits ported after the import (repository and hash for each, including the
+ones adapted rather than copied) are listed in `docs/UPSTREAM_PORTS.md`.
 
 Changes made in ProjectFit (see the git history for every change):
 

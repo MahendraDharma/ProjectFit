@@ -1,4 +1,4 @@
-// Regression tests for NOOP CSV schema drift (MahendraDharma/Project-Fit#160).
+// Regression tests for NOOP CSV schema drift (OpenStrap/edge#160).
 //
 // NOOP shipped a schema change that these tests pin:
 //   • `band_sleep_state` INSERTED at index 15, shifting event_kind/event_payload

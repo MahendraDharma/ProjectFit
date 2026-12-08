@@ -1,4 +1,4 @@
-// Importing a `.noopbak` full backup (MahendraDharma/Project-Fit#160, #199).
+// Importing a `.noopbak` full backup (OpenStrap/edge#160, #199).
 //
 // A `.noopbak` is a ZIP around NOOP's own GRDB SQLite database, and on iOS it is
 // the only export NOOP offers — so the CSV-only importer left every iOS migrant
