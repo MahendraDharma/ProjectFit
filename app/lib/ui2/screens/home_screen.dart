@@ -2122,7 +2122,10 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
-            onPressed: () => _goDay(todayLabel()),
+            onPressed: () {
+              Haptic.selection.play();
+              _goDay(todayLabel());
+            },
             child: Text(l?.homeBackToToday ?? 'Back to today'),
           ),
         ),

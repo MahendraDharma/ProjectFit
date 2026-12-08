@@ -466,7 +466,10 @@ class AlarmScreenView extends StatelessWidget {
                       value: untilDoubleTap,
                       onChanged: onUntilDoubleTap == null
                           ? null
-                          : (v) => onUntilDoubleTap!(v),
+                          : (v) {
+                              Haptic.selection.play();
+                              onUntilDoubleTap!(v);
+                            },
                     ),
                   ),
                   SetRow(
@@ -480,8 +483,12 @@ class AlarmScreenView extends StatelessWidget {
                     onTap: () => onPhoneSound?.call(!phoneSound),
                     trailing: Switch(
                       value: phoneSound,
-                      onChanged:
-                          onPhoneSound == null ? null : (v) => onPhoneSound!(v),
+                      onChanged: onPhoneSound == null
+                          ? null
+                          : (v) {
+                              Haptic.selection.play();
+                              onPhoneSound!(v);
+                            },
                     ),
                   ),
                   SetRow(

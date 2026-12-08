@@ -36,6 +36,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/journal_fields.dart' show formatMinuteOfDay;
@@ -44,6 +45,29 @@ import 'charts.dart';
 import 'scroll_hint.dart';
 import 'theme.dart';
 import 'trend.dart';
+
+/// ── HAPTICS ── a tap you can feel, for the few taps that should be felt ──
+///
+/// [selection] is the light tick of moving between options (a tab, a day, a
+/// range chip, a scrubber step); [confirm] is a firmer tap for an action that
+/// did something (the quick-add +, a saved log, a confirmed delete). Most taps
+/// are neither: a haptic on every press stops meaning anything.
+enum Haptic {
+  none,
+  selection,
+  confirm;
+
+  void play() {
+    switch (this) {
+      case Haptic.none:
+        return;
+      case Haptic.selection:
+        HapticFeedback.selectionClick();
+      case Haptic.confirm:
+        HapticFeedback.lightImpact();
+    }
+  }
+}
 
 /// ── PRESSABLE ── the only gesture primitive in lib/ui2 ────────────────────
 ///
@@ -79,6 +103,9 @@ class Pressable extends StatefulWidget {
   /// Part of a set where exactly one is chosen (a radio group).
   final bool inMutuallyExclusiveGroup;
 
+  /// Played on each tap, before [onTap]. None by default.
+  final Haptic haptic;
+
   const Pressable({
     super.key,
     required this.child,
@@ -87,6 +114,7 @@ class Pressable extends StatefulWidget {
     this.disabledLook = false,
     this.selected,
     this.inMutuallyExclusiveGroup = false,
+    this.haptic = Haptic.none,
   });
 
   @override
@@ -137,7 +165,12 @@ class _PressableState extends State<Pressable> {
       label: widget.semanticLabel,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
+        onTap: widget.haptic == Haptic.none
+            ? widget.onTap
+            : () {
+                widget.haptic.play();
+                widget.onTap!();
+              },
         onTapDown: (_) => setState(() => _down = true),
         onTapUp: (_) => setState(() => _down = false),
         onTapCancel: () => setState(() => _down = false),
@@ -220,8 +253,14 @@ class Scrubber extends StatelessWidget {
       // states where it IS gives no feedback for the action it just performed.
       increasedValue: describe(up),
       decreasedValue: describe(down),
-      onIncrease: () => onChanged(up),
-      onDecrease: () => onChanged(down),
+      onIncrease: () {
+        Haptic.selection.play();
+        onChanged(up);
+      },
+      onDecrease: () {
+        Haptic.selection.play();
+        onChanged(down);
+      },
       child: LayoutBuilder(
         builder: (_, box) {
           final w = box.maxWidth;
@@ -2027,7 +2066,11 @@ Future<bool> confirmRemove(
               uiText(s, remove),
               icon: LucideIcons.trash2,
               color: C.red,
-              onTap: () => Navigator.of(s).pop(true),
+              onTap: () {
+                // The one tap in the app that destroys something: felt.
+                Haptic.confirm.play();
+                Navigator.of(s).pop(true);
+              },
             ),
             const SizedBox(height: S.x3),
             BigButton(
@@ -2144,6 +2187,8 @@ class _SubTabsState extends State<SubTabs> {
                     final on = i == index && !off;
                     return Pressable(
                       key: _keys.putIfAbsent(i, () => GlobalKey()),
+                      // A tick when the choice changes; none on a re-tap.
+                      haptic: i == index ? Haptic.none : Haptic.selection,
                       onTap: off ? null : () => widget.onTap(i),
                       // `Pressable` drops `Semantics(button: true)` when `onTap` is
                       // null, so without this a screen reader announced a disabled

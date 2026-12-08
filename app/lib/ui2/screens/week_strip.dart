@@ -48,6 +48,7 @@ class WeekStrip extends StatelessWidget {
       return Pressable(
         key: ValueKey('week-$label'),
         onTap: ok && !on ? () => onDay(label) : null,
+        haptic: Haptic.selection,
         semanticLabel: dayNavLabel(label, l),
         // A day with nothing recorded is a disabled control, said as one, not
         // a faint number that only colour tells apart.

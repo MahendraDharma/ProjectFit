@@ -211,6 +211,7 @@ class _TabBar extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: S.x1),
                     child: Pressable(
                       onTap: onQuickAdd,
+                      haptic: Haptic.confirm,
                       semanticLabel: l?.navQuickAdd ?? 'Log or start something',
                       child: Container(
                         width: S.x12,
@@ -247,6 +248,7 @@ class _Tab extends StatelessWidget {
       selected: on,
       child: Pressable(
         onTap: onTap,
+        haptic: on ? Haptic.none : Haptic.selection,
         semanticLabel: domain.title(c),
         child: Padding(
           // Half the touch gap each side: neighbouring discs sit 8 pt apart.

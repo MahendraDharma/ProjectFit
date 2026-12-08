@@ -201,6 +201,8 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
       _writing = false;
       rethrow;
     }
+    // Saved: a confirming tap as the sheet closes.
+    Haptic.confirm.play();
     if (mounted) Navigator.of(context).pop(true);
   }
 
