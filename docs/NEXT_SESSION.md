@@ -17,7 +17,8 @@ State at the end of the last session, and what to pick up.
 ## State
 - CI (`test.yml`) is green on `main`. Superseded runs are cancelled only on PRs.
 - Tests: protocol 672, analytics 824, app 6178 (`flutter test`, Flutter 3.41.6), all green on
-  2026-11-03 before v0.21.0.
+  2026-11-03 before v0.21.0. App on 2026-12-08 (Mac, full run, 32 min): +6317 ~26 -3: the owner's
+  `ios_ask_plist_test` plus the two load-sensitive `lowres_validation_test` cases below.
 - DB schema v61 (v60: the parallel Garmin lane tables; v61: `archive_upload` for Personal Server
   Mode), `kAlgoVersion` 113. Garmin phase C (WHOOP / Garmin / average display choice) added no
   schema. Parity status is in `docs/WHOOP_PARITY.md`.
@@ -68,6 +69,13 @@ AltServer fail on Apple's October 2026 login block (`-80045`); see `docs/IOS_SID
   adapter tests' `_drive` helpers (miband234, miscale, ultrahuman, oura, garmin) use the same
   spin-count shape and then swallow a 2 s timeout; none has failed yet, but a loaded run that
   overshoots would return partial results. Same fix if one ever does.
+
+- `lowres_validation_test` "subject 0: the 1 Hz reference" hit its 4-minute timeout in the
+  2026-12-08 full run on the Mac, and "every low-res method sits inside the band…" then failed on
+  the missing subject (colmi/sleep_window/hr_5min MAE 30.48 vs band 30). The file passes alone
+  (37/37, 10.5 min) and passed in the previous full run; no derivation code changed. If it
+  recurs, the per-subject timeout needs headroom (or the band test should skip a subject whose
+  reference did not finish rather than fail on the band).
 
 ## Android and website (2026-11-01)
 - `android-release.yml` builds the APK (ubuntu, Flutter 3.41.6) and attaches `ProjectFit.apk` to a
@@ -307,14 +315,31 @@ priority) and notifications 2011/2012 fire 24 h and 3 h before. App Store builds
   (lane series, per-point `src`). Tags: Home rings and HR/steps/energy cards, Recovery screen,
   MetricDetail caption (`sourceChoiceLine`). Coach `get_today` and the morning briefing carry the
   text tag; CSV gets `daily_by_source` (only written when the lane has days).
-- Not routed, on purpose: Apple Health / Health Connect writers (still WHOOP-derived values), the
-  per-night sleep read (stages/timestamps), `garmin_style.dart` on-read scores, the old daily CSV.
-  Widgets/watch get the resolved `getToday` numbers without a tag.
-- Open decisions for the owner: (1) should Health writers follow the choice; (2) should widgets
-  and the watch show a tag; (3) Garmin-style Body Battery / all-day stress / Sleep Score vs the
-  watch's own (not part of `daySourceValues` today); (4) the provisional (still finishing) recovery
-  stays WHOOP's; (5) `kSourceMetrics` keeps `steps` / `calories_total` device-only, so the band's
-  value comes from the displayed payload, not the row.
+- Not routed, on purpose: Apple Health / Health Connect writers, the per-night sleep read
+  (stages/timestamps), the old daily CSV.
+- **Policy (owner, 2026-12-08): external health stores get one consistent source.** The Apple
+  Health / Health Connect writers stay WHOOP-derived (`health_export.dart` reads `day_result`)
+  whatever the display choice, so a store never holds a mix of band and watch days, and flipping
+  the choice never rewrites history there.
+- **Widgets and the Watch (follow-up, 2026-12-08)**: compact tag only when the shown number is not
+  WHOOP's: `G` (Garmin, ours or the watch's own) or `Avg`. Keys `ring_{recovery,strain,sleep}_src`,
+  `hrv_src`, `rhr_src` (App Group, in the change-gate fingerprint), from
+  `WidgetService.compactSourceTag`. WHOOP mode and fallbacks to WHOOP write `''`, so the WHOOP
+  output is byte-identical. iOS: the tag sits on the ring's sub line (circular lock-screen label
+  becomes `RCV·G`; inline/rectangular text gets ` · G`); Watch app titles/hero; Android providers
+  the same way. There are no watch complications. Kotlin was not compiled locally (no Android SDK
+  on the Mac); Swift typechecks.
+- **On-read Garmin-style scores (follow-up, 2026-12-08)**: Body Battery and all-day stress take the
+  choice too, with the watch's own numbers as the Garmin side (`daySourceRead` rows `body_battery`
+  (last) / `stress` (mean)): `resolveOnReadScore` in `source_choice.dart`, rules `body_battery` /
+  `all_day_stress` (unrounded mean). Cards show the tag, and when the headline is not ours a
+  caption says the chart is still our estimate. The Sleep Score has no Garmin counterpart (the
+  watch sends none): outside WHOOP mode it is labelled "WHOOP · no Garmin equivalent"
+  (`noCounterpartSource`). Derivation and `kAlgoVersion` unchanged.
+- Open decisions for the owner: (1) the provisional (still finishing) recovery stays WHOOP's;
+  (2) `kSourceMetrics` keeps `steps` / `calories_total` device-only, so the band's value comes from
+  the displayed payload, not the row; (3) the Sleep Score card labels by mode alone (it does not
+  check whether the watch had that day).
 - Tests: `test/source_choice_test.dart` (resolver per mode, fallbacks and labels, averaged scores,
   WHOOP identity, setting persistence, option hidden without Garmin, repository round trip on a
   synthetic WHOOP + watch day).
@@ -332,10 +357,43 @@ priority) and notifications 2011/2012 fire 24 h and 3 h before. App Store builds
 - Server: victus `~/projectfit-server/server.py`, service `projectfit-server`,
   `https://victus.tail05ccdb.ts.net:8771` (tailnet only, never Funnel). The app prefixes device ids
   with `d_` on the wire (the primary band's id is empty, which the server refuses).
-- Open: the server has no list endpoint, so a phone that loses its database cannot discover
-  what it pruned (the bucket state lives only in the local `archive_upload` table); a full
-  `.db` backup taken after pruning lacks the pruned buckets. Re-deriving archived history (the
-  follow-up `substrate_archive.dart` describes) must call `PersonalServerSync.ensureLocal` first.
+- **Recovery path (2026-12-08)**: every PUT carries `X-Meta` (base64 JSON). Substrate: `{v, kind,
+  substrate: <every substrate_archive column but the blob>, uploaded_at}`; raw: `{v, kind,
+  src_version, day_sig, uploaded_at, tz_offset_min}`. Profile › Your data › Personal server ›
+  **Restore from server** lists the server (`GET /v1/archive/<kind>/` → devices,
+  `GET /v1/archive/<kind>/<device>/` → items with sha256, bytes, stored_at, meta) and rebuilds
+  pruned `archive_upload` rows, so `ensureLocal` fetches them back on demand. Ids without `d_` are
+  ignored; substrate buckets uploaded before X-Meta cannot be restored (counted as skipped); a v1
+  server answers `no_listing`. Needs the mode configured (URL + token).
+- **Server v2** (victus only, **not in this repository**: there is no `server/` convention here):
+  `~/projectfit-server/server.py` (stdlib, atomic writes, bearer auth, 127.0.0.1 behind tailnet-only
+  `tailscale serve`), `/v1/health` → `{"ok": true, "version": 2}`. Sidecar stores `stored_at` and
+  `meta` (X-Meta ≤ 8 KiB, must be a JSON object, else 400); GET/HEAD echo `X-Meta`; DELETE removes an
+  emptied device dir. Tests `~/projectfit-server/test_server.py` (11). Backups of v1:
+  `server.py.bak-20261208`, `test_server.py.bak-20261208`. Synthetic smoke (device `smoke-test`,
+  random bytes) passed through the tailnet and left nothing behind. Header names arrive
+  case-canonicalized through Tailscale: read them case-insensitively.
+- Still open: a full `.db` backup taken after pruning lacks the pruned buckets until Restore is
+  run. Re-deriving archived history (the follow-up `substrate_archive.dart` describes) must call
+  `PersonalServerSync.ensureLocal` first.
+
+## Translations (2026-12-08)
+- All Personal Server and source-choice strings (F0, phase C and the follow-ups) are in all eight
+  shipped locales: de, en, es, fr, hi, id, ru, zh, with placeholder metadata copied from `app_en.arb`.
+  The rest of de/es/fr/hi/zh is still the OpenStrap set (≈ 2600 of 3849 keys) and falls back to
+  English; id is partial; ru is complete.
+
+## Tests fixed (2026-12-08)
+- `garmin_lane_test` "a settled lane day is not derived again; a forced one is": not a regression
+  (≈ 24 s in isolation both before and after phase C; phase C touched no derivation code). It ran
+  past the 30 s default under a loaded full run; it now has the 2-minute timeout the other
+  derivation tests use.
+- `health_workout_export_delete_gate_test` "a failed delete does not write a duplicate": the test
+  was host-dependent, not the app. `HealthExporter.isApple` follows `Platform`, and the test VM on a
+  Mac reports macOS, so the group exercised the Apple Health reading (a false delete is the
+  documented empty-range answer, so the workout is written: correct). It failed on Macs only, never
+  on CI (ubuntu). A `debugIsApple` seam now pins each path, with a test for each.
+- `ios_ask_plist_test` still fails locally because of the owner's uncommitted `app/ios` changes.
 
 ## Open work, in order
 1. Restyle the detail screens to match the v3 Home.

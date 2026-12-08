@@ -112,7 +112,10 @@ bawah), ProjectFit meminta data baru dari jam. Hasilnya muncul di kartu
   rata-rata keduanya, termasuk skor; satu sisi saja bila sisi lain kosong, dan diberi label.
   Setiap angka yang terpengaruh diberi label kecil (WHOOP / Garmin / Jam Garmin / Rata-rata).
   Tidak ada yang dihitung ulang atau disimpan ulang; aturan lengkap di docs/ARCHITECTURE.md §4.3
-  dan `app/lib/data/source_choice.dart`.
+  dan `app/lib/data/source_choice.dart`. Widget dan aplikasi Watch menulis `G` / `Avg` di samping
+  angka yang bukan milik WHOOP. Body Battery dan stres jam sendiri menjadi sisi Garmin untuk kartu
+  Body Battery / stres sepanjang hari; Sleep Score tidak punya padanan di jam. Apple Health / Health
+  Connect tetap menerima angka WHOOP saja (satu sumber yang konsisten).
 - Jalur Bluetooth langsung yang lama (`ble/garmin_link.dart`) otomatis tidak
   dipakai begitu jam disambungkan lewat Connect IQ, karena jalur itu harus
   merebut saluran jam dari Garmin Connect.

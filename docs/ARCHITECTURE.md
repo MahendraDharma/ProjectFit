@@ -221,12 +221,22 @@ tersentuh pilihan ini diberi label sumbernya.
   cincin Home, kartu HR/langkah/energi Home, layar Pemulihan, dan keterangan di bawah grafik
   MetricDetail. Konteks coach (`todayHeadlineOf` → `get_today`) dan briefing pagi membawa label
   teks; ekspor CSV mendapat set `daily_by_source` (hanya bila jalur Garmin punya hari).
-- **Sengaja tidak dirutekan**: penulis Apple Health / Health Connect (`health_export.dart` membaca
-  `day_result` langsung, tetap angka WHOOP — keputusan terbuka pemilik), layar per-malam
-  (`getDaySleepV2`: tahap & stempel waktu), skor gaya Garmin yang dihitung saat dibaca
-  (`garmin_style.dart`: Body Battery, stres sepanjang hari, Sleep Score), widget/komplikasi
-  (menerima angka yang sudah diresolusi lewat `getToday`, tanpa label — ruangnya tidak ada),
-  dan set CSV harian yang lama (tetap `metric_series`).
+- **Sengaja tidak dirutekan**: penulis Apple Health / Health Connect, layar per-malam
+  (`getDaySleepV2`: tahap & stempel waktu), dan set CSV harian yang lama (tetap `metric_series`).
+- **Kebijakan penyimpanan kesehatan eksternal (pemilik, 2026-12-08): satu sumber yang konsisten.**
+  `health_export.dart` membaca `day_result` langsung dan tetap menulis angka WHOOP apa pun pilihan
+  tampilannya, supaya Apple Health / Health Connect tidak pernah berisi campuran hari band dan hari
+  jam, dan membalik pilihan tidak menulis ulang riwayat di sana.
+- **Widget dan Watch**: label ringkas hanya bila angka yang tampil bukan milik WHOOP: `G` (Garmin)
+  atau `Avg` (rata-rata), dari `WidgetService.compactSourceTag` ke kunci App Group
+  `ring_*_src` / `hrv_src` / `rhr_src`. Mode WHOOP dan cadangan ke WHOOP menulis string kosong, jadi
+  keluaran WHOOP identik. Tidak ada komplikasi jam.
+- **Skor gaya Garmin yang dihitung saat dibaca** (`garmin_style.dart`): Body Battery dan stres
+  sepanjang hari ikut pilihan, dengan angka jam sendiri (baris `body_battery` / `stress` dari
+  `daySourceRead`) sebagai sisi Garmin (`resolveOnReadScore`); grafiknya tetap estimasi kita dan
+  diberi keterangan. Sleep Score tidak punya padanan Garmin (jam tidak mengirimnya): di luar mode
+  WHOOP diberi label "WHOOP · tidak ada padanan Garmin" (`noCounterpartSource`). Penurunan dan
+  `kAlgoVersion` tidak berubah.
 
 ---
 
@@ -323,6 +333,13 @@ kehilangan apa pun.
   terjangkau = perilaku sama seperti bucket hilang hari ini.
 - **Hapus hari oleh pengguna** tetap berlaku di server: bucket yang hanya ada di server ditandai,
   lalu putaran berikutnya mengambil, memotong, dan mengunggah ulang (atau `DELETE`).
+- **Pemulihan (server v2):** tiap `PUT` membawa `X-Meta` (JSON base64: kolom `substrate_archive`
+  selain blob, atau `src_version` / `day_sig` / `tz_offset_min` untuk raw) yang disimpan server di
+  sidecar. *Pulihkan dari server* membaca daftar (`GET /v1/archive/<kind>/` dan
+  `/v1/archive/<kind>/<device>/`) dan membangun ulang baris `archive_upload` yang sudah di-prune,
+  sehingga HP yang kehilangan database bisa mengambil kembali bucket-nya saat dibutuhkan. Bucket
+  substrate yang diunggah sebelum `X-Meta` tidak bisa dipulihkan. Kode server tidak ada di
+  repositori ini (hanya di victus).
 
 ---
 
