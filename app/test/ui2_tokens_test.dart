@@ -169,6 +169,49 @@ void main() {
             'I.xl 32, I.hero, I.display).\n\n${hits.join('\n')}');
   });
 
+  test('no text colour faded with an alpha outside the measured cases', () {
+    // A text colour at alpha is a contrast nobody measured: the colour that
+    // reaches the screen depends on whatever is behind it. Text greys come
+    // from P.ink2 / P.ink3, which the contrast test solves. The allowed files
+    // draw on a fixed dark or inverted ground they own, measured at >= 8:1
+    // (start card, the detail hero) or on a share image, not the app UI.
+    const allow = {
+      'lib/ui2/screens/start_card.dart',
+      'lib/ui2/screens/detail_v4.dart',
+      'lib/ui2/activity/poster.dart',
+      'lib/ui2/activity/instagram.dart',
+    };
+    final faded = RegExp(
+        r'(?<![\w])color:\s*[\w.]+(?:\([^()]*\))?\.withValues\(\s*alpha:');
+    final hits = <String>[];
+    for (final f in files) {
+      final rel = f.path.replaceFirst(RegExp(r'^\./'), '');
+      if (rel == _tokenFile || allow.contains(rel)) continue;
+      final code = codeLines(f.readAsStringSync()).join('\n');
+      for (final m
+          in RegExp(r'(?:\.copyWith|(?<![\w.])TextStyle)\(').allMatches(code)) {
+        var depth = 0;
+        var end = m.end - 1;
+        for (var i = m.end - 1; i < code.length; i++) {
+          final ch = code[i];
+          if (ch == '(') depth++;
+          if (ch == ')' && --depth == 0) {
+            end = i;
+            break;
+          }
+        }
+        final call = code.substring(m.start, end + 1);
+        if (faded.hasMatch(call)) {
+          final line = '\n'.allMatches(code.substring(0, m.start)).length + 1;
+          hits.add('$rel:$line  ${call.split('\n').first.trim()}');
+        }
+      }
+    }
+    expect(hits, isEmpty,
+        reason: 'Fade text with P.ink2 / P.ink3, not withValues(alpha:).'
+            '\n\n${hits.join('\n')}');
+  });
+
   test('every ui2 file is reachable from the barrel', () {
     final barrel = File('lib/ui2/ui2.dart').readAsStringSync();
     // The VOCABULARY is what the barrel publishes — the files directly in
