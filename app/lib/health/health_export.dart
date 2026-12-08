@@ -528,7 +528,14 @@ class HealthExporter {
   }
 
   /// True on iOS/macOS (Apple Health); false on Android (Health Connect).
-  static bool get isApple => Platform.isIOS || Platform.isMacOS;
+  static bool get isApple =>
+      debugIsApple ?? (Platform.isIOS || Platform.isMacOS);
+
+  /// Test seam: pins which store [isApple] describes. Tests run on the host
+  /// VM, and on a Mac host `Platform.isMacOS` is true, so a test of the Health
+  /// Connect reading must say so rather than rely on where it happens to run.
+  @visibleForTesting
+  static bool? debugIsApple;
 
   /// Display name of the platform health store.
   static String get storeName => isApple ? 'Apple Health' : 'Health Connect';

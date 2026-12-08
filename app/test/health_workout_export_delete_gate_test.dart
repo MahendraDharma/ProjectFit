@@ -85,11 +85,16 @@ void main() {
   });
 
   group('exportWorkout delete-then-write', () {
-    // The host VM is neither iOS nor macOS, so `HealthExporter.isApple` is
-    // false and these exercise the Health-Connect reading of `delete`.
+    // The Health Connect reading of `delete`, pinned. `HealthExporter.isApple`
+    // follows the HOST platform, which is macOS when the suite runs on a Mac;
+    // this group used to assume it never was, and failed on a Mac only.
     late _FakeHealthStore store;
 
-    tearDown(() => store.remove());
+    setUp(() => HealthExporter.debugIsApple = false);
+    tearDown(() {
+      store.remove();
+      HealthExporter.debugIsApple = null;
+    });
 
     test('a failed delete does not write a duplicate on top of it', () async {
       store = _FakeHealthStore(deleteResult: false)..install();
@@ -120,6 +125,18 @@ void main() {
 
     test('a successful delete still writes', () async {
       store = _FakeHealthStore(deleteResult: true)..install();
+
+      final ok = await HealthExporter().exportWorkout(_session());
+
+      expect(ok, isTrue);
+      expect(store.calls, containsAllInOrder(['delete', 'writeWorkoutData']));
+    });
+
+    test(
+        'on Apple Health a false delete is the empty-range answer, and the '
+        'workout is still written', () async {
+      HealthExporter.debugIsApple = true;
+      store = _FakeHealthStore(deleteResult: false)..install();
 
       final ok = await HealthExporter().exportWorkout(_session());
 
