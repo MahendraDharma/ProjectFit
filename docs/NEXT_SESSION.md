@@ -19,14 +19,80 @@ State at the end of the last session, and what to pick up.
 - Tests: protocol 672, analytics 824, app 6178 (`flutter test`, Flutter 3.41.6), all green on
   2026-11-03 before v0.21.0. App on 2026-12-08 (Mac, full run, 32 min): +6317 ~26 -3: the owner's
   `ios_ask_plist_test` plus the two load-sensitive `lowres_validation_test` cases below.
-- DB schema v61 (v60: the parallel Garmin lane tables; v61: `archive_upload` for Personal Server
-  Mode), `kAlgoVersion` 113. Garmin phase C (WHOOP / Garmin / average display choice) added no
+- DB schema v62 (v60: the parallel Garmin lane tables; v61: `archive_upload` for Personal Server
+  Mode; v62: WHOOP 4 `skin_temp_cand` from u16@72, see below), `kAlgoVersion` 115,
+  `kGarminLaneVersion` 1. Garmin phase C (WHOOP / Garmin / average display choice) added no
   schema. Parity status is in `docs/WHOOP_PARITY.md`.
 - WHOOP 4.0 v25 records are decoded (`parseV25Waveform`). They carry one optical channel, so
   they do not unlock SpO₂ or skin temperature.
 - README and `docs/IOS_SIDELOAD.md` are written for beginners, in Indonesian. They cover
   Tutorial A (iPhone only: SideInstaller → SideStore), B (Sideloadly) and C (Mac + Xcode), plus
   a troubleshooting table keyed by error message.
+
+## Upstream port (2026-12-08)
+Fixes and selected features from OpenStrap, cherry-picked one commit at a time, each step
+analyzed and tested before its commit (not pushed). Every upstream commit taken is listed,
+by repository and hash, in `docs/UPSTREAM_PORTS.md`; licenses are in `NOTICE.md`.
+`kProtocolPin` / `kAnalyticsPin` stay at the import bases (89080bc / 77fe373): these are
+cherry-picks, not re-pins.
+
+- Algo versions: 113 → 114 (WHOOP 4 skin temperature from the v24 record's u16@72 instead
+  of @68; `kGen4TempCutover` = 114 keeps @68 nights out of the new baseline) → 115 (the
+  October analytics batch up to 3a7ca34 plus the December fixes: steady median resting HR
+  for strain, saved sessions and the live gauge; 5x-basal energy ceiling; HR-fallback hole;
+  low-HR RMSSD gate second look; anomaly run carry across short gaps; luteal 60-day cap).
+  Freeze goldens were regenerated deliberately at each bump; the commit messages explain
+  every changed field.
+- Schema: v62 only (`skin_temp_cand`; drops the stale gen4 skinTempRaw coverage). Steps 5-9
+  needed none (WHOOP re-import tombstones live in preferences, like upstream).
+- Garmin lane: runs the same `deriveDayBundle` with its own lane history, so it inherits the
+  steady-RHR fix with no lane code change; its stale key includes `kAlgoVersion`, so
+  `kGarminLaneVersion` stays 1.
+- Protocol: gen4 alarm echo guard, FIT hardening, r10/hello/battery robustness, v24 status
+  decoder, event 32 wear-detect decoder (decoder only, not acted on yet).
+  `giveUpTruncatedFrames` stays off for gen4.
+- BLE: history-drain stall, phone-clock grace, alarm hardening (edge Gen4 batch); the
+  night-optics hold needed no code (pinned by a test).
+- Health: HealthKit sleep replace stops after yesterday's after-noon wake; workouts and
+  measurements deleted in the health app are dropped on the next read (an empty read deletes
+  nothing); "Delete everything" takes the derive latch first and stops with nothing deleted
+  if a pass will not finish in 120 s; a coach reply in flight during a reset is not saved
+  back; coach journal logging merges; journal "add field" keeps unsaved edits; the workout
+  Live Activity goes stale after 60 s without a push.
+- WHOOP CSV re-import: export times read in the row's own zone (60a20528, a prerequisite);
+  edits, private flag and deletions survive a re-import; zone-moved workouts are moved, not
+  duplicated.
+- Connect IQ: samples outside 2020-01-01 .. now+1 h are dropped (`ciqTsPlausible`).
+- P3 features: band firmware row on the band details page (gen5 HELLO; gen4 shows
+  "Unavailable"); provisional sleep on Home while the night settles (greyed, "Finishing up";
+  provisional RHR/HRV keys are served but not drawn yet); "Buzz again if I fall back asleep"
+  alarm option (off by default). New strings in all 8 locales.
+- Rebrand slip fixed: upstream issue refs that read `MahendraDharma/Project-Fit#265` / `#160`
+  are `OpenStrap/edge` issues again.
+
+Skipped, and why:
+- edge dafd09e3: upstream's own algo-version renumbering.
+- edge 84fc9f23: our import path reports no per-day failures, so there is nothing to fix.
+- edge 2ba2a08d (firmware for every wearable): needs `sensor_firmware.dart` and Coros/Garmin
+  link changes we do not carry. Upstream's WHOOP firmware warning card is not in our tree
+  either, so the firmware shows only on the band details page.
+- e74472e0's calories-row clear (we still file the WHOOP daily total as `calories`;
+  upstream f061ade5 moved it to `calories_total`, not ported) and b55ec8c7's journal-export
+  encoding note (needs upstream's not-UTF-8 detection).
+- Home provisional sleep: upstream's stage arcs and note-row slot (our ring card differs).
+- 68ef04c7: our no-night Apple clear still sweeps the calendar day (upstream's
+  `noNightCleanupRange` is an earlier change we have not taken).
+
+Open for the owner:
+- Whether to take upstream f061ade5 (WHOOP daily total as `calories_total`) and the
+  no-night `noNightCleanupRange`; both would make the skipped halves above apply.
+- Whether to draw the provisional resting HR / HRV on Home.
+- The local stash `step2 attempt1 (stacked conflicts)` is a discarded first attempt at step 2
+  and can be dropped.
+
+Tests after the port: app full `flutter test` +6422 ~26 -1 (only the owner's uncommitted Info.plist breaks `ios_ask_plist_test`; `lowres_validation_test` passed in this run), `packages/protocol` +719 ~4, `packages/analytics` +993 ~6 with `TZ=UTC`.
+`packages/analytics`: `sleep_test.dart` "segmentSleep single-source segmentation" (a)(b)(d)
+fail in a non-UTC local zone, already at the import base 77fe373; run it with `TZ=UTC`.
 
 ## iPhone release
 - Latest release: **v0.27.0** (2026-11-11): Hevy-style share cards for gym and calisthenics
