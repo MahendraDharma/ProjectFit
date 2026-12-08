@@ -161,7 +161,10 @@ class _AppShellState extends State<AppShell> {
           ),
         ),
         bottomNavigationBar: _TabBar(
-            current: _current, onTap: _select, onQuickAdd: widget.onQuickAdd),
+          current: _current,
+          onTap: _select,
+          onQuickAdd: widget.onQuickAdd,
+        ),
       ),
     );
   }
@@ -178,13 +181,48 @@ class _TabBar extends StatelessWidget {
   Widget build(BuildContext c) {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
+    // A dark floating pill of icons, centred over the page: the selected tab
+    // is a light disc that also shows its name, and the green + in the middle
+    // opens the quick log. Every tab is named to the screen reader.
+    //
+    // The name is shown only when it fits at the user's text size without
+    // shrinking or cutting it, and never beyond 2x text: there the pill would
+    // outgrow a phone, so it falls back to the icon (the name stays spoken).
+    final media = MediaQuery.of(c);
+    final style = F.cap.copyWith(
+      color: p.navOnInk,
+      fontWeight: FontWeight.w600,
+    );
+    final name = current.title(c);
+    final nameWidth = (TextPainter(
+      text: TextSpan(text: name, style: style),
+      textDirection: Directionality.of(c),
+      textScaler: media.textScaler,
+      maxLines: 1,
+    )..layout()).width.ceilToDouble();
+    final pill =
+        2 * (S.x1 + 2) +
+        ShellDomain.values.length * (S.x12 + S.touchGap) +
+        (onQuickAdd != null ? S.x12 + 2 * S.x1 : 0);
+    final room =
+        media.size.width -
+        2 * S.x3 -
+        media.padding.left -
+        media.padding.right -
+        pill;
+    final showName =
+        media.textScaler.scale(1) <= 2 && nameWidth + _Tab.nameExtra <= room;
     final tabs = [
       for (final d in ShellDomain.values)
-        _Tab(domain: d, on: d == current, onTap: () => onTap(d)),
+        _Tab(
+          domain: d,
+          on: d == current,
+          onTap: () => onTap(d),
+          name: d == current && showName ? name : null,
+          nameWidth: nameWidth,
+          nameStyle: style,
+        ),
     ];
-    // A dark floating pill of icons, centred over the page: the selected tab
-    // is a light disc, and the green + in the middle opens the quick log.
-    // Labels are for the screen reader; the icons carry the meaning on screen.
     return ColoredBox(
       color: p.bg,
       child: SafeArea(
@@ -220,7 +258,11 @@ class _TabBar extends StatelessWidget {
                           color: p.fill(C.green),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(LucideIcons.plus, size: I.lg, color: p.inkOnFill),
+                        child: Icon(
+                          LucideIcons.plus,
+                          size: I.lg,
+                          color: p.inkOnFill,
+                        ),
                       ),
                     ),
                   ),
@@ -239,7 +281,23 @@ class _Tab extends StatelessWidget {
   final bool on;
   final VoidCallback onTap;
 
-  const _Tab({required this.domain, required this.on, required this.onTap});
+  /// The name drawn beside the icon (the selected tab, when it fits), or null.
+  final String? name;
+  final double nameWidth;
+  final TextStyle? nameStyle;
+
+  /// How much wider than a disc the named tab is, beyond the name itself:
+  /// its side padding and the icon gap, less the disc it replaces.
+  static const nameExtra = 2 * S.x3 + I.lg + S.x1 - S.x12;
+
+  const _Tab({
+    required this.domain,
+    required this.on,
+    required this.onTap,
+    this.name,
+    this.nameWidth = 0,
+    this.nameStyle,
+  });
 
   @override
   Widget build(BuildContext c) {
@@ -253,15 +311,50 @@ class _Tab extends StatelessWidget {
         child: Padding(
           // Half the touch gap each side: neighbouring discs sit 8 pt apart.
           padding: const EdgeInsets.symmetric(horizontal: S.touchGap / 2),
-          child: AnimatedContainer(
-            duration: motion(c, Motion.base),
-            width: S.x12,
+          // The width snaps and only the colour eases: a width easing
+          // across a text-size or window change would push the pill past the
+          // screen for the length of the animation.
+          child: SizedBox(
+            width: name == null ? S.x12 : S.x12 + nameExtra + nameWidth,
             height: S.x12,
-            decoration: BoxDecoration(
-              color: on ? p.navOn : p.navBg,
-              shape: BoxShape.circle,
+            child: AnimatedContainer(
+              duration: motion(c, Motion.base),
+              clipBehavior: Clip.hardEdge,
+              decoration: BoxDecoration(
+                color: on ? p.navOn : p.navBg,
+                borderRadius: R.rPill,
+              ),
+              // Unconstrained inside, clipped outside: the row is never
+              // squeezed. The icon stays where the disc's icon sits; the
+              // name grows out to its right.
+              child: OverflowBox(
+                maxWidth: double.infinity,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(width: (S.x12 - I.lg) / 2),
+                    Icon(
+                      domain.icon,
+                      size: I.lg,
+                      color: on ? p.navOnInk : p.navInk,
+                    ),
+                    if (name != null) ...[
+                      const SizedBox(width: S.x1),
+                      // Already the tab's spoken name; not read twice.
+                      ExcludeSemantics(
+                        child: Text(
+                          name!,
+                          style: nameStyle,
+                          maxLines: 1,
+                          softWrap: false,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
-            child: Icon(domain.icon, size: I.lg, color: on ? p.navOnInk : p.navInk),
           ),
         ),
       ),

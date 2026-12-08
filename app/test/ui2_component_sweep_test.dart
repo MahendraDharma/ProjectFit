@@ -122,7 +122,8 @@ void main() {
       ),
     ));
     expect(ShellDomain.values, hasLength(4));
-    // The pill is icons only: each tab is named to the screen reader.
+    // Only the selected tab shows its name: each tab is named to the screen
+    // reader.
     for (final d in ShellDomain.values) {
       expect(find.bySemanticsLabel(d.label), findsWidgets,
           reason: '${d.label} tab missing');

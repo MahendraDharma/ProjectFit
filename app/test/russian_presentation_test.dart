@@ -250,7 +250,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          // The tab pill is icons only; the Russian name reaches the screen
+          // Only the selected tab may show its name; the Russian name reaches the screen
           // reader, and the pill fits the narrow width without overflow.
           expect(find.bySemanticsLabel('Активность'), findsOneWidget);
           expect(tester.takeException(), isNull);
