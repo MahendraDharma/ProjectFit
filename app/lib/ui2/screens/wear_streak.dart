@@ -138,7 +138,7 @@ class _StreakChipState extends State<StreakChip> with RevisionReload {
         padding: const EdgeInsets.symmetric(horizontal: S.x2, vertical: S.x1),
         decoration: BoxDecoration(color: p.card, borderRadius: R.rPill, border: Border.all(color: p.line)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(LucideIcons.flame, size: 16, color: p.on(C.orange)),
+          Icon(LucideIcons.flame, size: I.sm, color: p.on(C.orange)),
           const SizedBox(width: S.x1),
           Text('${s.current}', style: F.n17.copyWith(color: p.ink)),
         ]),
@@ -177,7 +177,7 @@ class StreakScreen extends StatelessWidget {
             end: Alignment.bottomCenter,
             colors: [C.yellow, C.orange, C.red],
           ).createShader(r),
-          child: Icon(LucideIcons.flame, size: 120, color: p.ink),
+          child: Icon(LucideIcons.flame, size: I.display, color: p.ink),
         ),
       ),
       Center(child: Text('${s.current}', style: F.n48.copyWith(color: p.ink))),
@@ -284,7 +284,7 @@ class _Badge extends StatelessWidget {
         border: Border.all(color: lit ? p.on(C.orange) : p.line, width: 2),
       ),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(LucideIcons.flame, size: 20, color: lit ? p.on(C.orange) : p.ink3),
+        Icon(LucideIcons.flame, size: I.md, color: lit ? p.on(C.orange) : p.ink3),
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(days == 0 ? '–' : '$days', style: F.n24.copyWith(color: p.ink)),

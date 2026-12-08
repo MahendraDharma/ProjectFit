@@ -565,7 +565,7 @@ class AlarmScreenView extends StatelessWidget {
               onPressed: () => Navigator.pop(ctx, strong),
               child: Row(children: [
                 Expanded(child: Text(label)),
-                if (strong == current) const Icon(LucideIcons.check, size: 18),
+                if (strong == current) const Icon(LucideIcons.check, size: I.md),
               ]),
             ),
         ],

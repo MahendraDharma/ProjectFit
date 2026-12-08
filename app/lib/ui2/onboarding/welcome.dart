@@ -608,7 +608,7 @@ class WelcomeView extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: busy ? null : onImport,
-                icon: const Icon(LucideIcons.upload, size: 16),
+                icon: const Icon(LucideIcons.upload, size: I.sm),
                 label: Text(busy
                     ? (l?.welcomeImporting ?? 'Importing…')
                     : (l?.welcomeBringMyHistoryFirst ??
@@ -737,7 +737,7 @@ class ImportReport extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Surface(
         child: Row(children: [
-          Icon(LucideIcons.check, size: 20, color: p.on(C.green)),
+          Icon(LucideIcons.check, size: I.md, color: p.on(C.green)),
           const SizedBox(width: S.x3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

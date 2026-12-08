@@ -77,7 +77,7 @@ class QuickAddSheet extends StatelessWidget {
                   decoration: BoxDecoration(
                       color: p.wash(accent, strength: 1.6),
                       shape: BoxShape.circle),
-                  child: Icon(icon, size: 20, color: p.on(accent)),
+                  child: Icon(icon, size: I.md, color: p.on(accent)),
                 ),
                 const SizedBox(height: S.x3),
                 Text(label, style: F.head.copyWith(color: p.ink)),
@@ -139,7 +139,7 @@ class QuickAddSheet extends StatelessWidget {
                     decoration: BoxDecoration(
                         color: p.wash(C.blue, strength: 1.6),
                         shape: BoxShape.circle),
-                    child: Icon(LucideIcons.alarmClock, size: 20, color: p.on(C.blue)),
+                    child: Icon(LucideIcons.alarmClock, size: I.md, color: p.on(C.blue)),
                   ),
                   const SizedBox(width: S.x3),
                   Expanded(

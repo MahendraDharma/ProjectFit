@@ -273,7 +273,7 @@ class _Card extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text(title, style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600))),
-          if (onTap != null) Icon(LucideIcons.arrowRight, size: 16, color: p.ink3),
+          if (onTap != null) Icon(LucideIcons.arrowRight, size: I.sm, color: p.ink3),
         ]),
         FittedBox(
           fit: BoxFit.scaleDown,

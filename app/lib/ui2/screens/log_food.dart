@@ -458,7 +458,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                 Pressable(
                   semanticLabel: l?.logFoodClose ?? 'Close',
                   onTap: () => Navigator.of(c).pop(),
-                  child: Icon(LucideIcons.x, size: 20, color: p.ink3),
+                  child: Icon(LucideIcons.x, size: I.md, color: p.ink3),
                 ),
               ],
             ),
@@ -579,7 +579,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                 children: [
                   Icon(
                     _detail ? LucideIcons.chevronDown : LucideIcons.chevronRight,
-                    size: 18,
+                    size: I.md,
                     color: p.ink3,
                   ),
                   const SizedBox(width: S.x2),
@@ -939,7 +939,7 @@ class FoodRow extends StatelessWidget {
               width: 34,
               height: 34,
               decoration: BoxDecoration(color: p.card2, borderRadius: R.rSm),
-              child: Icon(LucideIcons.utensils, size: 16, color: p.ink3),
+              child: Icon(LucideIcons.utensils, size: I.sm, color: p.ink3),
             ),
             const SizedBox(width: S.x3),
             Expanded(
@@ -962,7 +962,7 @@ class FoodRow extends StatelessWidget {
             if (!stacked) ...[const SizedBox(width: S.x2), badge],
             if (trailing != null) ...[
               const SizedBox(width: S.x2),
-              Icon(trailing, size: 20, color: p.on(C.domFood)),
+              Icon(trailing, size: I.md, color: p.on(C.domFood)),
             ],
           ],
         ),

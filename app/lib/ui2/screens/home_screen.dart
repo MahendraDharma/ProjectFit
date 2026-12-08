@@ -297,7 +297,7 @@ Widget? batteryLine(BuildContext c) {
   final color = lowBattery(pct, charging) ? p.on(C.red) : p.ink3;
   return Row(mainAxisSize: MainAxisSize.min, children: [
     Icon(charging ? LucideIcons.batteryCharging : LucideIcons.battery,
-        size: 13, color: color),
+        size: I.xs, color: color),
     const SizedBox(width: 3),
     Text('${pct.round()}%', style: F.cap.copyWith(color: color)),
   ]);
@@ -961,7 +961,7 @@ class RingTrio extends StatelessWidget {
                   style: F.cap.copyWith(color: p.ink2),
                 ),
               ),
-              Icon(LucideIcons.chevronRight, size: 15, color: p.ink3),
+              Icon(LucideIcons.chevronRight, size: I.xs, color: p.ink3),
             ]),
             ),
           ],
@@ -1346,7 +1346,7 @@ class _RingText extends StatelessWidget {
                 style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w700),
                 textAlign: align),
           ),
-          Icon(LucideIcons.chevronRight, size: 14, color: p.ink3),
+          Icon(LucideIcons.chevronRight, size: I.xs, color: p.ink3),
         ]),
         // The one line the ring cannot say: the duration a sleep percentage
         // is of, that a number is still finishing, or the word an absent
@@ -1413,7 +1413,7 @@ class _GapRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(r.icon, size: 15, color: p.ink3),
+            Icon(r.icon, size: I.xs, color: p.ink3),
             const SizedBox(width: S.x2),
             Expanded(
               child: Text.rich(
@@ -1435,7 +1435,7 @@ class _GapRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: S.x2),
-            Icon(LucideIcons.chevronRight, size: 15, color: p.ink3),
+            Icon(LucideIcons.chevronRight, size: I.xs, color: p.ink3),
           ],
         ),
       ),
@@ -2739,7 +2739,7 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
             height: 34,
             decoration:
                 BoxDecoration(color: p.wash(col), borderRadius: R.rSm),
-            child: Icon(i, size: 16, color: p.on(col)),
+            child: Icon(i, size: I.sm, color: p.on(col)),
           ),
           const SizedBox(width: S.x3),
           Expanded(
@@ -2780,7 +2780,7 @@ Widget firstWeekCard(BuildContext c,
           padding: const EdgeInsets.symmetric(vertical: S.x2),
           child: Row(children: [
             Icon(done ? LucideIcons.circleCheck : LucideIcons.circle,
-                size: 18, color: done ? p.on(C.green) : p.ink3),
+                size: I.md, color: done ? p.on(C.green) : p.ink3),
             const SizedBox(width: S.x3),
             Expanded(
                 child: Text(text, style: F.body.copyWith(color: p.ink))),
@@ -2833,7 +2833,7 @@ Widget coachChip(BuildContext c) {
         decoration:
             BoxDecoration(color: p.wash(kCoachAccent), borderRadius: R.rPill),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(LucideIcons.sparkles, size: 16, color: p.on(kCoachAccent)),
+          Icon(LucideIcons.sparkles, size: I.sm, color: p.on(kCoachAccent)),
           const SizedBox(width: S.x2),
           Flexible(
             child: Text(text,

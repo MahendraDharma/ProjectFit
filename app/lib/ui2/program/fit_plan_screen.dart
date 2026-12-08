@@ -170,7 +170,7 @@ class FitPlanCard extends StatelessWidget {
             decoration:
                 BoxDecoration(color: p.wash(C.green, strength: 1.6), shape: BoxShape.circle),
             child: Icon(day == null ? LucideIcons.calendarCheck : _kindIcon(day.kind),
-                size: 20, color: p.on(C.green)),
+                size: I.md, color: p.on(C.green)),
           ),
           const SizedBox(width: S.x3),
           Expanded(
@@ -193,7 +193,7 @@ class FitPlanCard extends StatelessWidget {
             ]),
           ),
           const SizedBox(width: S.x2),
-          Icon(LucideIcons.chevronRight, size: 18, color: p.ink3),
+          Icon(LucideIcons.chevronRight, size: I.md, color: p.ink3),
         ]),
       ),
     );
@@ -520,7 +520,7 @@ class _FitPlanScreenState extends State<FitPlanScreen> {
                   trailing: Pressable(
                     semanticLabel: l?.fitPlanEdit ?? 'Change program',
                     onTap: () => _menu(cfg),
-                    child: Icon(LucideIcons.ellipsis, size: 22, color: p.ink),
+                    child: Icon(LucideIcons.ellipsis, size: I.lg, color: p.ink),
                   ),
                 ),
               ),
@@ -635,7 +635,7 @@ class _DayRow extends StatelessWidget {
             width: S.x8,
             height: S.x8,
             decoration: BoxDecoration(color: p.wash(_kindTint(day.kind)), shape: BoxShape.circle),
-            child: Icon(_kindIcon(day.kind), size: 16, color: p.on(_kindTint(day.kind))),
+            child: Icon(_kindIcon(day.kind), size: I.sm, color: p.on(_kindTint(day.kind))),
           ),
           const SizedBox(width: S.x3),
           Expanded(
@@ -644,7 +644,7 @@ class _DayRow extends StatelessWidget {
               Text(date, style: F.cap.copyWith(color: p.ink3)),
             ]),
           ),
-          if (done) Icon(LucideIcons.circleCheck, size: 20, color: p.on(C.green)),
+          if (done) Icon(LucideIcons.circleCheck, size: I.md, color: p.on(C.green)),
         ]),
       ),
     );
@@ -676,7 +676,7 @@ class _DayCard extends StatelessWidget {
     return Surface(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(_kindIcon(day.kind), size: 18, color: p.on(_kindTint(day.kind))),
+          Icon(_kindIcon(day.kind), size: I.md, color: p.on(_kindTint(day.kind))),
           const SizedBox(width: S.x2),
           Expanded(child: Text(dayLine(c, day), style: F.head.copyWith(color: p.ink))),
         ]),

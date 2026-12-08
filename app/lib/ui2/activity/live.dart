@@ -578,7 +578,7 @@ class LiveShellState extends State<LiveShell> {
                 semanticLabel: l?.activityLiveMinimiseLabel ?? 'Minimise',
                 onTap: () => Navigator.maybePop(c),
                 child:
-                    Icon(LucideIcons.chevronDown, size: 24, color: p.ink3),
+                    Icon(LucideIcons.chevronDown, size: I.lg, color: p.ink3),
               ),
                   Expanded(
                     child: Column(
@@ -597,7 +597,7 @@ class LiveShellState extends State<LiveShell> {
                 ]),
               ),
               if (widget.private)
-                Icon(LucideIcons.lock, size: 18, color: p.ink3)
+                Icon(LucideIcons.lock, size: I.md, color: p.ink3)
               else
                 const SizedBox(width: S.x5),
             ]),
@@ -653,7 +653,7 @@ class LiveShellState extends State<LiveShell> {
                         color: p.fill(a.color), borderRadius: R.rLg),
                     child: Icon(
                         paused ? LucideIcons.play : LucideIcons.pause,
-                        size: 25,
+                        size: I.lg,
                         color: p.inkOnFill),
                   ),
                 ),
@@ -678,7 +678,7 @@ class LiveShellState extends State<LiveShell> {
           width: 54,
           height: 54,
           decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-          child: Icon(i, size: 20, color: fg),
+          child: Icon(i, size: I.md, color: fg),
         ),
       );
 }
@@ -826,7 +826,7 @@ class LiveHeart extends StatelessWidget {
         runSpacing: S.x1,
         children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(LucideIcons.heart, size: 18, color: p.on(C.red)),
+            Icon(LucideIcons.heart, size: I.md, color: p.on(C.red)),
             const SizedBox(width: S.x2),
             Text('${feed.hr}', style: F.n24.copyWith(color: p.ink)),
             const SizedBox(width: S.x1),
@@ -1133,7 +1133,7 @@ class LiveMeasured extends StatelessWidget {
           if (private) ...[
             const SizedBox(height: S.x5),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(LucideIcons.lock, size: 12, color: p.ink3),
+              Icon(LucideIcons.lock, size: I.xs, color: p.ink3),
               const SizedBox(width: S.x1),
               Text(l?.activityLivePrivateSession ?? 'Private session',
                   style: F.over.copyWith(color: p.ink3)),
@@ -1526,7 +1526,7 @@ class _LiveStrengthState extends State<LiveStrength> {
           semanticLabel: l?.activityLivePreviousExercise ?? 'Previous exercise',
           onTap: index == 0 ? null : () => goExercise(index - 1),
           child: Icon(LucideIcons.chevronLeft,
-              size: 20, color: index == 0 ? p.line : p.ink3),
+              size: I.md, color: index == 0 ? p.line : p.ink3),
         ),
         Expanded(
           child: Pressable(
@@ -1549,7 +1549,7 @@ class _LiveStrengthState extends State<LiveStrength> {
                       style: F.t2.copyWith(color: p.ink)),
                 ),
                 const SizedBox(width: S.x2),
-                Icon(LucideIcons.chevronsUpDown, size: 15, color: p.ink3),
+                Icon(LucideIcons.chevronsUpDown, size: I.xs, color: p.ink3),
               ]),
             ]),
           ),
@@ -1559,13 +1559,13 @@ class _LiveStrengthState extends State<LiveStrength> {
           onTap:
               index == plan.length - 1 ? null : () => goExercise(index + 1),
           child: Icon(LucideIcons.chevronRight,
-              size: 20, color: index == plan.length - 1 ? p.line : p.ink3),
+              size: I.md, color: index == plan.length - 1 ? p.line : p.ink3),
         ),
       ]),
       Pressable(
         onTap: addExercise,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(LucideIcons.plus, size: 15, color: p.on(C.purple)),
+          Icon(LucideIcons.plus, size: I.xs, color: p.on(C.purple)),
           const SizedBox(width: S.x1),
           Text(l?.activityLiveAddExerciseTitle ?? 'Add exercise',
               style: F.cap.copyWith(
@@ -1816,7 +1816,7 @@ class _LiveStrengthState extends State<LiveStrength> {
         child: Column(children: [
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             if (gold) ...[
-              Icon(LucideIcons.trophy, size: 12, color: p.on(C.yellow)),
+              Icon(LucideIcons.trophy, size: I.xs, color: p.on(C.yellow)),
               const SizedBox(width: S.x1),
             ],
             Text(label,
@@ -1969,7 +1969,7 @@ class _LiveSwimState extends State<LiveSwim> {
                 child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(LucideIcons.plus, size: 30, color: p.inkOnFill),
+                      Icon(LucideIcons.plus, size: I.xl, color: p.inkOnFill),
                       Text(l?.activityLiveLapButtonLabel ?? 'Lap',
                           style: F.over.copyWith(color: p.inkOnFill)),
                     ]),
@@ -2186,7 +2186,7 @@ class _LiveFlowState extends State<LiveFlow>
               ),
               Column(mainAxisSize: MainAxisSize.min, children: [
                 Icon(LucideIcons.personStanding,
-                    size: 46, color: p.on(C.teal)),
+                    size: I.hero, color: p.on(C.teal)),
                 const SizedBox(height: S.x2),
                 Text(_poseLabel(ctx, poses[pose]),
                     style: F.t2.copyWith(color: p.ink)),

@@ -450,6 +450,34 @@ class S {
   static const tap = 44.0;
 }
 
+/// ── ICON SIZES ── one family (Lucide), five steps and two illustrations ────
+///
+/// `Icon(size:)` takes one of these and nothing else (the tokens test bans a
+/// numeric literal there): eleven different sizes between 12 and 24 is how
+/// chevrons came out at 14 on one row and 17 on the next.
+class I {
+  /// Chevrons, inline glyphs beside a caption.
+  static const xs = 14.0;
+
+  /// Row icons, checks, icons beside body text.
+  static const sm = 16.0;
+
+  /// Actions: close, edit, a card's leading icon.
+  static const md = 20.0;
+
+  /// Navigation and primary actions: the tab icons and the green +.
+  static const lg = 24.0;
+
+  /// A large glyph inside a disc or a hero row.
+  static const xl = 32.0;
+
+  /// An illustration: an empty state's icon, the live workout's centre.
+  static const hero = 48.0;
+
+  /// The largest illustration: a full-screen empty or done state.
+  static const display = 96.0;
+}
+
 /// ── RADII ─────────────────────────────────────────────────────────────────
 class R {
   static const sm = 8.0;

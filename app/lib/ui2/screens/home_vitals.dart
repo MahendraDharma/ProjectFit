@@ -228,7 +228,7 @@ class _CardHead extends StatelessWidget {
     final p = P.of(c);
     return Row(children: [
       Expanded(child: Text(title, style: F.label.copyWith(color: p.ink))),
-      if (chevron) Icon(LucideIcons.chevronRight, size: 18, color: p.ink3),
+      if (chevron) Icon(LucideIcons.chevronRight, size: I.md, color: p.ink3),
     ]);
   }
 }
@@ -299,7 +299,7 @@ class VitalChips extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: S.x3, horizontal: S.x1),
           decoration: BoxDecoration(color: p.card, borderRadius: R.rMd),
           child: Column(children: [
-            Icon(icon, size: 16, color: p.on(col)),
+            Icon(icon, size: I.sm, color: p.on(col)),
             const SizedBox(height: S.x2),
             Text(value, style: F.n24.copyWith(color: p.ink), maxLines: 1),
             const SizedBox(height: 2),
@@ -621,7 +621,7 @@ class HealthMonitorCard extends StatelessWidget {
           [
             for (final (icon, name, value) in cells)
               Column(children: [
-                Icon(icon, size: 22, color: p.ink),
+                Icon(icon, size: I.lg, color: p.ink),
                 const SizedBox(height: S.x2),
                 Text(name,
                     style: F.over.copyWith(color: p.ink), maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -740,7 +740,7 @@ class DashboardRows extends StatelessWidget {
           child: _row(
             c,
             Row(children: [
-              Icon(_icons[key], size: 22, color: p.ink3),
+              Icon(_icons[key], size: I.lg, color: p.ink3),
               const SizedBox(width: S.x3),
               Expanded(
                 child: Text(_name(l, key),
@@ -818,7 +818,7 @@ class RecoveryCalibrationCard extends StatelessWidget {
                 style: F.label.copyWith(color: p.on(C.green))),
           ),
           const SizedBox(width: S.x2),
-          Icon(LucideIcons.arrowRight, size: 16, color: p.on(C.green)),
+          Icon(LucideIcons.arrowRight, size: I.sm, color: p.on(C.green)),
         ]),
       ],
     ]);
@@ -887,7 +887,7 @@ class MyDayCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: S.x3, horizontal: S.x2),
             decoration: BoxDecoration(color: p.card2, borderRadius: R.rMd),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icon, size: 18, color: p.ink),
+              Icon(icon, size: I.md, color: p.ink),
               const SizedBox(width: S.x2),
               Flexible(
                 child: Text(label,
@@ -914,7 +914,7 @@ class MyDayCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
                   decoration: BoxDecoration(color: p.fill(C.blueSoft), borderRadius: R.rMd),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(LucideIcons.moon, size: 18, color: p.inkOnFill),
+                    Icon(LucideIcons.moon, size: I.md, color: p.inkOnFill),
                     const SizedBox(width: S.x2),
                     Flexible(
                       child: Text(hm(v.sleepMin),
@@ -963,7 +963,7 @@ class TonightCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 22, color: p.ink3),
+              Icon(icon, size: I.lg, color: p.ink3),
               const SizedBox(width: S.x2),
               Text(time, style: F.n34.copyWith(color: p.ink)),
             ]),

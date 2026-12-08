@@ -88,7 +88,7 @@ class StartCard extends StatelessWidget {
             width: S.x12 + S.x1,
             height: S.x12 + S.x1,
             decoration: BoxDecoration(color: p.fill(accent), shape: BoxShape.circle),
-            child: Icon(LucideIcons.play, size: 24, color: p.inkOnFill),
+            child: Icon(LucideIcons.play, size: I.lg, color: p.inkOnFill),
           ),
         ]),
       ),

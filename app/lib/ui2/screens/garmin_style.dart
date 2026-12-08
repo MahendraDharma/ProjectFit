@@ -1224,7 +1224,7 @@ class StressSummaryCard extends StatelessWidget {
         ),
         const SizedBox(width: S.x3),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Icon(LucideIcons.arrowRight, size: 18, color: p.ink3),
+          Icon(LucideIcons.arrowRight, size: I.md, color: p.ink3),
           gauge,
         ]),
       ]),
@@ -1290,7 +1290,7 @@ class BatteryBar extends StatelessWidget {
         excludeSemantics: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(LucideIcons.zap, size: 22, color: col),
+            Icon(LucideIcons.zap, size: I.lg, color: col),
             const SizedBox(width: S.x3),
             Expanded(
               child: SizedBox(

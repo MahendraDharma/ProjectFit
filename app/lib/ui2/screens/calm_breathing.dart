@@ -550,7 +550,7 @@ class _CalmBreathingState extends State<CalmBreathing>
                       }
                       if (c.mounted) Navigator.of(c).pop();
                     },
-                    child: Icon(LucideIcons.x, size: 22, color: p.ink2),
+                    child: Icon(LucideIcons.x, size: I.lg, color: p.ink2),
                   ),
                 ),
                 Expanded(
@@ -777,7 +777,7 @@ class _Setup extends StatelessWidget {
         children: [
           Icon(
             on ? LucideIcons.circleCheck : LucideIcons.circle,
-            size: 18,
+            size: I.md,
             color: on ? p.on(C.domMind) : p.ink3,
           ),
           const SizedBox(width: S.x3),
@@ -870,7 +870,7 @@ class _Setup extends StatelessWidget {
         ),
         if (connected) ...[
           const SizedBox(width: S.x3),
-          Icon(LucideIcons.chevronRight, size: 18, color: p.ink3),
+          Icon(LucideIcons.chevronRight, size: I.md, color: p.ink3),
         ],
       ],
     ),

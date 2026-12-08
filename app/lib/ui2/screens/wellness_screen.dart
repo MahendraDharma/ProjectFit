@@ -603,7 +603,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
                           padding: const EdgeInsets.only(right: S.x3),
                           child: Icon(
                             LucideIcons.trash2,
-                            size: 18,
+                            size: I.md,
                             color: p.ink3,
                           ),
                         ),
@@ -1162,7 +1162,7 @@ class DriverRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(LucideIcons.dot, size: 18, color: p.on(C.domMind)),
+          Icon(LucideIcons.dot, size: I.md, color: p.on(C.domMind)),
           const SizedBox(width: S.x2),
           Expanded(
             child: Column(
@@ -1268,7 +1268,7 @@ Future<MedSchedule?> pickMedSchedule(
                   decoration: BoxDecoration(color: p.card2, borderRadius: R.rMd),
                   child: Row(
                     children: [
-                      Icon(LucideIcons.clock, size: 17, color: p.ink3),
+                      Icon(LucideIcons.clock, size: I.sm, color: p.ink3),
                       const SizedBox(width: S.x3),
                       Expanded(
                         child: Text(
@@ -1276,7 +1276,7 @@ Future<MedSchedule?> pickMedSchedule(
                           style: F.n17.copyWith(color: p.ink),
                         ),
                       ),
-                      Icon(LucideIcons.chevronRight, size: 16, color: p.ink3),
+                      Icon(LucideIcons.chevronRight, size: I.sm, color: p.ink3),
                     ],
                   ),
                 ),
@@ -1370,7 +1370,7 @@ class _SheetAction extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: S.x5, vertical: S.x3),
         child: Row(
           children: [
-            Icon(icon, size: 17, color: p.ink3),
+            Icon(icon, size: I.sm, color: p.ink3),
             const SizedBox(width: S.x3),
             Expanded(
               child: Column(
@@ -1422,7 +1422,7 @@ class MedRow extends StatelessWidget {
                 color: p.wash(C.blue),
                 borderRadius: R.rMd,
               ),
-              child: Icon(LucideIcons.pill, size: 17, color: p.on(C.blue)),
+              child: Icon(LucideIcons.pill, size: I.sm, color: p.on(C.blue)),
             ),
             const SizedBox(width: S.x3),
             Expanded(
@@ -1449,7 +1449,7 @@ class MedRow extends StatelessWidget {
                 onTap: onMore,
                 child: Padding(
                   padding: const EdgeInsets.only(right: S.x3),
-                  child: Icon(LucideIcons.ellipsis, size: 18, color: p.ink3),
+                  child: Icon(LucideIcons.ellipsis, size: I.md, color: p.ink3),
                 ),
               ),
             _Check(on: taken, onTap: null),
@@ -1485,7 +1485,7 @@ class _Check extends StatelessWidget {
         border: on ? null : Border.all(color: p.line, width: 1.6),
       ),
       child: on
-          ? Icon(LucideIcons.check, size: 15, color: p.inkOnFill)
+          ? Icon(LucideIcons.check, size: I.xs, color: p.inkOnFill)
           : const SizedBox.shrink(),
     );
     if (onTap == null) return box;

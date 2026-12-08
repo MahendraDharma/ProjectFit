@@ -251,7 +251,7 @@ class _IconRow extends StatelessWidget {
           alignment: Alignment.center,
           decoration:
               BoxDecoration(color: p.wash(C.indigo), borderRadius: R.rSm),
-          child: Icon(LucideIcons.image, size: 16, color: p.on(C.indigo)),
+          child: Icon(LucideIcons.image, size: I.sm, color: p.on(C.indigo)),
         ),
         const SizedBox(width: S.x3),
         Expanded(

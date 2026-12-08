@@ -733,7 +733,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         if (from.isNotEmpty && to.isNotEmpty) ...[
           const SizedBox(height: S.x4),
           Row(children: [
-            Icon(LucideIcons.moon, size: 15, color: p.ink3),
+            Icon(LucideIcons.moon, size: I.xs, color: p.ink3),
             const SizedBox(width: S.x2),
             Flexible(
               child: Text('$from → $to',
@@ -822,7 +822,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Icon(mine ? LucideIcons.userCheck : LucideIcons.wandSparkles,
-                size: 16, color: p.ink3),
+                size: I.sm, color: p.ink3),
             const SizedBox(width: S.x2),
             Expanded(
               child: Text(
@@ -1818,7 +1818,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         color: p.card2,
         elevation: 0,
         child: Row(children: [
-          Icon(LucideIcons.check, size: 16, color: p.on(C.green)),
+          Icon(LucideIcons.check, size: I.sm, color: p.on(C.green)),
           const SizedBox(width: S.x3),
           Expanded(
             child: Text(l?.sleepDetailNothingStoodOut ?? 'Nothing stood out.',

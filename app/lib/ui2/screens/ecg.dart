@@ -251,7 +251,7 @@ class EcgReadingRow extends StatelessWidget {
             if (hr != null)
               Text(uiText(c, 'bpm'), style: F.cap.copyWith(color: p.ink3)),
             const SizedBox(width: S.x2),
-            Icon(LucideIcons.chevronRight, size: 16, color: p.ink3),
+            Icon(LucideIcons.chevronRight, size: I.sm, color: p.ink3),
           ],
         ),
       ),
@@ -275,7 +275,7 @@ class EcgWristSheet extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: S.x5, vertical: S.x4),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: p.ink2),
+            Icon(icon, size: I.md, color: p.ink2),
             const SizedBox(width: S.x3),
             Expanded(
               child: Text(
@@ -284,7 +284,7 @@ class EcgWristSheet extends StatelessWidget {
               ),
             ),
             if (current == w)
-              Icon(LucideIcons.check, size: 18, color: C.domHealth),
+              Icon(LucideIcons.check, size: I.md, color: C.domHealth),
           ],
         ),
       ),
@@ -414,7 +414,7 @@ class _EcgCaptureScreenState extends State<EcgCaptureScreen>
                   child: Pressable(
                     semanticLabel: l?.ecgClose ?? 'Close ECG',
                     onTap: () => _close(c),
-                    child: Icon(LucideIcons.x, size: 22, color: p.ink2),
+                    child: Icon(LucideIcons.x, size: I.lg, color: p.ink2),
                   ),
                 ),
                 Expanded(
@@ -919,7 +919,7 @@ class _EcgDetailScreenState extends State<EcgDetailScreen> {
                                   : null,
                               child: Icon(
                                 LucideIcons.zoomOut,
-                                size: 20,
+                                size: I.md,
                                 color: p.ink2,
                               ),
                             ),
@@ -931,7 +931,7 @@ class _EcgDetailScreenState extends State<EcgDetailScreen> {
                                   : null,
                               child: Icon(
                                 LucideIcons.zoomIn,
-                                size: 20,
+                                size: I.md,
                                 color: p.ink2,
                               ),
                             ),

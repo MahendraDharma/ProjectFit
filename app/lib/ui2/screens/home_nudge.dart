@@ -150,7 +150,7 @@ class NudgeBubble extends StatelessWidget {
             Pressable(
               onTap: onClose,
               semanticLabel: l?.nudgeClose ?? 'Close',
-              child: Icon(LucideIcons.x, size: 16, color: ink.withValues(alpha: .6)),
+              child: Icon(LucideIcons.x, size: I.sm, color: ink.withValues(alpha: .6)),
             ),
           ]),
         ),

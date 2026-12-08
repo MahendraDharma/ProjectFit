@@ -83,12 +83,12 @@ class _Pill extends StatelessWidget {
           null,
         ),
       SyncPhase.done => (
-          Icon(LucideIcons.circleCheck, size: 16, color: p.on(C.green)),
+          Icon(LucideIcons.circleCheck, size: I.sm, color: p.on(C.green)),
           l?.syncPillDone ?? 'Sync complete',
           C.green,
         ),
       SyncPhase.idle => (
-          Icon(LucideIcons.refreshCw, size: 14, color: p.ink2),
+          Icon(LucideIcons.refreshCw, size: I.xs, color: p.ink2),
           l?.syncPillIdle ?? 'Sync',
           null,
         ),

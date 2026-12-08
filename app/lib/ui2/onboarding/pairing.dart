@@ -218,7 +218,7 @@ class PairingView extends StatelessWidget {
             ),
             const SizedBox(height: S.x5),
             if (blocked != null)
-              Center(child: Icon(LucideIcons.bluetoothOff, size: 24, color: p.on(C.blue))),
+              Center(child: Icon(LucideIcons.bluetoothOff, size: I.lg, color: p.on(C.blue))),
             Text(_title(c, phase, blocker), style: F.t1.copyWith(color: p.ink)),
             const SizedBox(height: S.x3),
             Text(_body(c, phase, blocker), style: F.body.copyWith(color: p.ink2)),

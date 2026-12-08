@@ -232,7 +232,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
       onTap: _logFood,
       child: Icon(
         LucideIcons.circlePlus,
-        size: 22,
+        size: I.lg,
         color: P.of(c).on(C.domFood),
       ),
     );
@@ -630,7 +630,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
             children: [
               Row(
                 children: [
-                  Icon(LucideIcons.cpu, size: 16, color: p.on(C.purple)),
+                  Icon(LucideIcons.cpu, size: I.sm, color: p.on(C.purple)),
                   const SizedBox(width: S.x2),
                   Expanded(
                     child: Text(
@@ -875,7 +875,7 @@ class MealRow extends StatelessWidget {
               decoration: BoxDecoration(color: p.card2, borderRadius: R.rSm),
               child: Icon(
                 _icons[meal] ?? LucideIcons.utensils,
-                size: 17,
+                size: I.sm,
                 color: p.ink2,
               ),
             ),
@@ -905,7 +905,7 @@ class MealRow extends StatelessWidget {
               entries.isEmpty
                   ? LucideIcons.circlePlus
                   : LucideIcons.circleCheck,
-              size: 20,
+              size: I.md,
               color: entries.isEmpty ? p.ink3 : p.on(C.green),
             ),
           ],
@@ -992,7 +992,7 @@ class _WaterRow extends StatelessWidget {
     final p = P.of(c);
     return Surface(
       child: Row(children: [
-        Icon(LucideIcons.glassWater, size: 18, color: p.on(C.blue)),
+        Icon(LucideIcons.glassWater, size: I.md, color: p.on(C.blue)),
         const SizedBox(width: S.x3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1054,7 +1054,7 @@ class _WaterStep extends StatelessWidget {
           color: on ? p.wash(C.blue) : p.card2,
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, size: 18, color: on ? p.on(C.blue) : p.ink3),
+        child: Icon(icon, size: I.md, color: on ? p.on(C.blue) : p.ink3),
       ),
     );
   }

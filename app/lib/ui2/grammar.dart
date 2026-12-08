@@ -415,7 +415,7 @@ class SignalCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: p.on(color)),
+              Icon(icon, size: I.sm, color: p.on(color)),
               const SizedBox(width: S.x2),
               Expanded(
                 child: Text(
@@ -507,7 +507,7 @@ class ProgressCard extends StatelessWidget {
               Row(
                 children: [
                   if (icon != null) ...[
-                    Icon(icon, size: 15, color: p.on(color)),
+                    Icon(icon, size: I.xs, color: p.on(color)),
                     const SizedBox(width: S.x2),
                   ],
                   Expanded(
@@ -523,7 +523,7 @@ class ProgressCard extends StatelessWidget {
           Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 15, color: p.on(color)),
+                Icon(icon, size: I.xs, color: p.on(color)),
                 const SizedBox(width: S.x2),
               ],
               Expanded(
@@ -666,7 +666,7 @@ class _TrendCardState extends State<TrendCard> {
         if (j != null) ...[
           Icon(
             w.up ? LucideIcons.arrowUpRight : LucideIcons.arrowDownRight,
-            size: 14,
+            size: I.xs,
             color: dir,
           ),
           const SizedBox(width: S.x1),
@@ -778,7 +778,7 @@ class _TrendCardState extends State<TrendCard> {
                       w.up
                           ? LucideIcons.arrowUpRight
                           : LucideIcons.arrowDownRight,
-                      size: 14,
+                      size: I.xs,
                       color: dir,
                     ),
                     const SizedBox(width: S.x1),
@@ -855,7 +855,7 @@ class InsightCard extends StatelessWidget {
                   color: p.wash(color),
                   borderRadius: R.rSm,
                 ),
-                child: Icon(icon, size: 16, color: ink),
+                child: Icon(icon, size: I.sm, color: ink),
               ),
               const SizedBox(width: S.x3),
               Expanded(
@@ -916,7 +916,7 @@ class _Cta extends StatelessWidget {
       ),
       if (arrow) ...[
         const SizedBox(width: S.x1),
-        Icon(LucideIcons.arrowRight, size: 13, color: color),
+        Icon(LucideIcons.arrowRight, size: I.xs, color: color),
       ],
     ],
   );
@@ -962,7 +962,7 @@ class ActionCard extends StatelessWidget {
           height: S.tap,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: p.wash(color, strength: 1.4), shape: BoxShape.circle),
-          child: Icon(icon, size: 20, color: p.on(color)),
+          child: Icon(icon, size: I.md, color: p.on(color)),
         ),
         const SizedBox(width: S.x3),
         Expanded(
@@ -1166,7 +1166,7 @@ class StatusCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              leading ?? Icon(icon, size: 16, color: p.ink3),
+              leading ?? Icon(icon, size: I.sm, color: p.ink3),
               const SizedBox(width: S.x2),
               Expanded(
                 child: Text(
@@ -1453,7 +1453,7 @@ class MetricRow extends StatelessWidget {
               Trend.falling => LucideIcons.arrowDownRight,
               Trend.steady => LucideIcons.arrowRight,
             },
-            size: 18,
+            size: I.md,
             // THE GLYPH CARRIES THE DIRECTION and the hue only carries the
             // judgement, because roughly one man in twelve cannot read the
             // hue at all. Green/orange is the pair TrendCard already spends on
@@ -1480,7 +1480,7 @@ class MetricRow extends StatelessWidget {
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, size: 18, color: p.on(color)),
+                  Icon(icon, size: I.md, color: p.on(color)),
                   const SizedBox(width: S.x3),
                   Expanded(
                     child: Column(
@@ -1507,7 +1507,7 @@ class MetricRow extends StatelessWidget {
             // readings that did not read as a column.
             : Row(
                 children: [
-                  Icon(icon, size: 18, color: p.on(color)),
+                  Icon(icon, size: I.md, color: p.on(color)),
                   const SizedBox(width: S.x3),
                   Expanded(child: title),
                   const SizedBox(width: S.x2),
@@ -1606,7 +1606,7 @@ class Recommendation extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: S.x1),
-              Icon(LucideIcons.arrowRight, size: 15, color: p.on(color)),
+              Icon(LucideIcons.arrowRight, size: I.xs, color: p.on(color)),
             ],
           ),
         ],
@@ -1674,7 +1674,7 @@ class GoalTrajectory extends StatelessWidget {
             children: [
               Icon(
                 rateDown ? LucideIcons.trendingDown : LucideIcons.trendingUp,
-                size: 14,
+                size: I.xs,
                 color: ink,
               ),
               const SizedBox(width: S.x1),
@@ -1729,7 +1729,7 @@ class Observation extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(LucideIcons.stethoscope, size: 15, color: ink),
+                Icon(LucideIcons.stethoscope, size: I.xs, color: ink),
                 const SizedBox(width: S.x2),
                 Flexible(
                   child: Text(
@@ -2133,7 +2133,7 @@ class Pill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 12, color: ink),
+            Icon(icon, size: I.xs, color: ink),
             const SizedBox(width: S.x1),
           ],
           Flexible(
@@ -2199,7 +2199,7 @@ class BigButton extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2, color: ink)),
               const SizedBox(width: S.x2),
             ] else if (icon != null) ...[
-              Icon(icon, size: 18, color: ink),
+              Icon(icon, size: I.md, color: ink),
               const SizedBox(width: S.x2),
             ],
             Flexible(
@@ -2754,7 +2754,7 @@ class NoData extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(LucideIcons.chartLine, size: 15, color: p.ink3),
+        Icon(LucideIcons.chartLine, size: I.xs, color: p.ink3),
         const SizedBox(width: S.x2),
         Flexible(
           child: Text(
@@ -2805,7 +2805,7 @@ class NavBar extends StatelessWidget {
               height: S.x10,
               decoration: BoxDecoration(
                   color: p.card, shape: BoxShape.circle, boxShadow: p.el(1)),
-              child: Icon(LucideIcons.chevronLeft, size: 22, color: p.ink),
+              child: Icon(LucideIcons.chevronLeft, size: I.lg, color: p.ink),
             ),
           ),
           Expanded(

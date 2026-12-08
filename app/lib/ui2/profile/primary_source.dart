@@ -68,7 +68,7 @@ class _PrimarySourceCardState extends State<PrimarySourceCard> {
             sub: sub,
             chevron: false,
             trailing: s == _mode
-                ? Icon(LucideIcons.check, size: 18, color: p.on(C.blue))
+                ? Icon(LucideIcons.check, size: I.md, color: p.on(C.blue))
                 : const SizedBox(width: 18),
             onTap: () => _pick(s));
     return Column(

@@ -138,6 +138,37 @@ void main() {
     });
   }
 
+  test('no numeric Icon(size:) outside the token boundary', () {
+    // Multi-line aware: an `Icon(` call is followed to its closing paren, so
+    // a `size: 18` three lines below the icon name is still caught.
+    final hits = <String>[];
+    for (final f in files) {
+      final rel = f.path.replaceFirst(RegExp(r'^\./'), '');
+      if (rel == _tokenFile) continue;
+      final code = codeLines(f.readAsStringSync()).join('\n');
+      for (final m in RegExp(r'(?<![\w.])Icon\(').allMatches(code)) {
+        var depth = 0;
+        var end = m.end - 1;
+        for (var i = m.end - 1; i < code.length; i++) {
+          final ch = code[i];
+          if (ch == '(') depth++;
+          if (ch == ')' && --depth == 0) {
+            end = i;
+            break;
+          }
+        }
+        final call = code.substring(m.start, end + 1);
+        if (RegExp(r'\bsize\s*:\s*\d').hasMatch(call)) {
+          final line = '\n'.allMatches(code.substring(0, m.start)).length + 1;
+          hits.add('$rel:$line  ${call.split('\n').first.trim()}');
+        }
+      }
+    }
+    expect(hits, isEmpty,
+        reason: 'Icon sizes come from I (I.xs 14, I.sm 16, I.md 20, I.lg 24, '
+            'I.xl 32, I.hero, I.display).\n\n${hits.join('\n')}');
+  });
+
   test('every ui2 file is reachable from the barrel', () {
     final barrel = File('lib/ui2/ui2.dart').readAsStringSync();
     // The VOCABULARY is what the barrel publishes — the files directly in

@@ -312,7 +312,7 @@ class _JournalComposeState extends State<JournalCompose> {
                                     child: Row(
                                       children: [
                                         Icon(LucideIcons.plusCircle,
-                                            size: 18, color: p.ink3),
+                                            size: I.md, color: p.ink3),
                                         const SizedBox(width: S.x2),
                                         Text(
                                             l?.journalComposeTrackSomethingElse ??
@@ -362,7 +362,7 @@ class _JournalComposeState extends State<JournalCompose> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(LucideIcons.sparkles,
-                                      size: 16, color: p.on(C.domMind)),
+                                      size: I.sm, color: p.on(C.domMind)),
                                   const SizedBox(width: S.x1),
                                   Text(
                                     // Not localized yet — a new entry point,
@@ -477,7 +477,7 @@ class MoodPicker extends StatelessWidget {
                       ),
                       child: Icon(
                         _faces[i],
-                        size: 22,
+                        size: I.lg,
                         color: value == i + 1 ? p.inkOnFill : p.on(_tints[i]),
                       ),
                     ),
@@ -606,7 +606,7 @@ class _Step extends StatelessWidget {
         width: 32,
         height: 32,
         decoration: BoxDecoration(color: p.card2, borderRadius: R.rSm),
-        child: Icon(icon, size: 16, color: enabled ? p.ink2 : p.ink3),
+        child: Icon(icon, size: I.sm, color: enabled ? p.ink2 : p.ink3),
       ),
     );
   }

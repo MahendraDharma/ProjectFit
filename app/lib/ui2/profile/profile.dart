@@ -82,7 +82,7 @@ class SetRow extends StatelessWidget {
                 color: p.wash(accent, strength: 1.4), shape: BoxShape.circle),
             child: glyph != null
                 ? glyph!(p.on(accent))
-                : Icon(icon, size: 16, color: p.on(accent)),
+                : Icon(icon, size: I.sm, color: p.on(accent)),
           ),
           const SizedBox(width: S.x3),
           Expanded(
@@ -114,7 +114,7 @@ class SetRow extends StatelessWidget {
           ],
           if (trailing == null && chevron && !danger) ...[
             const SizedBox(width: S.x2),
-            Icon(LucideIcons.chevronRight, size: 17, color: p.ink3),
+            Icon(LucideIcons.chevronRight, size: I.sm, color: p.ink3),
           ],
         ]),
       ),
@@ -241,7 +241,7 @@ Future<void> _pickLanguage(BuildContext c) async {
             ListTile(
               title: Text(_languageLabel(sheet, code), style: F.body.copyWith(color: p.ink)),
               trailing: ctrl.code == code
-                  ? Icon(LucideIcons.check, size: 18, color: p.on(C.blue))
+                  ? Icon(LucideIcons.check, size: I.md, color: p.on(C.blue))
                   : null,
               onTap: () async {
                 await ctrl.setCode(code);
@@ -481,7 +481,7 @@ class _PhotoHeader extends StatelessWidget {
         builder: (c, photo, _) => Wrap(alignment: WrapAlignment.center, spacing: S.x2, children: [
           TextButton.icon(
             onPressed: ProfilePhoto.pick,
-            icon: const Icon(LucideIcons.camera, size: 18),
+            icon: const Icon(LucideIcons.camera, size: I.md),
             label: Text(photo == null
                 ? (l?.profilePhotoAdd ?? 'Add photo')
                 : (l?.profilePhotoChange ?? 'Change photo')),

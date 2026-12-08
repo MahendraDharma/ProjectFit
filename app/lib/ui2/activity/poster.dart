@@ -375,7 +375,7 @@ class PosterCard extends StatelessWidget {
       ),
         if (r.private) ...[
           const SizedBox(width: S.x2),
-          Icon(LucideIcons.lock, size: 13, color: accent),
+          Icon(LucideIcons.lock, size: I.xs, color: accent),
         ],
       ]);
 
@@ -491,7 +491,7 @@ class PosterCard extends StatelessWidget {
 
   Widget _stamp(BuildContext c, Color accent) => Row(
     children: [
-      Icon(LucideIcons.calendar, size: 11, color: accent),
+      Icon(LucideIcons.calendar, size: I.xs, color: accent),
       const SizedBox(width: S.x2),
       // The longest string on the card relative to its slot — it shrinks to
       // fit rather than pushing itself off the column.
@@ -565,7 +565,7 @@ class PosterStatRow extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(color: accent.withValues(alpha: .55)),
         ),
-        child: Icon(icon, size: 12 * k, color: accent),
+        child: Icon(icon, size: I.xs * k, color: accent),
       ),
         const SizedBox(width: S.x3),
         Expanded(

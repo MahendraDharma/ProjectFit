@@ -162,7 +162,7 @@ class MonthlyRowTile extends StatelessWidget {
 
     return Surface(
       child: Row(children: [
-        Icon(spec.icon, size: 18, color: p.on(spec.color)),
+        Icon(spec.icon, size: I.md, color: p.on(spec.color)),
         const SizedBox(width: S.x3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -172,7 +172,7 @@ class MonthlyRowTile extends StatelessWidget {
           ]),
         ),
         Icon(icon,
-            size: 20,
+            size: I.md,
             color: ch == null || ch.direction == 'steady' ? p.ink3 : p.ink,
             semanticLabel: ch?.direction),
       ]),

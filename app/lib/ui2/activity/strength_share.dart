@@ -665,7 +665,7 @@ class _Content extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(t.$1, size: compact ? 11 : 13, color: accent),
+              Icon(t.$1, size: I.xs, color: accent),
               const SizedBox(width: S.x1),
               Expanded(
                 child: Text(

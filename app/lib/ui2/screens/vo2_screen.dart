@@ -277,7 +277,7 @@ class _TierBar extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(LucideIcons.triangle,
-                size: 10, color: i == tier ? p.ink : Colors.transparent),
+                size: I.xs, color: i == tier ? p.ink : Colors.transparent),
             const SizedBox(height: S.x1),
             Container(
               height: 12,

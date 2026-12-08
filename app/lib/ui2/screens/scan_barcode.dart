@@ -62,7 +62,7 @@ class _ScanSheet extends StatelessWidget {
                 Pressable(
                   semanticLabel: l?.scanBarcodeClose ?? 'Close',
                   onTap: () => Navigator.of(c).pop(),
-                  child: Icon(LucideIcons.x, size: 20, color: p.ink3),
+                  child: Icon(LucideIcons.x, size: I.md, color: p.ink3),
                 ),
               ],
             ),

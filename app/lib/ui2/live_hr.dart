@@ -115,7 +115,7 @@ class LiveHrCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(LucideIcons.heart, size: 26, color: p.on(C.red)),
+              Icon(LucideIcons.heart, size: I.lg, color: p.on(C.red)),
               const SizedBox(width: S.x3),
               Expanded(
                 child: FittedBox(

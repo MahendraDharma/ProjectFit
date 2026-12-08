@@ -1655,7 +1655,7 @@ class _MetricDetailState extends State<MetricDetail> {
             ),
             if (v != null) ...[
               const SizedBox(width: S.x2),
-              Icon(LucideIcons.chevronRight, size: 18, color: p.ink3),
+              Icon(LucideIcons.chevronRight, size: I.md, color: p.ink3),
             ],
           ]),
           // WHICH DEVICE, second line, only under the gate. A day-level scalar
@@ -1918,7 +1918,7 @@ class _StepGoalGaugeState extends State<_StepGoalGauge> {
                       Pressable(
                         semanticLabel: uiText(context, 'Save step goal'),
                         onTap: _save,
-                        child: Icon(LucideIcons.check, size: 20, color: p.ink),
+                        child: Icon(LucideIcons.check, size: I.md, color: p.ink),
                       ),
                     ],
                   )
@@ -1935,7 +1935,7 @@ class _StepGoalGaugeState extends State<_StepGoalGauge> {
                               style: F.over.copyWith(color: p.ink3),
                             ),
                             const SizedBox(width: S.x1),
-                            Icon(LucideIcons.pencil, size: 12, color: p.ink3),
+                            Icon(LucideIcons.pencil, size: I.xs, color: p.ink3),
                           ],
                         ),
                         Text(
@@ -2105,7 +2105,7 @@ class DayNav extends StatelessWidget {
           child: Pressable(
             onTap: to == null ? null : () => onDay(to),
             semanticLabel: label,
-            child: Icon(icon, size: 20, color: p.ink),
+            child: Icon(icon, size: I.md, color: p.ink),
           ),
         );
 
@@ -2167,7 +2167,7 @@ Widget detailLinkRow(BuildContext c, IconData icon, String title, String sub,
           width: S.x10,
           height: S.x10,
           decoration: BoxDecoration(color: p.card2, shape: BoxShape.circle),
-          child: Icon(icon, size: 18, color: p.ink2),
+          child: Icon(icon, size: I.md, color: p.ink2),
         ),
         const SizedBox(width: S.x3),
         Expanded(
@@ -2177,7 +2177,7 @@ Widget detailLinkRow(BuildContext c, IconData icon, String title, String sub,
             Text(sub, style: F.cap.copyWith(color: p.ink3)),
           ]),
         ),
-        Icon(LucideIcons.chevronRight, size: 18, color: p.ink3),
+        Icon(LucideIcons.chevronRight, size: I.md, color: p.ink3),
       ]),
     ),
   );

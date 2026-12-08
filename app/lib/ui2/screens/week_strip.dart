@@ -92,7 +92,7 @@ class WeekStrip extends StatelessWidget {
         },
         semanticLabel: l?.metricDetailChooseDayShowing(dayNavLabel(day, l)) ??
             'Choose a day. Showing ${dayNavLabel(day, l)}',
-        child: Icon(LucideIcons.calendarDays, size: 20, color: p.ink2),
+        child: Icon(LucideIcons.calendarDays, size: I.md, color: p.ink2),
       ),
     ]);
   }

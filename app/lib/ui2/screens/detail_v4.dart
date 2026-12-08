@@ -345,7 +345,7 @@ class DetailHero extends StatelessWidget {
               ),
               if (onDate != null) ...[
                 const SizedBox(width: S.x1),
-                Icon(LucideIcons.calendarDays, size: 18, color: p.ink2),
+                Icon(LucideIcons.calendarDays, size: I.md, color: p.ink2),
               ],
             ]),
           ),
@@ -492,7 +492,7 @@ class DetailTiles extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(S.x4, S.x3, S.x3, S.x4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(t.icon, size: 14, color: p.ink3),
+          Icon(t.icon, size: I.xs, color: p.ink3),
           const SizedBox(width: S.x1 + 2),
           Expanded(child: Text(t.label, style: F.cap.copyWith(color: p.ink3))),
         ]),
@@ -685,7 +685,7 @@ class MetricTrendCard extends StatelessWidget {
 
     final left = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Icon(spec.icon, size: 16, color: color),
+        Icon(spec.icon, size: I.sm, color: color),
         const SizedBox(width: S.x2),
         Expanded(
           child: Text(row.title ?? uiText(c, spec.title), style: F.body.copyWith(color: p.ink2)),
@@ -708,7 +708,7 @@ class MetricTrendCard extends StatelessWidget {
       ),
       const SizedBox(height: S.x2),
       Row(children: [
-        Icon(stIcon, size: 16, color: stColor),
+        Icon(stIcon, size: I.sm, color: stColor),
         const SizedBox(width: S.x1),
         Flexible(child: Text(stText, style: F.cap.copyWith(color: stColor, fontWeight: FontWeight.w700))),
       ]),
@@ -955,7 +955,7 @@ class _OtherDevicesCardState extends State<OtherDevicesCard> with RevisionReload
                 _ => null,
               },
               child: Row(children: [
-                Icon(readingIcon(r[i].kind), size: 18, color: p.ink3),
+                Icon(readingIcon(r[i].kind), size: I.md, color: p.ink3),
                 const SizedBox(width: S.x2),
                 Expanded(
                   child: Text(readingLabel(r[i].kind, l), style: F.body.copyWith(color: p.ink)),
@@ -981,7 +981,7 @@ class _OtherDevicesCardState extends State<OtherDevicesCard> with RevisionReload
                 if (r[i].kind == kKindVo2 ||
                     r[i].kind == kBodyBatteryKey ||
                     r[i].kind == kGarminStressKey)
-                  Icon(LucideIcons.chevronRight, size: 16, color: p.ink3),
+                  Icon(LucideIcons.chevronRight, size: I.sm, color: p.ink3),
               ]),
             ),
           ],

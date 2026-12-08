@@ -518,7 +518,7 @@ class _CoachScreenState extends State<CoachScreen> {
                 trailing: Pressable(
                   semanticLabel: l?.coachMenuSemantic ?? 'Chats and AI settings',
                   onTap: _menu,
-                  child: Icon(LucideIcons.ellipsis, size: 22, color: p.ink),
+                  child: Icon(LucideIcons.ellipsis, size: I.lg, color: p.ink),
                 ),
               ),
             ),
@@ -635,7 +635,7 @@ class _CoachScreenState extends State<CoachScreen> {
                   children: [
                     Icon(
                       LucideIcons.sparkles,
-                      size: 17,
+                      size: I.sm,
                       color: p.on(kCoachAccent),
                     ),
                     const SizedBox(width: S.x2),
@@ -681,7 +681,7 @@ class _CoachScreenState extends State<CoachScreen> {
                             ),
                             Icon(
                               LucideIcons.chevronRight,
-                              size: 16,
+                              size: I.sm,
                               color: p.ink3,
                             ),
                           ],
@@ -755,14 +755,14 @@ class _CoachScreenState extends State<CoachScreen> {
                           shape: BoxShape.circle,
                           color: p.wash(_quickTint(a)),
                         ),
-                        child: Icon(_quickIcon(a), size: 16, color: p.on(_quickTint(a))),
+                        child: Icon(_quickIcon(a), size: I.sm, color: p.on(_quickTint(a))),
                       ),
                       const SizedBox(width: S.x3),
                       Expanded(
                         child: Text(quickQuestion(l, a),
                             style: F.body.copyWith(color: p.ink)),
                       ),
-                      Icon(LucideIcons.chevronRight, size: 16, color: p.ink3),
+                      Icon(LucideIcons.chevronRight, size: I.sm, color: p.ink3),
                     ],
                   ),
                 ),
@@ -793,7 +793,7 @@ class _CoachScreenState extends State<CoachScreen> {
               alignment: Alignment.center,
               decoration: BoxDecoration(color: p.card, borderRadius: R.rPill),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(_quickIcon(a), size: 15, color: p.on(_quickTint(a))),
+                Icon(_quickIcon(a), size: I.xs, color: p.on(_quickTint(a))),
                 const SizedBox(width: S.x2),
                 Text(quickQuestion(l, a), style: F.cap.copyWith(color: p.ink)),
               ]),
@@ -878,7 +878,7 @@ class _CoachScreenState extends State<CoachScreen> {
             ),
             child: Icon(
               LucideIcons.arrowUp,
-              size: 20,
+              size: I.md,
               color: _busy ? p.ink3 : p.inkOnFill,
             ),
           ),
@@ -983,7 +983,7 @@ class _MenuRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: S.x3),
         child: Row(
           children: [
-            Icon(icon, size: 17, color: p.ink3),
+            Icon(icon, size: I.sm, color: p.ink3),
             const SizedBox(width: S.x3),
             Expanded(
               child: Column(
@@ -1010,7 +1010,7 @@ class _MenuRow extends StatelessWidget {
                 semanticLabel:
                     AppLocalizations.of(c)?.coachDeleteChat(title) ?? 'Delete $title',
                 onTap: onRemove,
-                child: Icon(LucideIcons.trash2, size: 16, color: p.ink3),
+                child: Icon(LucideIcons.trash2, size: I.sm, color: p.ink3),
               ),
           ],
         ),
@@ -1258,7 +1258,7 @@ class _CoachSetupState extends State<CoachSetup> {
                                     preset.local
                                         ? LucideIcons.house
                                         : LucideIcons.cloud,
-                                    size: 17,
+                                    size: I.sm,
                                     color: p.on(
                                       preset.local ? C.green : kCoachAccent,
                                     ),
@@ -1405,7 +1405,7 @@ class _CoachSetupState extends State<CoachSetup> {
                                       m == _model
                                           ? LucideIcons.circleCheck
                                           : LucideIcons.circle,
-                                      size: 16,
+                                      size: I.sm,
                                       color: m == _model
                                           ? p.on(kCoachAccent)
                                           : p.ink3,

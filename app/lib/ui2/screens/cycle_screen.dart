@@ -650,7 +650,7 @@ class _CycleTabState extends State<CycleTab> with RevisionReload {
               ),
               Icon(
                 _showShape ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-                size: 18,
+                size: I.md,
                 color: p.ink3,
               ),
             ],
@@ -763,7 +763,7 @@ class _CycleTabState extends State<CycleTab> with RevisionReload {
                         ) ??
                         'Remove ${recent[i]['date']}',
                     onTap: () => _deleteLog(recent[i]['date'] as String),
-                    child: Icon(LucideIcons.x, size: 18, color: p.ink3),
+                    child: Icon(LucideIcons.x, size: I.md, color: p.ink3),
                   ),
                 ],
               ),

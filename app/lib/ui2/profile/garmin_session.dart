@@ -89,7 +89,7 @@ class _GarminSessionCardState extends State<GarminSessionCard> {
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
-              icon: const Icon(LucideIcons.copy, size: 16),
+              icon: const Icon(LucideIcons.copy, size: I.sm),
               label: Text(l?.garminCopyDetails ?? 'Copy details'),
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: log));
