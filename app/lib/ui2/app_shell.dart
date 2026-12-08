@@ -197,6 +197,9 @@ class _TabBar extends StatelessWidget {
               color: p.navBg,
               borderRadius: R.rPill,
               boxShadow: p.el(2),
+              // The pill is 1.38:1 on the dark page and its shadow cannot
+              // show there: the hairline is what lifts it (dark only).
+              border: p.cardBorder,
             ),
             padding: const EdgeInsets.all(S.x1 + 2),
             child: Row(

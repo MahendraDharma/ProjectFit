@@ -220,7 +220,8 @@ class Scrubber extends StatelessWidget {
   }
 }
 
-/// The base card surface. Elevation, not outline.
+/// The base card surface. Elevation on the light look; on the dark look,
+/// where a shadow cannot show, elevation plus a 1 px [P.stroke] hairline.
 class Surface extends StatelessWidget {
   final Widget child;
   final EdgeInsets pad;
@@ -254,6 +255,9 @@ class Surface extends StatelessWidget {
           color: color ?? p.card,
           borderRadius: p.cardRadius,
           boxShadow: p.el(elevation),
+          // Dark only: the shadow is invisible on a near-black page, so the
+          // card takes a hairline edge instead (null on the light look).
+          border: p.cardBorder,
         ),
         child: child,
       )),

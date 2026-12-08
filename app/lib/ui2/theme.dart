@@ -158,13 +158,26 @@ class P {
   // charcoal cards a step lighter, so the scores and rings carry the colour.
   // LIGHT is a cool off-white page with white, softly lifted cards.
   Color get bg => dark ? const Color(0xFF0D0E10) : const Color(0xFFF3F4F7);
-  Color get card => dark ? const Color(0xFF1A1B1F) : C.white;
+  Color get card => dark ? const Color(0xFF1C1D22) : C.white;
   Color get card2 => dark ? const Color(0xFF25272C) : const Color(0xFFECEEF3);
-  Color get line => dark ? const Color(0xFF2E3036) : const Color(0xFFE3E6EC);
+  Color get line => dark ? const Color(0xFF34373E) : const Color(0xFFE3E6EC);
+
+  /// The 1 px hairline round a dark card, the dark StartCard and the dark tab
+  /// pill. A black shadow on a near-black page is invisible, so on the dark
+  /// look the card (1.15:1 on [bg]) needs an edge to separate; this one
+  /// measures 1.21:1 on [card] — present, not a frame. The light look floats
+  /// on its shadow and gets no stroke at all (transparent).
+  Color get stroke => dark ? const Color(0xFF2A2C32) : const Color(0x00000000);
+
+  /// [stroke] as a border, or null on the light look so nothing is drawn.
+  Border? get cardBorder => dark ? Border.all(color: stroke) : null;
   Color get track => dark ? const Color(0xFF2E3036) : const Color(0xFFE3E6EC);
 
   Color get ink => dark ? const Color(0xFFF5F6F8) : const Color(0xFF17181C);
-  Color get ink2 => dark ? const Color(0xFFC3C6CE) : const Color(0xFF5B6170);
+  /// Secondary ink. On the light look it is a clear step darker than [ink3]
+  /// (1.52:1 apart; the old `#5B6170` sat 1.06:1 from it, so the two levels
+  /// read as one): 8.86:1 on white, 7.63:1 on [card2].
+  Color get ink2 => dark ? const Color(0xFFC3C6CE) : const Color(0xFF454A57);
 
   /// The muted caption ink. Hand-solved to clear 4.5:1 on [card2], the darkest
   /// (light theme) / lightest (dark theme) surface it can sit on — so it is

@@ -56,7 +56,8 @@ class StartCard extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: 132),
         padding: const EdgeInsets.all(S.x4),
-        decoration: BoxDecoration(color: bg, borderRadius: R.rXl, boxShadow: p.el(2)),
+        decoration: BoxDecoration(
+            color: bg, borderRadius: R.rXl, boxShadow: p.el(2), border: p.cardBorder),
         child: Row(children: [
           Expanded(
             child: Column(

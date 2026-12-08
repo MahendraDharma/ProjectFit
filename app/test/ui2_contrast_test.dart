@@ -52,6 +52,34 @@ void main() {
     });
   });
 
+  group('the ink levels and the card edge stay apart', () {
+    // Light ink2 #5B6170 and ink3 #5E6575 measured 1.06:1 against each other:
+    // the secondary and muted levels were one colour with two names.
+    themes.forEach((name, p) {
+      test('$name · ink2 is a visible step from ink3', () {
+        final r = P.contrast(p.ink2, p.ink3);
+        expect(r, greaterThanOrEqualTo(1.4),
+            reason: 'ink2 and ink3 measure ${r.toStringAsFixed(2)}:1 apart in '
+                'the $name theme.');
+      });
+    });
+
+    test('dark · the card hairline shows against the card', () {
+      const p = P(true);
+      final r = P.contrast(p.stroke, p.card);
+      expect(r, greaterThanOrEqualTo(1.2),
+          reason: 'the dark card stroke measures ${r.toStringAsFixed(2)}:1 on '
+              'the card: an edge nobody can see is no edge.');
+      expect(p.cardBorder, isNotNull);
+    });
+
+    test('light · no stroke, the card floats on its shadow', () {
+      const p = P(false);
+      expect(p.stroke.a, 0);
+      expect(p.cardBorder, isNull);
+    });
+  });
+
   group('P.on() makes any accent safe as text', () {
     themes.forEach((name, p) {
       for (final accent in C.all) {
