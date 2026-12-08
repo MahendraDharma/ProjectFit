@@ -840,5 +840,10 @@
   "primarySourceGarmin": "Garmin",
   "primarySourceGarminSub": "Dihitung dari detak jantung jam, atau angka jam sendiri bila kami tidak punya. Angka WHOOP bila Garmin tidak punya, dan diberi label",
   "primarySourceAverage": "Rata-rata",
-  "primarySourceAverageSub": "Rata-rata WHOOP dan Garmin, termasuk skor. Satu sisi saja bila sisi lain tidak punya, dan diberi label"
+  "primarySourceAverageSub": "Rata-rata WHOOP dan Garmin, termasuk skor. Satu sisi saja bila sisi lain tidak punya, dan diberi label",
+  "@pserverIntro": {"placeholders": {"days": {"type": "int"}}},
+  "@pserverError": {"placeholders": {"code": {"type": "String"}}},
+  "@pserverPassDone": {"placeholders": {"uploaded": {"type": "int"}, "pruned": {"type": "int"}}},
+  "@pserverOffNote": {"placeholders": {"count": {"type": "int"}}},
+  "@sourceChartCaption": {"placeholders": {"garmin": {"type": "int"}, "average": {"type": "int"}, "whoop": {"type": "int"}}}
 }
