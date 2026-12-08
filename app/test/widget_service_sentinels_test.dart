@@ -595,4 +595,86 @@ void main() {
       }
     });
   });
+
+  // The owner's primary-source choice (data/source_choice.dart) re-values
+  // day numbers; the app labels each one, and the widgets and the Watch get
+  // the compact form. WHOOP's own numbers carry no tag, so WHOOP output on
+  // every native surface is what it was.
+  group('source tags', () {
+    test('the compact tag is G or Avg, and empty for anything WHOOP shows', () {
+      String tag(Map<String, Object?>? s) => WidgetService.compactSourceTag(s);
+      expect(tag(null), '');
+      expect(tag({'origin': 'band', 'fallback': false}), '');
+      expect(tag({'origin': 'band', 'fallback': true}), '');
+      expect(tag({'origin': 'band', 'not_averaged': true}), '');
+      expect(tag({'origin': 'garminOurs'}), 'G');
+      expect(tag({'origin': 'garminOurs', 'fallback': true}), 'G');
+      expect(tag({'origin': 'garminDevice'}), 'G');
+      expect(tag({'origin': 'average'}), 'Avg');
+    });
+
+    test('a WHOOP snapshot publishes every tag empty', () async {
+      await WidgetService.push(TodayData.fromJson({
+        'daily': {'readiness': 63, 'strain': 9.7, 'resting_hr': 51},
+        'sleep': {'duration_min': 401, 'need_min': 455},
+        'hrv': {'rmssd': 58.0},
+      }));
+      for (final k in const [
+        'ring_recovery_src',
+        'ring_strain_src',
+        'ring_sleep_src',
+        'hrv_src',
+        'rhr_src',
+      ]) {
+        expect(written[k], '', reason: k);
+      }
+      expect(written['ring_recovery_value'], '63');
+      expect(written['ring_recovery_sub'], isNot(contains('·')));
+    });
+
+    test('re-valued numbers carry their tag beside the unchanged value',
+        () async {
+      Map<String, Object?> src(String origin, {bool fallback = false}) =>
+          {'origin': origin, 'mode': 'average', 'fallback': fallback};
+      await WidgetService.push(TodayData.fromJson({
+        'daily': {
+          'readiness': {'value': 66, 'confidence': 0.8, 'source': src('average')},
+          'strain': {'value': 11.2, 'confidence': 0.8, 'source': src('garminOurs')},
+          'resting_hr': {
+            'value': 50,
+            'confidence': 0.8,
+            'source': src('band', fallback: true),
+          },
+        },
+        'sleep': {
+          'duration_min': {'value': 412, 'confidence': 0.8, 'source': src('garminDevice')},
+          'need_min': 460,
+        },
+        'hrv': {'rmssd': 61.0, 'source': src('average')},
+      }));
+      expect(written['ring_recovery_value'], '66');
+      expect(written['ring_recovery_src'], 'Avg');
+      expect(written['ring_strain_value'], '11.2');
+      expect(written['ring_strain_src'], 'G');
+      expect(written['ring_sleep_src'], 'G');
+      expect(written['hrv'], 61);
+      expect(written['hrv_src'], 'Avg');
+      // WHOOP's own value standing in for a missing Garmin one: no tag.
+      expect(written['rhr'], 50);
+      expect(written['rhr_src'], '');
+    });
+
+    test('clear() blanks the tags with the numbers', () async {
+      await WidgetService.clear();
+      for (final k in const [
+        'ring_recovery_src',
+        'ring_strain_src',
+        'ring_sleep_src',
+        'hrv_src',
+        'rhr_src',
+      ]) {
+        expect(written[k], '', reason: k);
+      }
+    });
+  });
 }

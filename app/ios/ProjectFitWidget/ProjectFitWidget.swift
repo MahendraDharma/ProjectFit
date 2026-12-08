@@ -187,7 +187,8 @@ private struct AccessoryCircularView: View {
     // from a recovery OF zero.
     if r.measured, r.frac >= 0 {
       Gauge(value: min(r.frac, 1)) {
-        Text("RCV")
+        // "RCV·G" / "RCV·Avg" when the number is not WHOOP's.
+        Text(r.src.isEmpty ? "RCV" : "RCV·\(r.src)")
       } currentValueLabel: {
         Text(r.value)
       }
@@ -207,7 +208,7 @@ private struct AccessoryRectangularView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
       Text(snap.recovery.measured
-           ? "Recovery \(snap.recovery.value)"
+           ? "Recovery \(SW.tag(snap.recovery.value, snap.recovery.src))"
            : "Recovery · \(snap.recovery.value)")
         .font(.system(size: 13, weight: .bold)).widgetAccentable()
       // Only the rings that are actually reporting. An absent metric is left
@@ -228,8 +229,8 @@ private struct AccessoryRectangularView: View {
 
   private func pair(_ aLabel: String, _ a: SW.RingData,
                     _ bLabel: String, _ b: SW.RingData) -> String {
-    [a.measured ? "\(aLabel) \(a.value)" : nil,
-     b.measured ? "\(bLabel) \(b.value)" : nil]
+    [a.measured ? "\(aLabel) \(SW.tag(a.value, a.src))" : nil,
+     b.measured ? "\(bLabel) \(SW.tag(b.value, b.src))" : nil]
       .compactMap { $0 }.joined(separator: "   ")
   }
 }
@@ -255,7 +256,7 @@ struct ProjectFitWidgetEntryView: View {
       case .accessoryRectangular: AccessoryRectangularView(snap: entry.snap)
       case .accessoryInline:
         Text(entry.snap.recovery.measured
-             ? "Recovery \(entry.snap.recovery.value)"
+             ? "Recovery \(SW.tag(entry.snap.recovery.value, entry.snap.recovery.src))"
              : "ProjectFit · \(entry.snap.recovery.value.lowercased())")
       default: SmallView(snap: entry.snap)
       }

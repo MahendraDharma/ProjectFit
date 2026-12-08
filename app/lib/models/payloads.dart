@@ -98,6 +98,13 @@ class TodayData {
     );
   }
 
+  /// Where [hrv]'s RMSSD came from when the owner's primary-source choice
+  /// re-valued it (the block's `source` map), else null.
+  Map<String, Object?>? get hrvSource {
+    final s = _hrv?['source'];
+    return s is Map ? s.cast<String, Object?>() : null;
+  }
+
   /// Skin-temp deviation vs your baseline (relative, raw units), or null.
   double? get skinTempIdx => (_skinTemp?['value'] as num?)?.toDouble();
 

@@ -124,7 +124,8 @@ class ProjectFitWidgetProvider : HomeWidgetProvider() {
                 slot.dial,
                 w.dialBitmap(context, dialDp, strokeDp, pal.track, tint, r.frac, slot.iconRes),
             )
-            views.setTextViewText(slot.cap, slot.label)
+            // Small has no sub line, so the source tag rides the caption there.
+            views.setTextViewText(slot.cap, if (small) w.tag(slot.label, r.src) else slot.label)
             views.setTextColor(slot.cap, pal.inkMuted)
             // The absence takes the SENTENCE colour rather than the numeral
             // one, because it is a sentence: "No sleep" in full-weight ink
@@ -132,7 +133,7 @@ class ProjectFitWidgetProvider : HomeWidgetProvider() {
             views.setTextViewText(slot.value, r.value)
             views.setTextColor(slot.value, if (r.measured) pal.ink else pal.ink2)
             if (!small) {
-                views.setTextViewText(slot.sub, r.sub)
+                views.setTextViewText(slot.sub, r.subTagged)
                 views.setTextColor(slot.sub, pal.inkMuted)
             }
             if (gap == null && r.why.isNotEmpty()) gap = slot.label to r.why

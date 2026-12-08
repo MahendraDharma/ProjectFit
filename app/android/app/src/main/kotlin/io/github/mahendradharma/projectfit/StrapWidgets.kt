@@ -163,8 +163,15 @@ internal object StrapWidgets {
         val why: String,
         /** What to sweep, 0..1 — negative when there is nothing honest to sweep. */
         val frac: Double,
+        /** "G" / "Avg" when the owner's primary-source choice put a Garmin or an
+         *  averaged number here; "" for WHOOP's, which renders as before.
+         *  Resolved in Dart (`WidgetService.compactSourceTag`). */
+        val src: String = "",
     ) {
         val measured: Boolean get() = state == 0
+
+        /** [sub] with the source tag after it ("of 21 · G"). */
+        val subTagged: String get() = StrapWidgets.tag(sub, src)
 
         /** Arc and numeral share one colour, and the colour IS the signal that
          *  this is not a reading. */
@@ -177,7 +184,16 @@ internal object StrapWidgets {
         prefs.getString("ring_${key}_sub", "") ?: "",
         prefs.getString("ring_${key}_why", "") ?: "",
         readDouble(prefs, "ring_${key}_frac", -1.0),
+        prefs.getString("ring_${key}_src", "") ?: "",
     )
+
+    /** [text] followed by a source tag ("72 · G"); [text] alone when the tag is
+     *  empty (WHOOP), the tag alone when [text] is. Same rule as `SW.tag`. */
+    fun tag(text: String, src: String): String = when {
+        src.isEmpty() -> text
+        text.isEmpty() -> src
+        else -> "$text · $src"
+    }
 
     // ── formatting ───────────────────────────────────────────────────────────
     /** "45m" / "7h 05m" — the phone's own `hm()` (lib/ui2/screens/home_screen.dart),

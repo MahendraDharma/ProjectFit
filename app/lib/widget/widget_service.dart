@@ -161,9 +161,31 @@ class WidgetService {
     'ring_sleep_sub',
     'ring_sleep_why',
     'ring_sleep_frac',
+    'ring_recovery_src',
+    'ring_strain_src',
+    'ring_sleep_src',
+    'hrv_src',
+    'rhr_src',
     // 'updated_at' deliberately absent: write-time metadata. Any genuinely
     // new data moves at least one fingerprinted value.
   ];
+
+  /// The compact source tag a native surface prints beside a value the
+  /// owner's primary-source choice (`data/source_choice.dart`) re-valued:
+  /// 'G' for a Garmin number (ours or the watch's own), 'Avg' for the mean
+  /// of WHOOP and Garmin, and '' whenever the value shown is WHOOP's — a
+  /// band value, a "no Garmin value" fallback, or "not averaged" — so WHOOP
+  /// output on every widget and on the Watch is unchanged. Fixed English,
+  /// like the rest of the native labels (see [_hm]).
+  @visibleForTesting
+  static String compactSourceTag(Map<String, Object?>? source) {
+    if (source == null || source['not_averaged'] == true) return '';
+    return switch (source['origin']) {
+      'average' => 'Avg',
+      'garminOurs' || 'garminDevice' => 'G',
+      _ => '',
+    };
+  }
 
   /// Serializes overlapping [push] calls (app resume, post-derive, background
   /// wake all fire it unawaited with no lock of their own) so their ~20
@@ -205,6 +227,9 @@ class WidgetService {
       final eff = ov(t.sleepEfficiency);
       final rhr = ov(t.restingHr);
       final hrv = heldWhy == null ? t.hrv : null;
+      // Where the overnight pair came from, refused with the numbers.
+      final hrvSrc = hrv == null ? '' : compactSourceTag(t.hrvSource);
+      final rhrSrc = rhr.isEmpty ? '' : compactSourceTag(rhr.source);
 
       // has_data is the ONE flag every native reader gates on (the WidgetKit
       // home + lock-screen widgets, the Watch mirror, the Siri intents), and it
@@ -271,6 +296,7 @@ class WidgetService {
             : _Ring('recovery',
                 value: '${rv.round()}',
                 sub: band.label,
+                src: compactSourceTag(readiness.source),
                 frac: rv / 100),
         s.isEmpty
             // 0-21 is the scale's own ceiling, not a target invented here.
@@ -278,6 +304,7 @@ class WidgetService {
             : _Ring('strain',
                 value: s.value!.toStringAsFixed(1),
                 sub: 'of 21',
+                src: compactSourceTag(s.source),
                 frac: s.value! / 21),
         sleep.isEmpty
             ? _gapRing('sleep', sleep, 'No sleep',
@@ -285,6 +312,7 @@ class WidgetService {
             : _Ring('sleep',
                 value: _hm(sleep.value),
                 sub: needMin <= 0 ? 'No target yet' : 'of ${_hm(need.value)}',
+                src: compactSourceTag(sleep.source),
                 frac: needMin <= 0 || sleep.isEmpty
                     ? null
                     : sleep.value! / need.value!),
@@ -315,6 +343,9 @@ class WidgetService {
         overnightWhy,
         coachLine,
         for (final r in rings) ...[r.state, r.value, r.sub, r.why, r.frac],
+        for (final r in rings) r.src,
+        hrvSrc,
+        rhrSrc,
       ];
       assert(
         fpValues.length == fingerprintKeyOrder.length,
@@ -343,7 +374,10 @@ class WidgetService {
         await HomeWidget.saveWidgetData<String>('ring_${r.key}_sub', r.sub);
         await HomeWidget.saveWidgetData<String>('ring_${r.key}_why', r.why);
         await HomeWidget.saveWidgetData<double>('ring_${r.key}_frac', r.frac);
+        await HomeWidget.saveWidgetData<String>('ring_${r.key}_src', r.src);
       }
+      await HomeWidget.saveWidgetData<String>('hrv_src', hrvSrc);
+      await HomeWidget.saveWidgetData<String>('rhr_src', rhrSrc);
       await setI('updated_at', DateTime.now().millisecondsSinceEpoch ~/ 1000);
 
       await _reloadSnapshotWidgets();
@@ -399,7 +433,7 @@ class WidgetService {
       for (final r in const ['recovery', 'strain', 'sleep']) {
         await HomeWidget.saveWidgetData<int>('ring_${r}_state', 2);
         await HomeWidget.saveWidgetData<double>('ring_${r}_frac', -1.0);
-        for (final f in const ['value', 'sub', 'why']) {
+        for (final f in const ['value', 'sub', 'why', 'src']) {
           await HomeWidget.saveWidgetData<String>('ring_${r}_$f', '');
         }
       }
@@ -407,6 +441,8 @@ class WidgetService {
         'readiness_band',
         'overnight_why',
         'coach_line',
+        'hrv_src',
+        'rhr_src',
         'batt_name',
         // A route a Siri intent asked for before the wipe is not a route we
         // still owe anybody.
@@ -652,6 +688,10 @@ class _Ring {
   /// The pipeline's own reason, absent rings only. '' otherwise.
   final String why;
 
+  /// [WidgetService.compactSourceTag] of the value: '' for WHOOP's (and for
+  /// every absent or calibrating ring), 'G' or 'Avg' otherwise.
+  final String src;
+
   /// What to sweep, 0…1 — negative when there is nothing honest to sweep.
   final double frac;
 
@@ -665,6 +705,7 @@ class _Ring {
       required this.value,
       this.sub = '',
       this.why = '',
+      this.src = '',
       double? frac})
       : frac = frac == null ? -1 : frac.clamp(0.0, 1.0);
 }

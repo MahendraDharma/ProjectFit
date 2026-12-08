@@ -24,7 +24,11 @@ final class WatchBridge: NSObject, WCSessionDelegate {
     "sleep_need_min", "rhr", "updated_at", "batt_pct", "batt_at",
   ]
   private static let doubleKeys = ["strain"]
-  private static let stringKeys = ["readiness_band", "coach_line", "batt_name"]
+  private static let stringKeys = [
+    "readiness_band", "coach_line", "batt_name",
+    // Source tags ("G" / "Avg", "" for WHOOP) of the values above.
+    "ring_recovery_src", "ring_strain_src", "ring_sleep_src", "hrv_src", "rhr_src",
+  ]
   private static let boolKeys = ["has_data", "batt_charging", "theme_dark"]
 
   private var appGroupId: String {

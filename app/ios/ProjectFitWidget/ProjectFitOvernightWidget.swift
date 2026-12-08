@@ -66,6 +66,8 @@ private struct Figure: View {
   let unit: String
   let against: String
   let accent: Color
+  /// "G" / "Avg" beside the unit when the number is not WHOOP's.
+  var src: String = ""
 
   var body: some View {
     let p = SW.pal
@@ -74,7 +76,7 @@ private struct Figure: View {
       if value >= 0 {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
           Text("\(value)").font(SW.num(24)).foregroundStyle(accent)
-          Text(unit).font(SW.cap).foregroundStyle(p.ink3)
+          Text(SW.tag(unit, src)).font(SW.cap).foregroundStyle(p.ink3)
         }
         if !against.isEmpty {
           Text(against).font(SW.cap).foregroundStyle(p.ink3).lineLimit(1)
@@ -103,11 +105,12 @@ private struct OvernightSmallView: View {
           symbol: "waveform.path.ecg", accent: p.good, size: 40, line: 6)
         Figure(label: "HRV", value: s.hrv, unit: "ms",
                against: s.hrvBaseline > 0 ? "base \(s.hrvBaseline)" : "",
-               accent: p.good)
+               accent: p.good, src: s.hrvSrc)
         Spacer(minLength: 0)
       }
       Divider()
-      Figure(label: "Resting HR", value: s.rhr, unit: "bpm", against: "", accent: p.ink)
+      Figure(label: "Resting HR", value: s.rhr, unit: "bpm", against: "", accent: p.ink,
+             src: s.rhrSrc)
       if !e.hasAny, !e.why.isEmpty {
         Text(e.why).font(.system(size: 11)).foregroundStyle(p.ink3).lineLimit(3)
       }
@@ -127,8 +130,8 @@ struct ProjectFitOvernightWidgetEntryView: View {
 
   private var line: String {
     let s = entry.snap
-    let parts = [s.hrv >= 0 ? "HRV \(s.hrv) ms" : nil,
-                 s.rhr >= 0 ? "RHR \(s.rhr)" : nil].compactMap { $0 }
+    let parts = [s.hrv >= 0 ? SW.tag("HRV \(s.hrv) ms", s.hrvSrc) : nil,
+                 s.rhr >= 0 ? SW.tag("RHR \(s.rhr)", s.rhrSrc) : nil].compactMap { $0 }
     return parts.isEmpty ? "" : parts.joined(separator: "   ")
   }
 
@@ -140,7 +143,7 @@ struct ProjectFitOvernightWidgetEntryView: View {
       case .accessoryCircular:
         if entry.snap.hrv >= 0, entry.hrvFrac >= 0 {
           Gauge(value: entry.hrvFrac) {
-            Text("HRV")
+            Text(entry.snap.hrvSrc.isEmpty ? "HRV" : "HRV·\(entry.snap.hrvSrc)")
           } currentValueLabel: {
             Text("\(entry.snap.hrv)")
           }
@@ -164,7 +167,9 @@ struct ProjectFitOvernightWidgetEntryView: View {
             .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(2)
         }
       case .accessoryInline:
-        Text(entry.snap.hrv >= 0 ? "HRV \(entry.snap.hrv) ms" : "ProjectFit · HRV not measured")
+        Text(entry.snap.hrv >= 0
+             ? SW.tag("HRV \(entry.snap.hrv) ms", entry.snap.hrvSrc)
+             : "ProjectFit · HRV not measured")
       default: OvernightSmallView(e: entry)
       }
     }

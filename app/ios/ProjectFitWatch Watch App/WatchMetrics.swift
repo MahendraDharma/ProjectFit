@@ -40,6 +40,14 @@ struct WatchMetrics {
   var battPct: Int        // strap battery %, -1 = unknown
   var updatedAt: Int      // epoch sec
   var themeDark: Bool     // mirror the app's Ember-on-Paper (false) / Char (true)
+  /// Source tags from the phone's primary-source choice: "G" (Garmin) or
+  /// "Avg" (WHOOP + Garmin averaged); "" for WHOOP's own number, which keeps
+  /// the glance exactly as it was. Resolved in Dart, never here.
+  var readinessSrc: String = ""
+  var strainSrc: String = ""
+  var sleepSrc: String = ""
+  var hrvSrc: String = ""
+  var rhrSrc: String = ""
 
   static let empty = WatchMetrics(
     hasData: false, readiness: -1, tier: -1, band: "", strain: -1, sleepMin: -1,
@@ -62,7 +70,17 @@ struct WatchMetrics {
       coachLine: d.string(forKey: "coach_line") ?? "",
       battPct: d.object(forKey: "batt_pct") as? Int ?? -1,
       updatedAt: d.object(forKey: "updated_at") as? Int ?? 0,
-      themeDark: d.object(forKey: "theme_dark") as? Bool ?? true)
+      themeDark: d.object(forKey: "theme_dark") as? Bool ?? true,
+      readinessSrc: d.string(forKey: "ring_recovery_src") ?? "",
+      strainSrc: d.string(forKey: "ring_strain_src") ?? "",
+      sleepSrc: d.string(forKey: "ring_sleep_src") ?? "",
+      hrvSrc: d.string(forKey: "hrv_src") ?? "",
+      rhrSrc: d.string(forKey: "rhr_src") ?? "")
+  }
+
+  /// [label] with a source tag after it ("STRAIN · G"), or [label] alone.
+  static func tagged(_ label: String, _ src: String) -> String {
+    src.isEmpty ? label : "\(label) · \(src)"
   }
 
   /// Is this still today's answer? An unknown timestamp is not a claim of

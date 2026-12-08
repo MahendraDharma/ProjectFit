@@ -111,8 +111,15 @@ enum SW {
     let sub: String     // what it is out of, the band, or the nights banked
     let why: String     // absent rings only
     let frac: Double    // negative = nothing honest to sweep
+    /// "G" / "Avg" when the owner's primary-source choice put a Garmin or an
+    /// averaged number here; "" for WHOOP's, which therefore renders exactly
+    /// as before. Resolved in Dart (`WidgetService.compactSourceTag`).
+    var src: String = ""
 
     var measured: Bool { state == 0 }
+
+    /// [sub] with the source tag after it ("of 21 · G"), or either alone.
+    var subTagged: String { SW.tag(sub, src) }
     var calibrating: Bool { state == 1 }
 
     /// Arc and numeral share one colour on the phone, and the colour IS the
@@ -129,6 +136,9 @@ enum SW {
     /// Why the overnight figures are missing, when they are held over from a
     /// night that is not today's. "" when they are today's own.
     let overnightWhy: String
+    /// Source tags of the overnight pair ("" = WHOOP's), see [RingData.src].
+    var hrvSrc: String = ""
+    var rhrSrc: String = ""
 
     /// Has any ring at all been published? False for a snapshot written by an
     /// app version older than the rings — every value would be the empty
@@ -154,7 +164,8 @@ enum SW {
       value: d?.string(forKey: "ring_\(key)_value") ?? "",
       sub: d?.string(forKey: "ring_\(key)_sub") ?? "",
       why: d?.string(forKey: "ring_\(key)_why") ?? "",
-      frac: d?.object(forKey: "ring_\(key)_frac") as? Double ?? -1)
+      frac: d?.object(forKey: "ring_\(key)_frac") as? Double ?? -1,
+      src: d?.string(forKey: "ring_\(key)_src") ?? "")
   }
 
   static func read() -> Snapshot {
@@ -167,7 +178,16 @@ enum SW {
       recovery: ring(d, "recovery"), strain: ring(d, "strain"), sleep: ring(d, "sleep"),
       hrv: i("hrv"), hrvBaseline: i("hrv_baseline"), rhr: i("rhr"),
       efficiency: i("sleep_efficiency"),
-      overnightWhy: d?.string(forKey: "overnight_why") ?? "")
+      overnightWhy: d?.string(forKey: "overnight_why") ?? "",
+      hrvSrc: d?.string(forKey: "hrv_src") ?? "",
+      rhrSrc: d?.string(forKey: "rhr_src") ?? "")
+  }
+
+  /// [text] followed by a source tag ("72 · G"), [text] alone when the tag is
+  /// empty (WHOOP), the tag alone when [text] is.
+  static func tag(_ text: String, _ src: String) -> String {
+    if src.isEmpty { return text }
+    return text.isEmpty ? src : "\(text) · \(src)"
   }
 
   /// Is [s] still today's answer AS OF [date]?
@@ -270,8 +290,11 @@ enum SW {
           .font(r.measured ? SW.num(valueSize) : SW.body)
           .foregroundStyle(r.measured ? p.ink : p.ink2)
           .lineLimit(1).minimumScaleFactor(0.65)
-        if showSub && !r.sub.isEmpty {
-          Text(r.sub).font(SW.cap).foregroundStyle(p.ink3)
+        // The source tag rides the sub line; with the sub hidden it still
+        // shows, alone, so a Garmin or averaged number is never unlabelled.
+        let line = showSub ? r.subTagged : r.src
+        if !line.isEmpty {
+          Text(line).font(SW.cap).foregroundStyle(p.ink3)
             .lineLimit(1).minimumScaleFactor(0.7)
         }
       }

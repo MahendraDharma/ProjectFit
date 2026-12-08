@@ -68,7 +68,7 @@ private struct SleepRectangularView: View {
     let r = snap.sleep
     VStack(alignment: .leading, spacing: 2) {
       Text("Last night").font(.system(size: 11, weight: .semibold)).widgetAccentable()
-      Text(r.value).font(.system(size: 16, weight: .bold))
+      Text(SW.tag(r.value, r.src)).font(.system(size: 16, weight: .bold))
       Text(r.measured
            ? [r.sub, snap.efficiency >= 0 ? "\(snap.efficiency)% efficient" : nil]
               .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "   ")
@@ -96,7 +96,9 @@ struct ProjectFitSleepWidgetEntryView: View {
         // An arc only when there is a need to measure the night against.
         if r.measured, r.frac >= 0 {
           Gauge(value: min(r.frac, 1)) {
-            Image(systemName: "moon.fill")
+            // The moon, or the source tag in its place when the night's
+            // length is not WHOOP's (no room for both).
+            if r.src.isEmpty { Image(systemName: "moon.fill") } else { Text(r.src) }
           } currentValueLabel: {
             Text(r.value).minimumScaleFactor(0.5)
           }
@@ -108,14 +110,14 @@ struct ProjectFitSleepWidgetEntryView: View {
           // arc, because an arc at zero reads as a night with no sleep in it.
           VStack(spacing: 0) {
             Image(systemName: "moon.fill").font(.system(size: 13)).widgetAccentable()
-            Text(r.measured ? r.value : "SLEEP")
+            Text(r.measured ? SW.tag(r.value, r.src) : "SLEEP")
               .font(.system(size: 10, weight: .semibold)).minimumScaleFactor(0.6)
           }
         }
       case .accessoryRectangular: SleepRectangularView(snap: entry.snap)
       case .accessoryInline:
         Text(entry.snap.sleep.measured
-             ? "Slept \(entry.snap.sleep.value)"
+             ? "Slept \(SW.tag(entry.snap.sleep.value, entry.snap.sleep.src))"
              : "ProjectFit · \(entry.snap.sleep.value.lowercased())")
       default: SleepSmallView(snap: entry.snap)
       }

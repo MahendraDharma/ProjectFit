@@ -50,7 +50,7 @@ class SleepWidgetProvider : HomeWidgetProvider() {
                 setTextColor(R.id.cap_sleep, pal.inkMuted)
                 setTextViewText(R.id.val_sleep, r.value)
                 setTextColor(R.id.val_sleep, if (r.measured) pal.ink else pal.ink2)
-                setTextViewText(R.id.sub_sleep, r.sub)
+                setTextViewText(R.id.sub_sleep, r.subTagged)
                 setTextColor(R.id.sub_sleep, pal.inkMuted)
                 // Efficiency when the night has one, the reason when it does
                 // not, and nothing at all when there is neither — never a dash.

@@ -117,6 +117,11 @@ void main() {
         'ring_strain_frac',
         'ring_sleep_state',
         'ring_sleep_frac',
+        'ring_recovery_src',
+        'ring_strain_src',
+        'ring_sleep_src',
+        'hrv_src',
+        'rhr_src',
         // updated_at deliberately excluded: write-time metadata.
       ]) {
         if (key == 'updated_at') continue;

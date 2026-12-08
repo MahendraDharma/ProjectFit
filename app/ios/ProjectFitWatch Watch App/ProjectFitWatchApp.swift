@@ -111,14 +111,18 @@ struct WatchGlanceView: View {
           if !m.fresh { empty } else {
             readinessHero
             HStack(spacing: 10) {
-              MetricCard(p: p, title: "STRAIN", value: m.strainText,
+              MetricCard(p: p, title: WatchMetrics.tagged("STRAIN", m.strainText.isEmpty ? "" : m.strainSrc),
+                         value: m.strainText,
                          fraction: m.strainFraction, accent: C.purple)
-              MetricCard(p: p, title: "SLEEP", value: m.sleepText,
+              MetricCard(p: p, title: WatchMetrics.tagged("SLEEP", m.sleepText.isEmpty ? "" : m.sleepSrc),
+                         value: m.sleepText,
                          fraction: m.sleepFraction, accent: C.blue)
             }
             HStack(spacing: 8) {
-              StatCell(p: p, label: "HRV", value: m.hrvText, unit: "ms")
-              StatCell(p: p, label: "RHR", value: m.rhrText, unit: "bpm")
+              StatCell(p: p, label: "HRV", value: m.hrvText,
+                       unit: WatchMetrics.tagged("ms", m.hrvSrc))
+              StatCell(p: p, label: "RHR", value: m.rhrText,
+                       unit: WatchMetrics.tagged("bpm", m.rhrSrc))
             }
             if !m.coachLine.isEmpty { coach }
           }
@@ -175,7 +179,10 @@ struct WatchGlanceView: View {
             .font(.system(size: 13, weight: .semibold, design: .rounded))
             .foregroundStyle(p.inkSoft)
         }
-        Text(m.readiness >= 0 && !m.band.isEmpty ? m.band.uppercased() : "READINESS")
+        Text(m.readiness >= 0
+             ? WatchMetrics.tagged(m.band.isEmpty ? "READINESS" : m.band.uppercased(),
+                                   m.readinessSrc)
+             : "READINESS")
           .font(.system(size: 9, weight: .semibold, design: .rounded))
           .tracking(1.2)
           .minimumScaleFactor(0.7)
