@@ -351,11 +351,13 @@ class F {
       height: 24 / 17,
       fontWeight: FontWeight.w600,
       letterSpacing: -.2);
+  /// Running text. 16/24, the platform body size the owner chose over the
+  /// Bevel-like 15 (2026-12-08).
   static const body = TextStyle(
       fontFamily: _f,
       fontFamilyFallback: _fb,
-      fontSize: 15,
-      height: 22 / 15,
+      fontSize: 16,
+      height: 24 / 16,
       letterSpacing: -.1);
   static const cap = TextStyle(
       fontFamily: _f, fontFamilyFallback: _fb, fontSize: 13, height: 18 / 13);

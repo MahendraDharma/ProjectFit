@@ -25,7 +25,9 @@ Future<void> _pump(
   Widget home, {
   bool reducedMotion = false,
 }) async {
-  t.view.physicalSize = const Size(1170, 2532);
+  // Tall: the detail screen is a lazy list, and with 16 pt body text its
+  // Analyze card sits just past an 844 pt screen.
+  t.view.physicalSize = const Size(1170, 3900);
   t.view.devicePixelRatio = 3;
   addTearDown(t.view.reset);
   await t.pumpWidget(
@@ -515,7 +517,9 @@ void main() {
         expect(cfg.configured, isTrue, reason: 'precondition');
 
         final pushed = <String?>[];
-        t.view.physicalSize = const Size(1170, 2532);
+        // Tall: the detail screen is a lazy list, and with 16 pt body text its
+  // Analyze card sits just past an 844 pt screen.
+  t.view.physicalSize = const Size(1170, 3900);
         t.view.devicePixelRatio = 3;
         addTearDown(t.view.reset);
         await t.pumpWidget(

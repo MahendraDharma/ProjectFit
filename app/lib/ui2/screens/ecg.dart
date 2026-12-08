@@ -848,7 +848,14 @@ class _EcgDetailScreenState extends State<EcgDetailScreen> {
           Expanded(
             child: Text(k, style: F.body.copyWith(color: p.ink2)),
           ),
-          Text(v, style: F.body.copyWith(color: p.ink)),
+          const SizedBox(width: S.x2),
+          // Flexible: a long value wraps rather than running off a 320 pt
+          // phone at 2x text.
+          Flexible(
+            child: Text(v,
+                textAlign: TextAlign.end,
+                style: F.body.copyWith(color: p.ink)),
+          ),
         ],
       ),
     );
