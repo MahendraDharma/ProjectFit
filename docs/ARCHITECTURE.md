@@ -167,6 +167,34 @@ Kalau dua perangkat mengirim sinyal yang sama pada waktu yang sama:
 4. **Angka bawaan perangkat tidak menjadi input** skor kita. Angka itu ditampilkan berdampingan
    untuk pembanding.
 
+**Jalur Garmin paralel (disetujui pemilik, Desember 2026).** Aturan di atas berlaku untuk jalur
+utama (`day_result` / `metric_series`): satu hari dimiliki satu sumber — band bila band melihat
+hari itu, wearable aktif hanya pada hari yang kosong dari band. Di sampingnya ada **jalur
+Garmin** (`app/lib/compute/garmin_lane.dart`) yang menurunkan hari jam Garmin Connect IQ dari
+HR-nya sendiri (`decoded_onehz`, device `garmin_ciq`, satu nilai per menit) pada **setiap** hari
+yang ada datanya, termasuk hari yang juga dilihat WHOOP:
+
+- disimpan terpisah di `lane_day_result` / `lane_metric_series` (skema v60); jalur utama tidak
+  pernah ditulis dari sini, jadi angka WHOOP, baseline-nya, dan semua yang membacanya tidak
+  berubah (dikunci `test/whoop_freeze_golden_test.dart` dan `test/garmin_lane_test.dart`);
+- pipeline harian yang sama (`deriveDayBundle`), malam dari jendela HR-led (detektor cadangan
+  band, aturan ≥ 3 jam dan tidak mulai 10.00–19.00), baseline dari hari-hari jalur Garmin
+  sendiri saja (keluarga metode `hr_1min`, tidak pernah dicampur dengan baseline band);
+- yang tidak bisa didukung HR per menit tanpa beat/akselerometer/suhu kulit (HRV, tahap tidur,
+  suhu kulit, bagian HRV dari kesiapan) tetap null; paruh kedua jalur utama (nap, latihan,
+  HRR, energi berbasis langkah) belum dijalankan di jalur ini;
+- hanya berjalan bila jam terdaftar (baris `device` `garmin_ciq`) dan punya HR hari itu; tidak
+  bergantung pada pilihan wearable aktif atau flag developer-nya. Jam CIQ tidak pernah dipilih
+  otomatis sebagai wearable aktif; "Lupakan" menghentikan jalur ini sampai jam dipilih lagi di
+  Garmin Connect;
+- pembacaan berdampingan untuk pembanding: `app/lib/data/source_values.dart`
+  (`daySourceValues`): nilai band, nilai jalur Garmin (ours) dan angka jam sendiri (device),
+  masing-masing bertanda sumbernya.
+
+Butir 3 ("tidak dirata-ratakan diam-diam") **akan direvisi di fase C**: pemilik menyetujui pilihan
+WHOOP / Garmin / rata-rata untuk semua metrik, termasuk skor, dengan label yang terlihat. Sampai
+fase C, tidak ada yang dirata-ratakan.
+
 ---
 
 ## 5. Peta fitur gabungan

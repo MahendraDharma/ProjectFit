@@ -386,7 +386,9 @@ Future<bool> runHeadlessSync({BandLease? lease}) async {
     // the direct link (which takes the watch's channel) stays off.
     try {
       if (await ConnectIqLink.instance.configured()) {
-        await ConnectIqLink.instance.sync(wait: const Duration(seconds: 25));
+        // One ask only: a headless run has no time for the extra rounds.
+        await ConnectIqLink.instance
+            .sync(wait: const Duration(seconds: 25), rounds: 1);
       } else {
         await GarminLink.instance.sync();
       }

@@ -3,7 +3,7 @@
 // watch; this rides beside it, the way Garmin designed companion apps to.
 //
 // Channel `projectfit/connectiq`:
-//   Dart -> here: selectDevices, devices, appStatus, pull {since}, openApp
+//   Dart -> here: selectDevices, devices, appStatus, pull {since, from}, openApp
 //   here -> Dart: devicesChanged, message {device, data}
 //
 // The chosen watches are kept (NSSecureCoding) so Garmin Connect is opened
@@ -95,7 +95,12 @@ public final class ConnectIQBridge: NSObject, IQDeviceEventDelegate, IQAppMessag
     case "pull":
       let args = call.arguments as? [String: Any]
       let since = (args?["since"] as? NSNumber)?.intValue ?? 0
-      sendAll(["cmd": "pull", "since": since], result)
+      var msg: [String: Any] = ["cmd": "pull", "since": since]
+      // Per-series start points; a watch app without them reads "since".
+      if let from = args?["from"] as? [String: Any] {
+        msg["from"] = from.compactMapValues { ($0 as? NSNumber)?.intValue }
+      }
+      sendAll(msg, result)
     case "openApp":
       guard let d = devices.first else { result("no_device"); return }
       ConnectIQ.sharedInstance().openAppRequest(app(d)) { r in

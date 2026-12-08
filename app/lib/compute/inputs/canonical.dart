@@ -7,6 +7,7 @@
 // device's value is never an input to ours — it is read at serve time from
 // the display table (`LocalDb.observationsForDay`), never during a derive.
 
+import '../../garmin/connectiq_link.dart' show kCiqDeviceId;
 import 'dart:convert';
 import 'dart:isolate';
 import 'dart:math' as math;
@@ -135,7 +136,11 @@ bool isWearableRow(Map<String, Object?> row) =>
 
 /// The chosen wearable's device id, or null. MIGRATION: an install that never
 /// chose one gets the most recently synced wearable, written back so the
-/// choice then stays put.
+/// choice then stays put — never the Connect IQ watch ([kCiqDeviceId]): it
+/// is registered on its first sync with no pairing step, and taking it here
+/// would hand it every day the band leaves empty without anyone choosing
+/// it. Its own days are derived in the Garmin lane (`garmin_lane.dart`)
+/// either way; it is the day's wearable only when chosen.
 Future<String?> activeWearableId() async {
   final id = await LocalDb.getCursor(kActiveWearableCursor);
   if (id == kNoActiveWearable) return null;
@@ -144,7 +149,7 @@ Future<String?> activeWearableId() async {
     return id;
   }
   for (final row in await LocalDb.deviceRows()) {
-    if (!isWearableRow(row)) continue;
+    if (!isWearableRow(row) || row['id'] == kCiqDeviceId) continue;
     await LocalDb.setCursor(kActiveWearableCursor, row['id'] as String);
     return row['id'] as String;
   }

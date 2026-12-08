@@ -58,6 +58,7 @@ import 'inputs/canonical.dart';
 import 'inputs/garmin_inputs.dart'
     show
         isWearableFamily,
+        kGarminFamily,
         kHrCadenceSec,
         kOneHzRunGapSec,
         kWearableFamilies,
@@ -69,6 +70,7 @@ import 'hr_max.dart'
 import 'movement_floor_policy.dart' as mfp;
 import 'sleep_profile_policy.dart';
 import 'derive_prepare.dart';
+import 'garmin_lane.dart';
 import 'onehz_pipeline.dart';
 import 'step_cadence.dart';
 import 'profile.dart';
@@ -1810,6 +1812,12 @@ import 'vendor_sleep.dart';
 // store `skin_temp_ambient_r` and the illness watch leaves out WHOOP 4 nights
 // whose skin temp tracks ambient (|r| >= 0.8, or unmeasured). One-shot,
 // raw-free: days derived before v106 drop naps overlapping the next night.
+// (no bump) The Garmin lane (`garmin_lane.dart`, schema v60): the Connect IQ
+// watch's own day, derived from its HR on every day it has some and stored in
+// `lane_day_result` / `lane_metric_series` only. No `day_result`,
+// `metric_series` or baseline the primary lane reads is written, so no stored
+// output moves (pinned by test/whoop_freeze_golden_test.dart and
+// test/garmin_lane_test.dart); the lane carries its own `kGarminLaneVersion`.
 const int kAlgoVersion = 113;
 /// The sibling SHAs this version was derived against, asserted against
 /// pubspec.yaml in test/db_serve_version_and_reads_test.dart.
@@ -3340,6 +3348,10 @@ class DerivationEngine {
       } catch (e) {
         _log('[derive] readiness calibration failed (will retry): $e');
       }
+      // The Garmin lane, after the primary lane's own work and on every pass
+      // (a pass with nothing of the band's to do still has the watch's new
+      // hours). Never throws, never writes a primary-lane table.
+      await _runGarminLane(profile);
       // Restamp Today's freshness here, not in each caller: the iOS
       // background pass has no caller to do it, and getToday reads the
       // night from `overnight_day`, so a night settled in the background
@@ -3456,6 +3468,7 @@ class DerivationEngine {
 
       await runWithConcurrency(orderedDays, _deriveConcurrency, processDay);
       done += await _quietLevelRepass(profile, dataNowSec);
+      await _runGarminLane(profile, days: days, force: force);
       // A SELECTED re-analyze that happens to cover the whole raw history, with
       // every day resolved, is a full restage by any other name — it re-derived
       // every day under the current timezone, so it clears the travel hold too.
@@ -3497,6 +3510,122 @@ class DerivationEngine {
   static const int _rawDecodeBatchSize = 2000;
   static const int _maxDayRawRows = 500000;
   static const int _maxDayRawPages = 300;
+
+  // ── THE GARMIN LANE (see garmin_lane.dart) ─────────────────────────────────
+  /// Derive the Connect IQ watch's own days into its lane: every day with its
+  /// HR that is not stored finalized at the current versions (with [days],
+  /// only those; [force] re-derives them even when finalized). Oldest first,
+  /// one at a time, so each day's baseline already holds the day before.
+  /// Returns the days written. Never throws.
+  Future<int> _runGarminLane(
+    Profile profile, {
+    Set<String>? days,
+    bool force = false,
+  }) async {
+    try {
+      if (!await garminLaneEnabled()) return 0;
+      final byDay = await garminLaneDays();
+      if (byDay.isEmpty) return 0;
+      final newest = byDay.values.reduce(math.max);
+      final settled = await LocalDb.laneFinalizedDayIds(
+          kGarminLane, kAlgoVersion, kGarminLaneVersion);
+      final todo = [
+        for (final d in byDay.keys.toList()..sort())
+          if ((days == null || days.contains(d)) &&
+              ((force && days != null) || !settled.contains(d)))
+            d,
+      ];
+      var n = 0;
+      for (final d in todo) {
+        try {
+          if (await _deriveGarminLaneDay(d, profile, newest)) n++;
+        } catch (e) {
+          _log('garmin lane $d FAILED/skipped: $e');
+        }
+      }
+      if (n > 0) _log('garmin lane: derived $n day(s)');
+      return n;
+    } catch (e) {
+      _log('garmin lane failed (will retry): $e');
+      return 0;
+    }
+  }
+
+  /// One lane day: the watch's substrate and HR-led night through the same
+  /// pure pipeline, scored against the lane's own history. False when the
+  /// watch has no HR that day (nothing is written over an existing row).
+  Future<bool> _deriveGarminLaneDay(
+      String dayId, Profile profile, int newestSec) async {
+    final dayStart = _localDayLabelToSec(dayId);
+    final dayEnd = _localNextDayLabelToSec(dayId);
+    final day = await prepareGarminLaneDay(dayStart, dayEnd);
+    if (day == null) return false;
+    final night = day.night;
+    final input = DayBundleInput(
+      date: dayId,
+      dayTsSec: day.daySub.tsSec,
+      dayHr: day.daySub.hr,
+      sleepTsSec: day.sleepSub.tsSec,
+      sleepHr: day.sleepSub.hr,
+      sleepRrTsMs: const [],
+      sleepRrMs: const [],
+      sleepSkinTemp: day.sleepSub.skinTemp,
+      sleepJson: night.toJson(),
+      hypnoStages: List<String>.from(night.stages4),
+      sleepOnsetSec: night.present ? day.onsetSec : 0,
+      sleepOffsetSec: night.present ? day.offsetSec + 1 : 0,
+      profile: profile.toMap(),
+      dayConfidence: night.present ? night.confidence : 0,
+      dayFlags: [night.present ? 'SLEEP_FALLBACK' : 'NO_SLEEP_DETECTED'],
+      deviceFamily: kGarminFamily,
+      sleepSource: day.sleepSource,
+    );
+    final withHistory = _attachHistory(input, await _laneHistory(kGarminLane));
+    final bundle = await _runIsolateCancellable(
+      () => deriveDayBundle(withHistory),
+      _perDayTimeout,
+      label: 'garmin-lane $dayId',
+    );
+    bundle['lane'] = kGarminLane;
+    bundle['sleep_source'] = day.sleepSource;
+    if (day.hrWindow != null) bundle['hr_sleep_window'] = day.hrWindow;
+    final scalars =
+        (bundle['scalars'] as Map?)?.cast<String, dynamic>() ?? const {};
+    await LocalDb.putLaneDayResult(
+      lane: kGarminLane,
+      dayId: dayId,
+      algoVersion: kAlgoVersion,
+      laneVersion: kGarminLaneVersion,
+      methodFamily: methodFamily(kGarminFamily),
+      payload: bundle,
+      scalars: scalars,
+      // Its data runs past the day's end: the day and its morning's night
+      // are whole.
+      finalized: newestSec >= dayEnd,
+    );
+    return true;
+  }
+
+  /// A lane's baseline history: its own stored scalars only, every one of
+  /// its method family (a band day is never in it).
+  static Future<_BaselineHistoryCache> _laneHistory(String lane) async {
+    final family = methodFamily(kGarminFamily) ?? kGarminFamily;
+    final series = <String, List<_DatedValue>>{};
+    final families = <String, Map<String, String>>{};
+    for (final k in _BaselineHistoryCache.keys) {
+      final rows = await LocalDb.laneMetricSeries(lane, k);
+      series[k] = [
+        for (final r in rows)
+          if (r['date'] case final String d)
+            if (r['value'] case final num v) (date: d, value: v.toDouble()),
+      ];
+      // A watch's skin temperature is that device family's own (see
+      // [_baselineFamily]); everything else its HR's method family.
+      final f = k == 'skin_temp_adc' ? kGarminFamily : family;
+      families[k] = {for (final v in series[k]!) v.date: f};
+    }
+    return _BaselineHistoryCache(series, families);
+  }
 
   Future<PreparedDerivationDay?> _prepareTargetDay(String dayId) async {
     // Per-day page/row totals used to live in the shared `_diag` map (reset

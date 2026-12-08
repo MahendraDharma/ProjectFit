@@ -1,13 +1,15 @@
 // ProjectFit Bridge — the watch side.
 //
 // Garmin Connect keeps the watch's own Bluetooth link; this app rides beside
-// it through Connect IQ. It reads what the watch already measured (stress,
-// Body Battery, SpO2, daily steps) from SensorHistory / ActivityMonitor and
-// transmits it to the ProjectFit phone app, which stores it with "Garmin" as
-// its source. Nothing on the watch is changed.
+// it through Connect IQ. It reads what the watch already measured (heart
+// rate, stress, Body Battery, SpO2, daily activity, 7-day resting HR, VO2
+// max) from SensorHistory / ActivityMonitor / UserProfile and transmits it
+// to the ProjectFit phone app, which stores it with "Garmin" as its source.
+// Nothing on the watch is changed.
 //
 // Two ways a send starts:
-//   * the phone asks ({"cmd": "pull", "since": <epoch s>}) — in the
+//   * the phone asks ({"cmd": "pull", "since": <epoch s>, "from": {...}},
+//     see Sender.mc) — in the
 //     background service when the app is closed, or in the open app;
 //   * the person opens the app on the watch — it sends what is newer than
 //     the last send it finished.

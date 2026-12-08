@@ -35,6 +35,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/db.dart';
 import '../data/models.dart' show ArchiveRecord;
+import '../garmin/connectiq_link.dart' show kCiqDeviceId, kCiqForgottenCursor;
 import 'adapters/_registry.dart';
 import 'adapters/adapter.dart' show ReplayBandLink;
 import 'adapters/garmin.dart';
@@ -114,10 +115,12 @@ class GarminLink {
   GarminLink._();
   static final GarminLink instance = GarminLink._();
 
-  /// The `device` row for the paired watch, or null.
+  /// The `device` row for the paired watch, or null. Not the Connect IQ
+  /// watch's row ([kCiqDeviceId]): that one shares the adapter but is
+  /// reached through Garmin Connect, never over this link.
   static Future<Map<String, Object?>?> pairedRow() async {
     for (final r in await LocalDb.deviceRows()) {
-      if (r['adapter_id'] == kGarmin.id) return r;
+      if (r['adapter_id'] == kGarmin.id && r['id'] != kCiqDeviceId) return r;
     }
     return null;
   }
@@ -130,6 +133,9 @@ class GarminLink {
       return false;
     }
     if (instance._deviceId == id) await instance.stop();
+    // The Connect IQ watch's row would come back on its next sync; the
+    // forget holds until the person picks a watch in Garmin Connect again.
+    if (id == kCiqDeviceId) await LocalDb.setCursor(kCiqForgottenCursor, '1');
     await LocalDb.deleteDevice(id);
     return true;
   }

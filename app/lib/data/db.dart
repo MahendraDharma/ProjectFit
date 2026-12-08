@@ -473,7 +473,7 @@ class LocalDb {
   /// pass it: sqflite throws `ArgumentError('onCreate must be null if no
   /// version is specified')` BEFORE opening anything when `onCreate` is given
   /// without `version` (sqflite_common database_mixin.dart).
-  static const int schemaVersion = 59;
+  static const int schemaVersion = 60;
 
   /// SQLite caps host parameters per statement (`SQLITE_MAX_VARIABLE_NUMBER` —
   /// only 999 on the builds shipped with older Android/iOS). Any `IN (?, ?, …)`
@@ -588,6 +588,7 @@ class LocalDb {
         await _createSleepOverride(db);
         await _createSleepNap(db);
         await _createVendorSleepEpoch(db);
+        await _createLaneResult(db);
         await ActivityStore.create(db);
         await _createWorkoutRoute(db);
         await _createNotifFired(db);
@@ -1236,6 +1237,12 @@ class LocalDb {
             db, 'alarm_schedule', 'sleep_goal', 'INTEGER NOT NULL DEFAULT 0',
           );
         }
+        if (oldV < 60) {
+          // The parallel per-source lanes (the Garmin watch's own day beside
+          // the band's). New tables only; nothing existing is read or moved,
+          // so no kAlgoVersion bump (see the "(no bump)" note above it).
+          await _createLaneResult(db);
+        }
       },
       onOpen: (db) async {
         await _repairOpenSchema(db);
@@ -1311,6 +1318,7 @@ class LocalDb {
     await _createSleepOverride(db);
     await _createSleepNap(db);
     await _createVendorSleepEpoch(db);
+    await _createLaneResult(db);
     await ActivityStore.create(db);
     await _createWorkoutRoute(db);
     await _ensureWorkoutRouteSpeed(db);
@@ -2992,6 +3000,146 @@ class LocalDb {
       for (final r in rows)
         if (r['vendor_key'] is String && r['t'] is num) r['vendor_key'] as String: (r['t'] as num).toInt(),
     };
+  }
+
+  // ── LANES (a second source's own day, beside the band's) ──────────────────
+  /// One derived day per (lane, day): a source other than the primary band
+  /// derived on its OWN substrate, on every day it has one — including days
+  /// the band saw. `day_result` / `metric_series` stay the primary lane's
+  /// alone and are never written from here, so a lane cannot move a band
+  /// number, its baselines or anything read off them.
+  ///
+  ///  * `lane` — the lane's name (`garmin_ciq`, the Connect IQ watch).
+  ///  * `algo_version` / `lane_version` — `kAlgoVersion` and the lane's own
+  ///    version when it was derived; a row whose pair is not the current one
+  ///    is derived again while its substrate is on disk. Latest only: a lane
+  ///    keeps no version history (nothing serves an older one).
+  ///  * `method_family` — the HR resolution it rests on (`hr_1min`).
+  ///  * `payload_json` — the pipeline's day bundle, plain JSON.
+  ///  * `finalized` — 1 once the source's data runs past the day's end.
+  ///
+  /// `lane_metric_series` holds the bundle's non-null scalars, one row per
+  /// (lane, date, key): the lane's OWN baseline history (per method family,
+  /// never mixed with the band's) and what the comparison read serves.
+  ///
+  /// ponytail: not in the restore / salvage lists — derived, re-derived from
+  /// the substrate while it is on disk; a day older than retention loses its
+  /// lane row on a restore. Add them there if that ever matters.
+  static Future<void> _createLaneResult(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS lane_day_result (
+        lane          TEXT NOT NULL,
+        day_id        TEXT NOT NULL,
+        algo_version  INTEGER NOT NULL,
+        lane_version  INTEGER NOT NULL,
+        method_family TEXT,
+        payload_json  TEXT NOT NULL,
+        finalized     INTEGER NOT NULL DEFAULT 0,
+        computed_at   INTEGER NOT NULL,
+        PRIMARY KEY (lane, day_id)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS lane_metric_series (
+        lane   TEXT NOT NULL,
+        date   TEXT NOT NULL,
+        key    TEXT NOT NULL,
+        value  REAL NOT NULL,
+        PRIMARY KEY (lane, date, key)
+      )
+    ''');
+  }
+
+  /// Store one lane day: the bundle, and its non-null numeric [scalars]
+  /// replacing every scalar the lane had for that date, in one transaction.
+  static Future<void> putLaneDayResult({
+    required String lane,
+    required String dayId,
+    required int algoVersion,
+    required int laneVersion,
+    required String? methodFamily,
+    required Map<String, dynamic> payload,
+    required Map<String, dynamic> scalars,
+    required bool finalized,
+  }) async {
+    final db = await instance;
+    await db.transaction((txn) async {
+      await txn.insert(
+        'lane_day_result',
+        {
+          'lane': lane,
+          'day_id': dayId,
+          'algo_version': algoVersion,
+          'lane_version': laneVersion,
+          'method_family': methodFamily,
+          'payload_json': jsonEncode(payload),
+          'finalized': finalized ? 1 : 0,
+          'computed_at': DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await txn.delete('lane_metric_series',
+          where: 'lane = ? AND date = ?', whereArgs: [lane, dayId]);
+      for (final e in scalars.entries) {
+        final v = e.value;
+        if (v is! num || !v.isFinite) continue;
+        await txn.insert('lane_metric_series',
+            {'lane': lane, 'date': dayId, 'key': e.key, 'value': v.toDouble()},
+            conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+    });
+  }
+
+  /// One lane day's row (payload decoded into `payload`), or null.
+  static Future<Map<String, Object?>?> laneDayResult(
+      String lane, String dayId) async {
+    final db = await instance;
+    final rows = await db.query('lane_day_result',
+        where: 'lane = ? AND day_id = ?', whereArgs: [lane, dayId]);
+    if (rows.isEmpty) return null;
+    final r = Map<String, Object?>.from(rows.first);
+    try {
+      r['payload'] = jsonDecode(r['payload_json'] as String);
+    } catch (_) {
+      r['payload'] = null;
+    }
+    return r;
+  }
+
+  /// The days of [lane] stored finalized at exactly this version pair.
+  static Future<Set<String>> laneFinalizedDayIds(
+      String lane, int algoVersion, int laneVersion) async {
+    final db = await instance;
+    return {
+      for (final r in await db.query('lane_day_result',
+          columns: ['day_id'],
+          where: 'lane = ? AND finalized = 1 AND algo_version = ? '
+              'AND lane_version = ?',
+          whereArgs: [lane, algoVersion, laneVersion]))
+        r['day_id'] as String,
+    };
+  }
+
+  /// [lane]'s stored values of [key], `date ASC`, one per day.
+  static Future<List<Map<String, Object?>>> laneMetricSeries(
+          String lane, String key) async =>
+      (await instance).query('lane_metric_series',
+          columns: ['date', 'value'],
+          where: 'lane = ? AND key = ?',
+          whereArgs: [lane, key],
+          orderBy: 'date ASC');
+
+  /// The newest stored heart-rate second of one device in `decoded_onehz`,
+  /// or null with none — where a link that pulls "everything newer" picks
+  /// its heart rate up from.
+  static Future<int?> newestDeviceHrSec(String deviceId) async {
+    final db = await instance;
+    final rows = await db.rawQuery(
+        'SELECT MAX(rec_ts) AS t FROM decoded_onehz '
+        'WHERE device_id = ? AND hr > 0',
+        [deviceId]);
+    final t = rows.isEmpty ? null : rows.first['t'];
+    return t is num ? t.toInt() : null;
   }
 
   static Future<List<Map<String, Object?>>> observationsForDay(
@@ -9713,6 +9861,8 @@ class LocalDb {
       await deleteByIn(txn, 'metric_series', 'date', sorted);
       await deleteByIn(txn, 'metric_series_version', 'date', sorted);
       await deleteByIn(txn, 'metric_method', 'date', sorted);
+      await deleteByIn(txn, 'lane_day_result', 'day_id', sorted);
+      await deleteByIn(txn, 'lane_metric_series', 'date', sorted);
       await deleteByIn(txn, 'journal', 'date', sorted);
       await deleteByIn(txn, 'journal_metric', 'date', sorted);
       await deleteByIn(txn, 'cycle_log', 'date', sorted);

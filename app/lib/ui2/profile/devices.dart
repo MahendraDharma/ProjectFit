@@ -64,6 +64,7 @@ import '../../ble/adapters/signals.dart' show InputSignal, kRankedSignals;
 import '../../ble/colmi_link.dart' show ColmiLink;
 import '../../ble/coros_link.dart' show CorosLink;
 import '../../ble/garmin_link.dart' show GarminLink;
+import '../../garmin/connectiq_link.dart' show ConnectIqLink, kCiqDeviceId;
 import '../../ble/hrs_link.dart' show HrsLink, HrsReading;
 import '../../ble/miband_link.dart' show MiBand234Link, pairMiBand234;
 import '../../ble/oura_link.dart'
@@ -1838,7 +1839,7 @@ class _DeviceDetailState extends State<DeviceDetail> {
       onSync: switch (s.family) {
         'oura' => () => _syncRing(c, s.family),
         'coros' => () => _syncCorosWatch(c),
-        'garmin' => () => _syncGarminWatch(c),
+        'garmin' => () => _syncGarminWatch(c, ciq: s.deviceId == kCiqDeviceId),
         'ultrahuman' => () => _syncUltrahumanRing(c),
         'miband234' => () => _syncMiband(c),
         'pebble' => () => _syncPebble(c),
@@ -1937,11 +1938,15 @@ Future<void> _syncCorosWatch(BuildContext c) async {
 /// the GFDI channel, download the health files not yet read and bank their
 /// samples, plus the device-info push and one battery answer (see
 /// `garmin_link.dart`'s own header).
-Future<void> _syncGarminWatch(BuildContext c) async {
+Future<void> _syncGarminWatch(BuildContext c, {bool ciq = false}) async {
   final l = AppLocalizations.of(c);
   final messenger = ScaffoldMessenger.maybeOf(c);
   messenger?.showSnackBar(SnackBar(content: Text(uiText(c, 'Syncing…'))));
-  final ok = await GarminLink.instance.sync();
+  // The Connect IQ watch's row (lib/garmin/connectiq_link.dart) is reached
+  // beside Garmin Connect, never over the direct link.
+  final ok = ciq
+      ? await ConnectIqLink.instance.sync()
+      : await GarminLink.instance.sync();
   if (!c.mounted) return;
   // What landed has to reach the Home cards without a relaunch.
   try {
@@ -2318,7 +2323,7 @@ class DeviceDetailView extends StatelessWidget {
                 // quietly still abstaining.
                 // The watch's last session, readable — its link has never
                 // met a real watch, so an empty card needs a reason.
-                if (s.family == 'garmin') ...[
+                if (s.family == 'garmin' && s.deviceId != kCiqDeviceId) ...[
                   const GarminSessionCard(),
                   const SizedBox(height: S.x5),
                 ],
