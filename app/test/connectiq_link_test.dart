@@ -42,6 +42,48 @@ void main() {
     expect(ciqHrSamples({'k': 'stress', 'd': [1792900000, 60]}), isEmpty);
   });
 
+  group('timestamp sanity', () {
+    // Pinned "now" so the bounds do not move with the wall clock.
+    const now = 1796700000; // 2026-12-08
+    final early = kCiqEarliestTs; // 2020-01-01T00:00:00Z
+    final ahead = now + 3600;
+
+    test('heart rate outside 2020-01-01 .. now+1h is dropped', () {
+      final s = ciqHrSamples({
+        'k': 'hr',
+        'd': [
+          0, 60, // unset clock
+          5000, 61, // seconds since boot
+          early - 1, 62, // just before the floor
+          early, 63, // the floor itself
+          now, 64,
+          ahead, 65, // the ceiling itself
+          ahead + 1, 66, // a clock running fast
+        ],
+      }, nowSec: now);
+      expect([for (final x in s) (x.tsEpoch, x.hr)],
+          [(early, 63), (now, 64), (ahead, 65)]);
+    });
+
+    test('observations outside the bounds are dropped, in bundles too', () {
+      final rows = ciqObservations({
+        'k': 'bundle',
+        'm': {
+          'stress': [631065600, 40, now - 60, 41, ahead + 60, 42],
+          'body_battery': [now, 50, 10, 51],
+        },
+      }, nowSec: now);
+      expect([for (final r in rows) r.value], unorderedEquals([41, 50]));
+    });
+
+    test('without a pinned now the wall clock is used', () {
+      final real = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      expect(ciqTsPlausible(real), isTrue);
+      expect(ciqTsPlausible(real + 2 * 3600), isFalse);
+      expect(ciqTsPlausible(0), isFalse);
+    });
+  });
+
   group('heart rate', () {
     test('becomes the watch\'s own samples, implausible ones dropped', () {
       final s = ciqHrSamples({

@@ -68,6 +68,20 @@ const List<String> kCiqSeriesKeys = [kCiqHrKey, 'stress', 'body_battery', 'spo2'
 /// bounds (`adapters/garmin.dart`).
 const int kCiqHrMin = 25, kCiqHrMax = 230;
 
+/// A watch timestamp (epoch seconds) is kept only inside
+/// [kCiqEarliestTs, now + [kCiqFutureSlack]]: before 2020-01-01 it is an unset
+/// or garbage clock (0, a few thousand seconds after boot, Garmin's 1989
+/// epoch read as Unix), and more than an hour ahead it is a clock running
+/// fast. Either would bank a sample on a day it never happened.
+const int kCiqEarliestTs = 1577836800; // 2020-01-01T00:00:00Z
+const Duration kCiqFutureSlack = Duration(hours: 1);
+
+/// Whether [t] (epoch seconds) is a plausible watch sample time at [nowSec].
+bool ciqTsPlausible(num t, {int? nowSec}) {
+  final now = nowSec ?? DateTime.now().millisecondsSinceEpoch ~/ 1000;
+  return t >= kCiqEarliestTs && t <= now + kCiqFutureSlack.inSeconds;
+}
+
 /// The most asks one [ConnectIqLink.sync] makes when the watch keeps
 /// saying it has more.
 const int kCiqMaxRounds = 4;
@@ -173,14 +187,15 @@ class CiqSyncReport {
 /// heart rate is not an observation and comes back empty here
 /// ([ciqHrSamples]).
 @visibleForTesting
-List<Observation> ciqObservations(Object? data) {
+List<Observation> ciqObservations(Object? data, {int? nowSec}) {
   if (data is! Map) return const [];
   if (data['k'] == kCiqBundleKey) {
     final m = data['m'];
     if (m is! Map) return const [];
     return [
       for (final MapEntry(:key, :value) in m.entries)
-        if (key != kCiqBundleKey) ...ciqObservations({'k': key, 'd': value}),
+        if (key != kCiqBundleKey)
+          ...ciqObservations({'k': key, 'd': value}, nowSec: nowSec),
     ];
   }
   final kind = kCiqKinds[data['k']];
@@ -190,6 +205,7 @@ List<Observation> ciqObservations(Object? data) {
   for (var i = 0; i + 1 < d.length; i += 2) {
     final t = d[i], v = d[i + 1];
     if (t is! num || v is! num) continue;
+    if (!ciqTsPlausible(t, nowSec: nowSec)) continue;
     if (v < kind.min || v > kind.max) continue;
     out.add(Observation(
       at: DateTime.fromMillisecondsSinceEpoch(t.toInt() * 1000),
@@ -209,14 +225,15 @@ List<Observation> ciqObservations(Object? data) {
 /// only. Pure. Outside [kCiqHrMin]..[kCiqHrMax] (0 included, the off-wrist
 /// sentinel) is dropped, never clamped.
 @visibleForTesting
-List<NeutralSample> ciqHrSamples(Object? data) {
+List<NeutralSample> ciqHrSamples(Object? data, {int? nowSec}) {
   if (data is! Map || data['k'] != kCiqHrKey) return const [];
   final d = data['d'];
   if (d is! List) return const [];
   final out = <NeutralSample>[];
   for (var i = 0; i + 1 < d.length; i += 2) {
     final t = d[i], v = d[i + 1];
-    if (t is! num || v is! num || t <= 0) continue;
+    if (t is! num || v is! num) continue;
+    if (!ciqTsPlausible(t, nowSec: nowSec)) continue;
     if (v < kCiqHrMin || v > kCiqHrMax) continue;
     out.add(NeutralSample(
         anchor: TimeAnchor.measured, tsEpoch: t.toInt(), hr: v.round()));
