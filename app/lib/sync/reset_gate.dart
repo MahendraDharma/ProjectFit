@@ -55,10 +55,23 @@ class ResetGate {
   /// throws).
   static bool get active => _depth > 0;
 
+  /// Bumped by every [enter], never lowered. Work that STARTED before a reset
+  /// (a coach reply still in flight) captures this and checks [changedSince]
+  /// before writing, so it cannot write the deleted data back afterwards.
+  static int _generation = 0;
+  static int get generation => _generation;
+
+  /// True while a reset runs, or if one ran at any point after [generation]
+  /// was read as [gen].
+  static bool changedSince(int gen) => active || _generation != gen;
+
   /// Raise before the wipe. Pair with [leave] in a `finally`: a half-reset
   /// install that silently drops every record is worse than the race this
   /// closes.
-  static void enter() => _depth++;
+  static void enter() {
+    _depth++;
+    _generation++;
+  }
 
   /// Clamped at zero rather than allowed to go negative: an unbalanced [leave]
   /// is a bug, but one that drove the count below zero would make the NEXT

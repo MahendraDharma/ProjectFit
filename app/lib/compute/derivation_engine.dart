@@ -3077,6 +3077,29 @@ class DerivationEngine {
   @visibleForTesting
   static set debugRunning(bool v) => _running = v;
 
+  /// Take the process-wide latch for "Delete everything", waiting for a pass
+  /// already in flight: one running now read the store before the wipe and
+  /// would write its day results and baselines back into the emptied store.
+  /// Held until the reset ends; a pass that tries to start meanwhile takes the
+  /// ordinary busy skip.
+  ///
+  /// Bounded: a pass still running after [bound] is not waited for and this
+  /// returns false; the reset then stops with nothing deleted. Each day has
+  /// its own timeout, so that is a wedged pass, not a slow one.
+  static Future<bool> acquireForReset(
+      {Duration bound = const Duration(seconds: 120)}) async {
+    final waited = Stopwatch()..start();
+    while (_running) {
+      if (waited.elapsed >= bound) return false;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    _running = true;
+    return true;
+  }
+
+  /// Release what [acquireForReset] took. Only after it returned true.
+  static void releaseForReset() => _running = false;
+
   /// Run [body] under the process-wide derivation lock, returning [busy]
   /// unchanged if a pass is already in flight. Only for entry points that do
   /// NOT call another locked entry point (which would deadlock-by-skip).

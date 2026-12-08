@@ -18,10 +18,12 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import '../ai/journal_ai.dart' show mergeJournalEntry;
 import '../data/day_label.dart';
 import '../data/db.dart';
 import '../data/local_repository.dart';
 import '../models/payloads.dart' show todayHeadlineOf;
+import '../sync/reset_gate.dart';
 import 'coach_actions.dart';
 import 'coach_chat_completions.dart';
 import 'coach_config.dart';
@@ -167,6 +169,11 @@ class CoachEngine {
   final CoachConfig config;
   final LocalRepository api;
   final String storageKey; // per-user, so accounts don't share a transcript
+
+  /// The data generation this engine started under. A reply still in flight
+  /// when "Delete everything" runs lands after the chat files were swept, and
+  /// saving it would write the deleted conversation back.
+  final int _resetGen = ResetGate.generation;
   final http.Client _http;
 
   /// Count of [send] calls currently inside their provider call(s). A local
@@ -380,7 +387,7 @@ class CoachEngine {
 
   /// Persist the current session (caps history, updates the index).
   Future<void> persist() async {
-    if (transcript.isEmpty) return;
+    if (transcript.isEmpty || ResetGate.changedSince(_resetGen)) return;
     if (_sessionId.isEmpty) _sessionId = _newId();
     final now = DateTime.now().millisecondsSinceEpoch;
     if (_createdAt == 0) _createdAt = now;
@@ -858,8 +865,24 @@ class CoachEngine {
             summary: 'Add journal for $journalDate: tags ${args['tags'] ?? []}, note "${args['note'] ?? ''}".',
             args: args,
           ), () async {
-            await api.postJournal(journalDate,
-                ((args['tags'] as List?) ?? const []).map((e) => '$e').toList(), '${args['note'] ?? ''}');
+            // postJournal replaces the day's whole row, so the stored day is
+            // read and merged first — otherwise "log that I had coffee" wipes
+            // every tag and note already logged for that day.
+            Map<String, dynamic>? row;
+            for (final e in await api.getJournal(range: 'all')) {
+              if (e['date'] == journalDate) row = e;
+            }
+            final merged = mergeJournalEntry(
+              existingTags: ((row?['tags'] as List?) ?? const [])
+                  .map((e) => '$e')
+                  .toList(),
+              existingNote: (row?['note'] as String?) ?? '',
+              newTags: ((args['tags'] as List?) ?? const [])
+                  .map((e) => '$e')
+                  .toList(),
+              newNote: '${args['note'] ?? ''}',
+            );
+            await api.postJournal(journalDate, merged.tags, merged.note);
             return 'Journal saved.';
           });
         case 'log_period':

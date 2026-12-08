@@ -101,6 +101,34 @@ void main() {
     expect(fin, lessThan(lower), reason: 'lowered inside that finally');
   });
 
+  // Port of OpenStrap/edge bee27897 + 918802d9: a derive pass that read the
+  // store before the wipe would write its results back after it.
+  test('a derive pass that will not finish stops the reset before anything '
+      'is touched', () {
+    final body = src.substring(src.indexOf('Future<String?> resetAllData() async'));
+    final take = body.indexOf('await DerivationEngine.acquireForReset()');
+    final refuse = body.indexOf('if (!deriveHeld) {');
+    final thrown = body.indexOf('throw StateError(', refuse);
+    expect(take, greaterThan(body.indexOf('ResetGate.enter();')));
+    expect(refuse, greaterThan(take));
+    expect(thrown, greaterThan(refuse));
+    for (final destructive in [
+      'Prefs.setString(Prefs.backupCadence',
+      'telemetryConsent = false;',
+      'deleteAutomaticBackups()',
+      'LocalDb.wipeAll()',
+      'prefs.clear()',
+      'signOut()',
+    ]) {
+      expect(thrown, lessThan(body.indexOf(destructive)), reason: destructive);
+    }
+    // Released in the finally, before the gate lowers, and only if taken.
+    final fin = body.indexOf('} finally {');
+    final release = body.indexOf('if (deriveHeld) DerivationEngine.releaseForReset();');
+    expect(release, greaterThan(fin));
+    expect(release, lessThan(body.indexOf('ResetGate.leave();', fin)));
+  });
+
   test('the data edge is cleared by the reset, not left in memory', () {
     final body = src.substring(src.indexOf('Future<String?> resetAllData() async'));
     final end = body.indexOf('} finally {');

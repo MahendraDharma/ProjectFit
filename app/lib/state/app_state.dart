@@ -1337,7 +1337,18 @@ class AppState extends ChangeNotifier {
     // 0 · nothing further ENTERS the database either. The band is still
     //     connected and still draining — see [_resetting].
     ResetGate.enter();
+    var deriveHeld = false;
     try {
+      // Any derive pass, before anything is touched: one running now read the
+      // store before the wipe and would write its results after it. Held until
+      // the gate lowers. A pass that will not finish in time stops the reset
+      // here, with nothing deleted, rather than wiping underneath it.
+      deriveHeld = await DerivationEngine.acquireForReset();
+      if (!deriveHeld) {
+        _log('[reset] a derive pass did not finish in time');
+        throw StateError('a calculation is still running; nothing was '
+            'deleted. Try again in a minute.');
+      }
       // Wait for a running backup and remove copies while the selected folder
       // grant is still known. Queued scheduled writes see Off inside the lock.
       Prefs.setString(Prefs.backupCadence, BackupCadence.off.name);
@@ -1425,6 +1436,7 @@ class AppState extends ChangeNotifier {
     } finally {
       // Never leave ingest refused if the reset threw part-way: a half-reset
       // install that silently drops every record is worse than the race.
+      if (deriveHeld) DerivationEngine.releaseForReset();
       ResetGate.leave();
     }
   }

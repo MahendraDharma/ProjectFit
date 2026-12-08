@@ -1152,22 +1152,29 @@ class HealthExporter {
 
     // Sleep is the smallest, highest-value write. Native replace owns cleanup
     // on both stores (Health Connect SleepSessionRecord; HealthKit inBed+Core).
+    // Both the clear on a no-night day (Health Connect) and HealthKit's
+    // replace on a day with a night must stop short of yesterday's night if
+    // that one woke after noon.
+    Future<DateTime?> previousWake() async {
+      final prev = DateTime(dayStart.year, dayStart.month, dayStart.day - 1);
+      final pb = _decode(
+        (await LocalDb.dayResult(dayLabelOf(prev)))?['payload_json'],
+      );
+      return pb == null ? null : normalizeHealthSleepSession(pb)?.end;
+    }
+
     if (Platform.isAndroid && !androidSleepAlreadyWritten) {
       try {
         // No night today means a clear, which must stop short of yesterday's
         // night if that one woke after noon.
-        DateTime? previousWake;
-        if (normalizeHealthSleepSession(b) == null) {
-          final prev = DateTime(dayStart.year, dayStart.month, dayStart.day - 1);
-          final pb = _decode(
-            (await LocalDb.dayResult(dayLabelOf(prev)))?['payload_json'],
-          );
-          if (pb != null) previousWake = normalizeHealthSleepSession(pb)?.end;
-        }
         if (!await _androidSleep.replace(
           b,
           dayStart: dayStart,
-          previousWake: previousWake,
+          // Only the clear uses it: Health Connect's native replace computes
+          // its own window.
+          previousWake: normalizeHealthSleepSession(b) == null
+              ? await previousWake()
+              : null,
         )) {
           debugPrint('[health] write Android sleep session returned false');
           success = false;
@@ -1183,6 +1190,7 @@ class HealthExporter {
           bundle: b,
           dayStart: dayStart,
           dayEnd: dayEnd,
+          previousWake: await previousWake(),
         )) {
           debugPrint('[health] write Apple sleep session returned false');
           success = false;

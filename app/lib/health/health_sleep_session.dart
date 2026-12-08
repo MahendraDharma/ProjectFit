@@ -251,20 +251,38 @@ HealthSleepStage? healthSleepStageOf(String? stage) {
 
 /// The span a day's SLEEP-type delete has to cover.
 ///
-/// Just [sleepSessionCleanupRange] — the noon-to-noon window around the
+/// [sleepSessionCleanupRange] — the noon-to-noon window around the
 /// night's wake, same as Android. This used to UNION that with the whole
 /// calendar day, and for a night waking after local noon the two windows
 /// concatenated into one contiguous span reaching back into the PREVIOUS
 /// night; the native predicate matches on overlap, so it deleted the whole
 /// previous envelope sample — which is behind `health_export_through` and
 /// never gets rewritten. Irrecoverable deletion is not a cleanup.
+///
+/// With a night it starts after [previousWake] when the day before's night
+/// woke inside the window: a night ending after local noon overlaps this
+/// day's noon-to-noon span, and the overlap delete took its whole in-bed
+/// envelope and last stages with it. That day is behind the export cursor, so
+/// nothing wrote them back. The clamp never reaches past this night's own
+/// onset. (The no-night clear keeps the calendar day here; the Health Connect
+/// side clamps its own clear, see [HealthConnectSleepSessionExporter].)
 ({DateTime start, DateTime end}) sleepCleanupWindow({
   required DateTime dayStart,
   required DateTime dayEnd,
   HealthSleepSession? night,
+  DateTime? previousWake,
 }) {
   if (night == null) return (start: dayStart, end: dayEnd);
-  return sleepSessionCleanupRange(night);
+  final range = sleepSessionCleanupRange(night);
+  if (previousWake != null &&
+      !previousWake.isBefore(range.start) &&
+      previousWake.isBefore(night.start)) {
+    return (
+      start: previousWake.add(const Duration(seconds: 1)),
+      end: range.end,
+    );
+  }
+  return range;
 }
 
 abstract interface class HealthConnectSleepSessionWriter {
@@ -427,12 +445,14 @@ class HealthKitSleepSessionExporter {
     required Map<String, dynamic> bundle,
     required DateTime dayStart,
     required DateTime dayEnd,
+    DateTime? previousWake,
   }) {
     final session = normalizeHealthSleepSession(bundle);
     final window = sleepCleanupWindow(
       dayStart: dayStart,
       dayEnd: dayEnd,
       night: session,
+      previousWake: previousWake,
     );
     return writer.replace(
       cleanupStart: window.start,
