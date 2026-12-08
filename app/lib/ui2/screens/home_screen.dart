@@ -423,6 +423,23 @@ Metric overnightMetric(Map<String, dynamic> today, Object? raw,
   return why == null ? metricOf(raw) : Metric(note: why);
 }
 
+/// TODAY'S OWN NIGHT while its drain is still arriving (#638), or an empty
+/// metric when `getToday` did not send one.
+///
+/// `getToday` withholds today's overnight block until it settles (#448), which
+/// is what keeps a partial night's readiness off this screen. Sleep is a
+/// different question: the Sleep tab has always shown that same stored row, so
+/// Home was the only surface that said nothing for an hour after waking — or
+/// twelve, when the band stopped recording at wake. The repository serves that
+/// night's sleep summary on its own key while it is provisional, and nothing on
+/// the recovery side reads it, so readiness, HRV and resting HR stay withheld
+/// exactly as #578 left them.
+Metric provisionalSleepOf(Map<String, dynamic> today) {
+  final b = today['sleep_provisional'];
+  if (b is! Map || b['provisional'] != true) return Metric.empty;
+  return Metric.parse(b['duration_min']);
+}
+
 /// A scalar lifted out of an object-valued envelope, wearing that envelope's
 /// honesty (tier, confidence, note) so `StatusCard.forMetric` still works on
 /// it.
@@ -1125,13 +1142,19 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
           : _RingState(k, l?.homeRingSleep ?? 'Sleep', LucideIcons.moon,
               need == null || need <= 0 ? C.blueSoft : sleepColor(v / need * 100),
               value: hm(v),
+              // Today's own night while the drain is still arriving: a real
+              // figure that can still move, greyed and said so in words — the
+              // same words the provisional recovery uses for the same wait.
               // No computed need means no denominator. The hardcoded 480 in
               // the sleep bundle is not this user's need and must never be
               // shown as one, so the ring stays open and says so.
-              sub: need == null
-                  ? (l?.homeSleepNoTarget ?? 'No target yet')
-                  : (l?.homeOfSpan(hm(need)) ?? 'of ${hm(need)}'),
+              sub: d.sleepProvisional
+                  ? (l?.homeRecoveryFinishingUp ?? 'Finishing up')
+                  : need == null
+                      ? (l?.homeSleepNoTarget ?? 'No target yet')
+                      : (l?.homeOfSpan(hm(need)) ?? 'of ${hm(need)}'),
               frac: need == null || need <= 0 ? null : v / need,
+              provisional: d.sleepProvisional,
               source: d.sleepMin.source);
   }
 }
@@ -1300,7 +1323,11 @@ class _RingText extends StatelessWidget {
 
   static String? _under(_RingState r) {
     if (r.why != null) return r.value;
-    if (r.provisional && r.sub.isNotEmpty) return r.sub;
+    if (r.provisional && r.sub.isNotEmpty) {
+      // The sleep ring's figure lives here, under it (inside is the percent),
+      // so a provisional night keeps its duration beside the words.
+      return r.kind == HomeRingKind.sleep ? '${r.value} · ${r.sub}' : r.sub;
+    }
     if (r.kind == HomeRingKind.sleep) return r.value;
     return null;
   }
@@ -1475,6 +1502,12 @@ class HomeData {
   /// `{from, to, at}` when today's final recovery changed after it was shown.
   final Map<String, dynamic>? readinessUpdate;
 
+  /// Whether [sleepMin] is TODAY'S OWN night still arriving: the band has a
+  /// scored night for today, the drain has not yet run past its wake, and the
+  /// figure can still move. Drawn greyed with "Finishing up", like the
+  /// provisional recovery; recovery itself stays withheld until it settles.
+  final bool sleepProvisional;
+
   const HomeData({
     this.name,
     this.dayId,
@@ -1498,6 +1531,7 @@ class HomeData {
     this.absentDiag,
     this.recoveryState,
     this.readinessUpdate,
+    this.sleepProvisional = false,
   });
 
   /// The three illness fields, replaced together. Test-facing sugar, and they
@@ -1526,6 +1560,7 @@ class HomeData {
         absentDiag: absentDiag,
         recoveryState: recoveryState,
         readinessUpdate: readinessUpdate,
+        sleepProvisional: sleepProvisional,
       );
 
   /// A day OTHER than today, for the Home day switcher.
@@ -1628,6 +1663,13 @@ class HomeData {
     final readiness = recoveryState == 'provisional'
         ? metricOf(d('readiness_provisional'))
         : overnightMetric(today, d('readiness'), l);
+    // A settled night first; otherwise today's own night, IF the pipeline says
+    // it is still arriving. A held-over night is refused by [overnightMetric]
+    // either way, so nothing but today's night can fill the sleep ring.
+    final settledSleep = overnightMetric(today, s('duration_min'), l);
+    final provisionalSleep = provisionalSleepOf(today);
+    final sleepProvisional =
+        settledSleep.value == null && provisionalSleep.value != null;
     final absentDiag = readiness.value != null
         ? null
         : await LocalDb.readinessAbsentDiag(
@@ -1649,7 +1691,8 @@ class HomeData {
           if (e is Map) e.cast<String, dynamic>(),
       ],
       strain: metricOf(d('strain')),
-      sleepMin: overnightMetric(today, s('duration_min'), l),
+      sleepMin: sleepProvisional ? provisionalSleep : settledSleep,
+      sleepProvisional: sleepProvisional,
       rhr: overnightMetric(today, d('resting_hr'), l),
       steps: metricOf(d('steps')),
       calories: metricOf(d('calories')),
