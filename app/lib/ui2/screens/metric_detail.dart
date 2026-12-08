@@ -517,6 +517,11 @@ class MetricData {
   /// usual range the chart draws, the same band the recovery breakdown draws.
   final Map<String, dynamic>? baselines;
 
+  /// `getChart`'s `source_choice`: present only when the owner's primary
+  /// source (Garmin or average) re-valued points of this trend, with how many
+  /// days came from each side. Null in WHOOP mode, and nothing is drawn.
+  final Map<String, dynamic>? sourceChoice;
+
   const MetricData({
     this.series = const [],
     this.wear = const [],
@@ -530,6 +535,7 @@ class MetricData {
     this.sources = const [],
     this.viewingDeviceId,
     this.baselines,
+    this.sourceChoice,
   });
 
   static Future<MetricData> load(
@@ -593,6 +599,9 @@ class MetricData {
       sources: _deviceOptions(candidates, coverage),
       // viewingDeviceId stays null: see the field's doc.
       baselines: baselines,
+      sourceChoice: chart['source_choice'] is Map
+          ? (chart['source_choice'] as Map).cast<String, dynamic>()
+          : null,
     );
   }
 }
@@ -966,6 +975,12 @@ class _MetricDetailState extends State<MetricDetail> {
         _ranges(c, d, spec.color),
         const SizedBox(height: S.x5),
         _hero(c, spec, all, series, vals, win, d.wear, d.algoBreaks, d),
+        if (sourceChoiceLine(d.sourceChoice, l) case final t?) ...[
+          const SizedBox(height: S.x2),
+          Text(t,
+              key: const ValueKey('chart-source-choice'),
+              style: F.cap.copyWith(color: P.of(c).ink3)),
+        ],
         // Today's count against the goal set on this screen's own edit
         // affordance — a trend average has no goal to be measured against, so
         // this stays win == 1 only, same gate as the Breakdown link below.
@@ -2256,4 +2271,18 @@ class MonoTable extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// The caption under a trend the owner's primary-source choice re-valued:
+/// how many days came from Garmin, how many are averages, how many are
+/// WHOOP's alone. Null when the trend was not touched (WHOOP mode).
+String? sourceChoiceLine(Map<String, dynamic>? choice, AppLocalizations? l) {
+  final counts = choice?['counts'];
+  if (counts is! Map) return null;
+  int n(String k) => (counts[k] as num?)?.toInt() ?? 0;
+  final garmin = n('garminOurs') + n('garminDevice');
+  final avg = n('average');
+  final whoop = n('band');
+  return l?.sourceChartCaption(garmin, avg, whoop) ??
+      'Garmin $garmin days · averaged $avg · WHOOP only $whoop';
 }

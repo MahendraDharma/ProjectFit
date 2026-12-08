@@ -39,6 +39,9 @@ import 'journal_fields.dart';
 import '../ble/adapters/_registry.dart' show kBandRegistry;
 import 'local_repository.dart';
 import 'series_codec.dart';
+import 'source_choice.dart';
+import 'source_values.dart' show DaySources, daySourceRead;
+import '../compute/garmin_lane.dart' show kGarminLane;
 import '../gps/route_models.dart';
 import '../gps/route_math.dart' as rmath;
 
@@ -560,7 +563,7 @@ class LocalRepositoryImpl extends LocalRepository {
             'confidence': hrvConfidenceForToday(clinical),
           };
 
-    return {
+    final served = <String, dynamic>{
       'daily': daily,
       'sleep': sleepBundle == null
           ? const {}
@@ -621,6 +624,21 @@ class LocalRepositoryImpl extends LocalRepository {
       },
       'step_goal': await _stepGoal(),
     };
+    // The owner's primary source (WHOOP / Garmin / average). WHOOP, or a day
+    // with no Garmin side, returns `served` itself: no read, no change.
+    final mode = PrimarySourceSetting.current;
+    if (mode == PrimarySource.whoop) return served;
+    return applySourceChoiceToToday(
+      served,
+      mode: mode,
+      overnight: sleepBundle == null
+          ? DaySources.empty
+          : await daySourceRead(
+              (sleepBundle['date'] as String?) ?? overnightDay ?? todayDay),
+      activity: activityBundle == null
+          ? DaySources.empty
+          : await daySourceRead(todayDay),
+    );
   }
 
   /// How long a stored `crossday` rollup may outlive the day it was built for.
@@ -1648,7 +1666,7 @@ class LocalRepositoryImpl extends LocalRepository {
     final zoneMin = <String, int?>{
       for (var i = 1; i <= 5; i++) 'z$i': (zones?['z$i'] as num?)?.toInt(),
     };
-    return {
+    final served = <String, dynamic>{
       // Headline 0–21 strain (the detail screen clamps to 0..21). Raw Banister
       // TRIMP is kept as the secondary "training load" figure.
       'strain': strain,
@@ -1718,16 +1736,45 @@ class LocalRepositoryImpl extends LocalRepository {
       },
       'flags': const {},
     };
+    final mode = PrimarySourceSetting.current;
+    if (mode == PrimarySource.whoop) return served;
+    return applySourceChoiceToScalars(
+      served,
+      mode: mode,
+      day: await daySourceRead((b['date'] as String?) ?? date),
+      keys: const {
+        'strain': 'strain',
+        'training_load': 'trimp',
+        'calories': 'calories',
+        'calories_total': 'calories_total',
+        'steps': 'steps',
+      },
+      rounded: const {'calories', 'calories_total', 'steps'},
+      headlineKey: 'strain',
+    );
   }
 
   @override
   Future<Map<String, dynamic>> getDayOverview(String date) async {
     final b = await _bundleForDate(date);
     if (b == null) return const {};
-    return {
+    final served = <String, dynamic>{
       'readiness': _scalar(b, 'readiness'),
       'resting_hr': _scalar(b, 'rhr')?.round(),
     };
+    // Primary source: the two figures re-valued, and the night's sleep time
+    // under `sources.sleep_min` for Home's ring (the per-night sleep screen
+    // stays the band's night: stages and timestamps are never mixed).
+    final mode = PrimarySourceSetting.current;
+    if (mode == PrimarySource.whoop) return served;
+    return applySourceChoiceToScalars(
+      served,
+      mode: mode,
+      day: await daySourceRead((b['date'] as String?) ?? date),
+      keys: const {'readiness': 'readiness', 'resting_hr': 'rhr'},
+      rounded: const {'resting_hr', 'sleep_min'},
+      extras: const {'sleep_min': 'tst_min'},
+    );
   }
 
   @override
@@ -2089,7 +2136,7 @@ class LocalRepositoryImpl extends LocalRepository {
     ]..sort();
     final oldestDaySec = dates.isEmpty ? _nowSec() : _dateToEpoch(dates.first);
 
-    return {
+    final served = <String, dynamic>{
       'points': [
         for (final d in dates)
           if (d != heldDay || d == pin?.day)
@@ -2136,6 +2183,24 @@ class LocalRepositoryImpl extends LocalRepository {
               fromSec: oldestDaySec,
               toSec: _nowSec(),
             ),
+    };
+    // Primary source: the trend drawn from the Garmin lane's stored series
+    // (ours only; the watch's own numbers are not a daily series), or the
+    // average with it, each touched point tagged `src`. WHOOP returns
+    // `served` untouched without reading the lane.
+    final mode = PrimarySourceSetting.current;
+    if (mode == PrimarySource.whoop) return served;
+    final lane = {
+      for (final r in await LocalDb.laneMetricSeries(kGarminLane, key))
+        if (r['value'] is num) r['date'] as String: r['value'] as num,
+    };
+    final merged = mergeChartPoints(served['points'] as List,
+        mode: mode, metric: key, garmin: lane, epochOf: _dateToEpoch);
+    if (merged == null) return served;
+    return {
+      ...served,
+      'points': merged.points,
+      'source_choice': {'mode': mode.name, 'counts': merged.counts},
     };
   }
 

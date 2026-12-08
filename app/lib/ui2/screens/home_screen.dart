@@ -1022,7 +1022,12 @@ class _RingState {
     this.need,
     this.why,
     this.provisional = false,
+    this.source,
   });
+
+  /// Where the number came from when the owner's primary-source choice
+  /// re-valued it (`Metric.source`); null otherwise, and nothing is drawn.
+  final Map<String, Object?>? source;
 
   /// A number that may still move (the night is still draining), drawn grey.
   final bool provisional;
@@ -1050,6 +1055,7 @@ class _RingState {
         label,
         measured ? value : value.toLowerCase(),
         if (sub.isNotEmpty) sub,
+        if (measured) ?sourceTagLabel(source, null),
         ?why,
       ].join('. ');
 }
@@ -1073,7 +1079,8 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
             value: '${v.round()}',
             sub: l?.homeRecoveryFinishingUp ?? 'Finishing up',
             frac: v / 100,
-            provisional: true);
+            provisional: true,
+            source: d.readiness.source);
       }
       return v == null
           ? _gap(k, l?.homeRingRecovery ?? 'Recovery', LucideIcons.batteryCharging,
@@ -1096,7 +1103,8 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
                   '')
           : _RingState(k, l?.homeRingRecovery ?? 'Recovery',
               LucideIcons.batteryCharging, band.color,
-              value: '${v.round()}', sub: band.label, frac: v / 100);
+              value: '${v.round()}', sub: band.label, frac: v / 100,
+              source: d.readiness.source);
     case HomeRingKind.strain:
       final v = d.strain.value;
       // 0–21 is the scale's own ceiling, not a target invented here.
@@ -1104,7 +1112,8 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
           ? _gap(k, l?.homeRingStrain ?? 'Strain', LucideIcons.zap, C.blue,
               d.strain, l?.homeRingNoStrain ?? 'No strain', l, unit: 'days')
           : _RingState(k, l?.homeRingStrain ?? 'Strain', LucideIcons.zap, strainColor(v),
-              value: v.toStringAsFixed(1), sub: l?.homeStrainOf21 ?? 'of 21', frac: v / 21);
+              value: v.toStringAsFixed(1), sub: l?.homeStrainOf21 ?? 'of 21', frac: v / 21,
+              source: d.strain.source);
     case HomeRingKind.sleep:
       final v = d.sleepMin.value;
       final need = d.sleepNeedMin.value ?? needFallback;
@@ -1122,7 +1131,8 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
               sub: need == null
                   ? (l?.homeSleepNoTarget ?? 'No target yet')
                   : (l?.homeOfSpan(hm(need)) ?? 'of ${hm(need)}'),
-              frac: need == null || need <= 0 ? null : v / need);
+              frac: need == null || need <= 0 ? null : v / need,
+              source: d.sleepMin.source);
   }
 }
 
@@ -1319,6 +1329,10 @@ class _RingText extends StatelessWidget {
           Text(presentationText(AppLocalizations.of(c), t),
               style: F.cap.copyWith(color: p.ink3), textAlign: align),
         ],
+        if (r.measured && r.source != null) ...[
+          const SizedBox(height: 2),
+          SourceTag(r.source, align: align),
+        ],
       ]);
     }
     return Column(crossAxisAlignment: cross, children: [
@@ -1342,6 +1356,10 @@ class _RingText extends StatelessWidget {
             style: F.cap.copyWith(color: p.ink3),
             textAlign: align,
           ),
+        ],
+        if (r.measured && r.source != null) ...[
+          const SizedBox(height: 2),
+          SourceTag(r.source, align: align),
         ],
       ],
     );
@@ -1526,7 +1544,28 @@ class HomeData {
     final overview = await repo.getDayOverview(date);
     final strain = await repo.getDayStrain(date);
     final sleep = await repo.getDaySleepV2(date);
-    final readiness = metricOf(overview['readiness']);
+    // The owner's primary source re-valued these when `sources` is present
+    // (never in WHOOP mode): the figures carry their source for the tag.
+    Map<String, Object?>? src(Map<String, dynamic> m, String k) {
+      final s = m['sources'];
+      final e = s is Map ? s[k] : null;
+      return e is Map ? e.cast<String, Object?>() : null;
+    }
+
+    final readiness =
+        metricOf(overview['readiness']).withSource(src(overview, 'readiness'));
+    // The night's sleep time from the chosen source, when Home's ring has
+    // one: the per-night sleep read stays the band's.
+    final sleepSrc = src(overview, 'sleep_min');
+    final sleepMin = sleepSrc != null && sleepSrc['value'] is num
+        ? Metric(
+                value: sleepSrc['value'] as num,
+                unit: 'min',
+                confidence: 0.8,
+                tier: MetricTier.estimate,
+                beta: true)
+            .withSource(sleepSrc)
+        : metricOf(sleep['duration_min']);
     // Same lookup [load] does for today, for the same reason: the ring's
     // shortfall explanation needs the stored diagnostic, and a day the
     // switcher stepped onto can be absent too, not just today (PR #510).
@@ -1538,12 +1577,15 @@ class HomeData {
       dayId: date,
       readiness: readiness,
       absentDiag: absentDiag,
-      rhr: metricOf(overview['resting_hr']),
-      strain: metricOf(strain['strain']),
-      steps: metricOf(strain['steps']),
-      calories: metricOf(strain['calories']),
-      caloriesTotal: metricOf(strain['calories_total']),
-      sleepMin: metricOf(sleep['duration_min']),
+      rhr: metricOf(overview['resting_hr'])
+          .withSource(src(overview, 'resting_hr')),
+      strain: metricOf(strain['strain']).withSource(src(strain, 'strain')),
+      steps: metricOf(strain['steps']).withSource(src(strain, 'steps')),
+      calories:
+          metricOf(strain['calories']).withSource(src(strain, 'calories')),
+      caloriesTotal: metricOf(strain['calories_total'])
+          .withSource(src(strain, 'calories_total')),
+      sleepMin: sleepMin,
       stepGoal: (profile['step_goal'] as num?)?.toInt() ?? kDefaultStepGoal,
     );
   }
@@ -2380,7 +2422,10 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
       () => SignalCard(LucideIcons.heart, C.red, l?.homeHeartRate ?? 'Heart rate',
           '${d.rhr.value!.round()}',
           unit: 'bpm',
-          sub: l?.homeRestingSub ?? 'Resting',
+          sub: [
+            l?.homeRestingSub ?? 'Resting',
+            ?sourceTagLabel(d.rhr.source, l),
+          ].join(' · '),
           onTap: () => go(c, const MetricDetail('resting_hr'))),
       // "no sleep was recorded" was stated as fact, unconditionally — and it
       // was rendered directly beside a Sleep card showing that night's
@@ -2420,6 +2465,7 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
                         ((d.steps.value! / d.stepGoal) * 100).clamp(0, 999).round()) ??
                     '${((d.steps.value! / d.stepGoal) * 100).clamp(0, 999).round()}% of goal',
               ?stepSensorLabel(d.steps, l),
+              ?sourceTagLabel(d.steps.source, l),
             ].join(' · '),
       onTap: () => go(c, const MetricDetail('steps')),
       trailing: d.steps.value == null || d.stepGoal <= 0
@@ -2439,10 +2485,13 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
       () => SignalCard(LucideIcons.flame, C.orange, l?.homeActiveEnergy ?? 'Active energy',
           thousands(d.calories.value),
           unit: 'kcal',
-          sub: d.caloriesTotal.value == null
-              ? (l?.homeCaloriesEstimated ?? 'Estimated')
-              : (l?.homeCaloriesTotal(thousands(d.caloriesTotal.value)) ??
-                  '${thousands(d.caloriesTotal.value)} total'),
+          sub: [
+            d.caloriesTotal.value == null
+                ? (l?.homeCaloriesEstimated ?? 'Estimated')
+                : (l?.homeCaloriesTotal(thousands(d.caloriesTotal.value)) ??
+                    '${thousands(d.caloriesTotal.value)} total'),
+            ?sourceTagLabel(d.calories.source, l),
+          ].join(' · '),
           onTap: () => go(c, const MetricDetail('calories'))),
       // No `why:`. It said "Needs your weight and age" — and the measured run
       // printed that to a profile carrying both, because energy had gone absent

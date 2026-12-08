@@ -19,7 +19,8 @@ State at the end of the last session, and what to pick up.
 - Tests: protocol 672, analytics 824, app 6178 (`flutter test`, Flutter 3.41.6), all green on
   2026-11-03 before v0.21.0.
 - DB schema v61 (v60: the parallel Garmin lane tables; v61: `archive_upload` for Personal Server
-  Mode), `kAlgoVersion` 113. Parity status is in `docs/WHOOP_PARITY.md`.
+  Mode), `kAlgoVersion` 113. Garmin phase C (WHOOP / Garmin / average display choice) added no
+  schema. Parity status is in `docs/WHOOP_PARITY.md`.
 - WHOOP 4.0 v25 records are decoded (`parseV25Waveform`). They carry one optical channel, so
   they do not unlock SpO₂ or skin temperature.
 - README and `docs/IOS_SIDELOAD.md` are written for beginners, in Indonesian. They cover
@@ -291,6 +292,32 @@ garmin_parity_test.dart).
 `lib/platform/install_expiry.dart` reads the embedded provisioning profile's ExpirationDate through
 `ConfigBridge.profileExpiry` (AppDelegate.swift). Inside 48 h Home shows the `redeploy` nudge (top
 priority) and notifications 2011/2012 fire 24 h and 3 h before. App Store builds never warn.
+
+## Garmin phase C: primary source of day values (owner, 2026-12-08; not released yet)
+- Profile › My sources › "Show numbers from": WHOOP (default) / Garmin / Average, shown only when
+  the Connect IQ watch is registered (`garmin_ciq` device row). Average covers everything,
+  scores included (owner: "Semua termasuk skor"). Each value the choice touches carries a visible
+  tag (WHOOP / Garmin / Garmin watch / Avg, and "no Garmin value" / "no WHOOP value" /
+  "not averaged" on fallbacks).
+- Read-side only: `lib/data/source_choice.dart` (rules, resolver, payload overlays, chart merge,
+  setting `Prefs.primarySource` = `data.primary_source`) over `daySourceRead()` in
+  `source_values.dart`. Nothing stored changes; `kAlgoVersion` / `kGarminLaneVersion` unchanged;
+  WHOOP mode and days without a Garmin side return the same payload object (golden tests hold).
+- Routed: `getToday`, `getDayOverview` (+ `sources.sleep_min`), `getDayStrain`, `getChart`
+  (lane series, per-point `src`). Tags: Home rings and HR/steps/energy cards, Recovery screen,
+  MetricDetail caption (`sourceChoiceLine`). Coach `get_today` and the morning briefing carry the
+  text tag; CSV gets `daily_by_source` (only written when the lane has days).
+- Not routed, on purpose: Apple Health / Health Connect writers (still WHOOP-derived values), the
+  per-night sleep read (stages/timestamps), `garmin_style.dart` on-read scores, the old daily CSV.
+  Widgets/watch get the resolved `getToday` numbers without a tag.
+- Open decisions for the owner: (1) should Health writers follow the choice; (2) should widgets
+  and the watch show a tag; (3) Garmin-style Body Battery / all-day stress / Sleep Score vs the
+  watch's own (not part of `daySourceValues` today); (4) the provisional (still finishing) recovery
+  stays WHOOP's; (5) `kSourceMetrics` keeps `steps` / `calories_total` device-only, so the band's
+  value comes from the displayed payload, not the row.
+- Tests: `test/source_choice_test.dart` (resolver per mode, fallbacks and labels, averaged scores,
+  WHOOP identity, setting persistence, option hidden without Garmin, repository round trip on a
+  synthetic WHOOP + watch day).
 
 ## Personal Server Mode, F0 (owner, 2026-12-08; not released yet)
 - Owner-only, opt-in, off by default: Profile › Your data › Personal server. Old archive buckets

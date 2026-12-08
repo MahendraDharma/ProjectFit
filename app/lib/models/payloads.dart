@@ -629,6 +629,20 @@ Map<String, dynamic> todayHeadlineOf(Map<String, dynamic> today) {
         };
   final ownNight = st == null || st['showing_prior_overnight'] != true;
   final upd = daily['readiness_update'];
+  // Where each headline number came from, ONLY when the owner's primary
+  // source choice re-valued it (`data/source_choice.dart`): the coach's
+  // `get_today` hands this map to the model, so the number and its source
+  // travel together. Absent while the choice is WHOOP, as before.
+  Object? src(Object? env) => env is Map ? env['source'] : null;
+  final sources = <String, Object?>{
+    'recovery': ?src(switch (state) {
+      'final' => ownNight ? daily['readiness'] : null,
+      'provisional' => daily['readiness_provisional'],
+      _ => null,
+    }),
+    'strain': ?src(daily['strain']),
+    'sleep_min': ?(ownNight ? src(sleep['duration_min']) : null),
+  };
   return {
     'day': st?['today_day'],
     'recovery_state': state,
@@ -640,5 +654,6 @@ Map<String, dynamic> todayHeadlineOf(Map<String, dynamic> today) {
     'strain': v(daily['strain']),
     'sleep_min': ownNight ? v(sleep['duration_min']) : null,
     if (state == 'final' && upd is Map) 'recovery_update': upd,
+    if (sources.isNotEmpty) 'sources': sources,
   };
 }

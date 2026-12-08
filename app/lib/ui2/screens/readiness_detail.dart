@@ -208,6 +208,12 @@ class _ReadinessDetailState extends State<ReadinessDetail> with RevisionReload {
         const Center(child: CircularProgressIndicator()),
       ] else ...[
         if (live) ...dayNavRow(todayLabel(), _days, _goDay),
+        // Where today's number came from, when the owner's primary-source
+        // choice re-valued it (never in WHOOP mode).
+        if (v != null && d.readiness.source != null) ...[
+          SourceTag(d.readiness.source),
+          const SizedBox(height: S.x3),
+        ],
         if (v == null) ...[
           // No `why:`. The pipeline records why readiness abstained on every
           // day it does, and the "What was missing" section directly below

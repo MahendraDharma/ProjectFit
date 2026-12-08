@@ -192,9 +192,41 @@ yang ada datanya, termasuk hari yang juga dilihat WHOOP:
   (`daySourceValues`): nilai band, nilai jalur Garmin (ours) dan angka jam sendiri (device),
   masing-masing bertanda sumbernya.
 
-Butir 3 ("tidak dirata-ratakan diam-diam") **akan direvisi di fase C**: pemilik menyetujui pilihan
-WHOOP / Garmin / rata-rata untuk semua metrik, termasuk skor, dengan label yang terlihat. Sampai
-fase C, tidak ada yang dirata-ratakan.
+**Fase C: sumber utama angka harian (disetujui pemilik, Desember 2026).** Butir 3 kini berbunyi
+"tidak dirata-ratakan *diam-diam*": pengguna yang punya jam Garmin terdaftar memilih di Profil ›
+Sumber saya › *Tampilkan angka dari*: **WHOOP** (bawaan), **Garmin**, atau **Rata-rata**, untuk
+semua angka harian termasuk skor (pemulihan, strain, waktu tidur, dst.). Setiap angka yang
+tersentuh pilihan ini diberi label sumbernya.
+
+- **Hanya saat membaca** (`app/lib/data/source_choice.dart`, di atas `daySourceRead()` dari
+  `source_values.dart`). Tidak ada yang ditulis: `day_result`, `metric_series`, tabel jalur, dan
+  `kAlgoVersion` / `kGarminLaneVersion` tidak berubah; pilihan bisa dibolak-balik tanpa derive
+  ulang. Mode WHOOP, atau hari tanpa sisi Garmin, mengembalikan payload yang sama persis (objek
+  yang sama), jadi golden test WHOOP tetap berlaku.
+- **Sisi Garmin** = nilai kita dari HR jam (jalur Garmin, `ours`) bila ada, kalau tidak angka jam
+  sendiri (`device`). Ours didahulukan karena dihitung dengan cara yang sama seperti angka band.
+- **Garmin**: sisi Garmin; bila Garmin tidak punya nilai, angka WHOOP dengan label "tidak ada
+  nilai Garmin". WHOOP: angka band, Garmin tidak pernah mengisi kekosongannya.
+- **Rata-rata**: rata-rata aritmetika bila kedua sisi ada (`kCombineRules`: dibulatkan untuk
+  hitungan, bpm, menit, kkal; tanpa pembulatan untuk skor, persen, HRV, strain). Bila satu sisi
+  kosong, nilai sisi yang ada saja, berlabel cadangan, bukan "rata-rata". Tidak pernah
+  dirata-ratakan: `max_hr_used` (plafon tempat zona dipotong; rata-rata dua plafon adalah plafon
+  ketiga yang tidak dipakai perangkat mana pun) — mode rata-rata menampilkan milik band, berlabel
+  "tidak dirata-ratakan". Menit tahap tidur, hipnogram, jam tidur/bangun, dan batang zona HR tidak
+  lewat resolver sama sekali: selalu malam milik band.
+- **Yang dirutekan**: `getToday` (kesiapan/pemulihan, HR istirahat, strain, kalori aktif/total,
+  langkah, durasi tidur, HRV, napas, skor stres), `getDayOverview` (+ waktu tidur di
+  `sources.sleep_min` untuk cincin Home hari lampau), `getDayStrain`, `getChart` (tren dari
+  `lane_metric_series`, tiap titik bertanda `src`, plus `source_choice.counts`). Label tampil di
+  cincin Home, kartu HR/langkah/energi Home, layar Pemulihan, dan keterangan di bawah grafik
+  MetricDetail. Konteks coach (`todayHeadlineOf` → `get_today`) dan briefing pagi membawa label
+  teks; ekspor CSV mendapat set `daily_by_source` (hanya bila jalur Garmin punya hari).
+- **Sengaja tidak dirutekan**: penulis Apple Health / Health Connect (`health_export.dart` membaca
+  `day_result` langsung, tetap angka WHOOP — keputusan terbuka pemilik), layar per-malam
+  (`getDaySleepV2`: tahap & stempel waktu), skor gaya Garmin yang dihitung saat dibaca
+  (`garmin_style.dart`: Body Battery, stres sepanjang hari, Sleep Score), widget/komplikasi
+  (menerima angka yang sudah diresolusi lewat `getToday`, tanpa label — ruangnya tidak ada),
+  dan set CSV harian yang lama (tetap `metric_series`).
 
 ---
 

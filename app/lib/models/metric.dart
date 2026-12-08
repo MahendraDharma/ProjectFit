@@ -42,6 +42,12 @@ class Metric {
   /// so the UI can render "Need N more nights" instead of a bare "—".
   final String? note;
 
+  /// Where the value came from when the owner's primary-source choice
+  /// (`data/source_choice.dart`) re-valued it: the `source` map of the
+  /// envelope (`origin`, `fallback`, `mode`, ...). Null for every value the
+  /// choice did not touch, which is every value while the choice is WHOOP.
+  final Map<String, Object?>? source;
+
   const Metric({
     this.value,
     this.unit,
@@ -51,7 +57,24 @@ class Metric {
     this.inputsUsed = const [],
     this.beta = false,
     this.note,
+    this.source,
   });
+
+  /// This metric with [source] attached (a bare-scalar payload carries its
+  /// source maps beside the values, under `sources`).
+  Metric withSource(Map<String, Object?>? source) => source == null
+      ? this
+      : Metric(
+          value: value,
+          unit: unit,
+          confidence: confidence,
+          tier: tier,
+          label: label,
+          inputsUsed: inputsUsed,
+          beta: beta,
+          note: note,
+          source: source,
+        );
 
   /// Parsed `need_baseline:have=H,need=N` → remaining nights (need − have, ≥1),
   /// or null when this metric is not a baseline-gated abstention. Drives the
@@ -90,6 +113,9 @@ class Metric {
         inputsUsed: _list(m['inputs_used']),
         beta: _bool(m['beta']) || _tierFrom(m['tier']) == MetricTier.estimate,
         note: m['note']?.toString(),
+        source: m['source'] is Map
+            ? (m['source'] as Map).cast<String, Object?>()
+            : null,
       );
     }
     // Case B: a scalar value + a separate flags entry {c, tier, label, beta}.

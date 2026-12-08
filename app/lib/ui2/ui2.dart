@@ -17,5 +17,6 @@ export 'paint_activity.dart';
 export 'ranges.dart';
 export 'revision.dart';
 export 'scroll_hint.dart';
+export 'source_tag.dart';
 export 'theme.dart';
 export 'trend.dart';

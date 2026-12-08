@@ -105,6 +105,14 @@ bawah), ProjectFit meminta data baru dari jam. Hasilnya muncul di kartu
   hasil harian jam ini diturunkan dari HR-nya sendiri pada setiap hari yang ada datanya,
   termasuk hari WHOOP, dan disimpan terpisah (`lane_day_result`). "Lupakan" pada baris jam
   menghentikannya sampai jam dipilih lagi di Garmin Connect.
+- Sumber angka harian (fase C): di **Profil › Sumber saya**, di bawah kartu jam, muncul
+  **Tampilkan angka dari: WHOOP / Garmin / Rata-rata** (hanya bila jam terdaftar). Bawaan WHOOP
+  (seperti sebelumnya). Garmin = angka kita dari HR jam, atau angka jam sendiri bila kita tidak
+  punya; bila Garmin kosong, angka WHOOP dengan label "Garmin tidak ada nilai". Rata-rata =
+  rata-rata keduanya, termasuk skor; satu sisi saja bila sisi lain kosong, dan diberi label.
+  Setiap angka yang terpengaruh diberi label kecil (WHOOP / Garmin / Jam Garmin / Rata-rata).
+  Tidak ada yang dihitung ulang atau disimpan ulang; aturan lengkap di docs/ARCHITECTURE.md §4.3
+  dan `app/lib/data/source_choice.dart`.
 - Jalur Bluetooth langsung yang lama (`ble/garmin_link.dart`) otomatis tidak
   dipakai begitu jam disambungkan lewat Connect IQ, karena jalur itu harus
   merebut saluran jam dari Garmin Connect.

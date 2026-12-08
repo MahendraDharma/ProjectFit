@@ -167,6 +167,20 @@ Future<Map<String, dynamic>> collectBriefingInputs(
         withheld.add('wake_time');
       }
     }
+    // WHERE THOSE NUMBERS CAME FROM, only when the owner's primary-source
+    // choice (WHOOP / Garmin / average, `data/source_choice.dart`) re-valued
+    // them; each touched envelope carries its plain-text `tag`. Absent while
+    // the choice is WHOOP, so the prompt is what it always was.
+    final srcs = <String>[
+      for (final (k, env) in [
+        ('readiness', daily['readiness']),
+        ('resting_hr', daily['resting_hr']),
+        ('hrv_rmssd', hrv),
+      ])
+        if (out.containsKey(k) && _map(_map(env)?['source'])?['tag'] is String)
+          '$k from ${_map(_map(env)?['source'])!['tag']}',
+    ];
+    if (srcs.isNotEmpty) out['sources'] = srcs;
     if (withheld.isNotEmpty) out[kWithheldKey] = withheld;
   } else {
     // The evening pass is the nightly SWEEP, not a recap. It used to hand over

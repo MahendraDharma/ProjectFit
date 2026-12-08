@@ -88,6 +88,7 @@ import '../pairing/device_picker.dart' show DevicePickerScreen;
 import '../onboarding/profile_setup.dart' show formatDay;
 import '../ui2.dart';
 import 'garmin_ciq.dart';
+import 'primary_source.dart';
 import 'raw_capture_screen.dart';
 import 'night_spo2_screen.dart';
 import 'garmin_session.dart';
@@ -1110,6 +1111,8 @@ class MyDevices extends StatelessWidget {
       onAddSensor: () => addSensor(c),
       contendedSignals: contendedSignals(app),
       onSignalPriority: () => goto(c, const SignalPriorityScreen()),
+      // Read from the watch's `device` row by the card itself.
+      garminPresent: null,
     );
   }
 }
@@ -1386,6 +1389,12 @@ class MyDevicesView extends StatelessWidget {
   final List<InputSignal> contendedSignals;
   final VoidCallback? onSignalPriority;
 
+  /// Whether a Garmin source exists, for the primary-source choice
+  /// ([PrimarySourceCard]). False (the default: galleries and goldens) hides
+  /// it; null lets the card read the watch's `device` row, which the live
+  /// screen does.
+  final bool? garminPresent;
+
   const MyDevicesView({
     super.key,
     this.sources = const [],
@@ -1394,6 +1403,7 @@ class MyDevicesView extends StatelessWidget {
     this.status,
     this.contendedSignals = const [],
     this.onSignalPriority,
+    this.garminPresent = false,
   });
 
   @override
@@ -1486,6 +1496,10 @@ class MyDevicesView extends StatelessWidget {
                 // elsewhere). See garmin_ciq.dart.
                 const SizedBox(height: S.x5),
                 const GarminConnectIqCard(),
+                // WHOOP / Garmin / average for the day's numbers: only with a
+                // Garmin watch registered. See primary_source.dart.
+                if (garminPresent != false)
+                  PrimarySourceCard(garminPresent: garminPresent),
                 // ONLY when something can actually contend. A reorder screen
                 // over one device is a control with nothing to order, which is
                 // the empty-rung problem this screen already refuses (§6.5).

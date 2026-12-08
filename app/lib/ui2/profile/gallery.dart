@@ -81,6 +81,7 @@ import '../ui2.dart';
 import 'devices.dart';
 import 'garmin_ciq.dart';
 import 'garmin_session.dart';
+import 'primary_source.dart';
 import '../../garmin/connectiq_link.dart' show CiqDevice, CiqSyncReport;
 import '../../ble/garmin_link.dart' show GarminSyncReport;
 import 'profile.dart';
@@ -275,6 +276,12 @@ Map<String, Widget> componentCases() => {
         (kind: 'rhr_ext', value: 53.0, source: 'Connect', ts: 1792800000),
       ]),
       'garmin_ciq_new': const GarminConnectIqCard(preview: (devices: [], app: null, report: null)),
+      // Garmin phase C: the WHOOP / Garmin / average choice (shown only with a
+      // Garmin watch), and the tags it puts beside a value.
+      'primary_source': const PrimarySourceCard(garminPresent: true),
+      'source_tag_avg': const SourceTag({'origin': 'average', 'fallback': false}),
+      'source_tag_fallback':
+          const SourceTag({'origin': 'garminDevice', 'fallback': true}),
       'garmin_ciq_set': const GarminConnectIqCard(
           preview: (
             devices: [CiqDevice('a', 'Forerunner 265', 'Forerunner 265', true)],

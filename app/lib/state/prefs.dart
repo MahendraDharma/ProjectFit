@@ -122,4 +122,8 @@ class Prefs {
   /// Whether values we estimate where the wearable gives nothing are shown.
   /// On by default; each carries an "Estimated" label either way.
   static const String wearableShowEstimates = 'ui.wearable_show_estimates';
+
+  /// Where displayed day values come from: `whoop` (default), `garmin` or
+  /// `average`. Read through `PrimarySourceSetting` (data/source_choice.dart).
+  static const String primarySource = 'data.primary_source';
 }

@@ -24,6 +24,8 @@ import 'package:path_provider/path_provider.dart';
 import '../ui2/activity/catalogue.dart' show exerciseByKey;
 import 'db.dart';
 import 'series_codec.dart';
+import 'source_choice.dart';
+import 'source_values.dart' show SourceKind, SourcedValue;
 
 /// One exportable table: a filename stem, a header, and the query behind it.
 class CsvExportSet {
@@ -43,6 +45,76 @@ class CsvExportSet {
 
   /// Values for columns the SQL can't produce, e.g. a label held in Dart.
   final Map<String, Object?> Function(Map<String, Object?> row)? addColumns;
+}
+
+/// Daily metrics BY SOURCE (Garmin phase C): one row per day and metric on
+/// every day the Garmin lane has a value, with the band's (`whoop`) and the
+/// Garmin lane's (`garmin`, our value from the watch's heart rate) side by
+/// side, their `average` under the same rules the screens use, and what the
+/// owner's current choice shows (`shown`, `shown_source`, `mode`). Band
+/// metrics Garmin has nothing for on those days come with an empty `garmin`
+/// cell, so a fallback is visible as one. No Garmin lane data, no rows and
+/// no file: a WHOOP-only export is unchanged. The watch's own numbers are not
+/// a stored daily series; they are in the database export.
+const kDailySourcesCsvSet = CsvExportSet(
+  name: 'daily_by_source',
+  title: 'Daily metrics by source',
+  columns: [
+    'date',
+    'metric',
+    'whoop',
+    'garmin',
+    'average',
+    'shown',
+    'shown_source',
+    'mode',
+  ],
+  sql: """
+    SELECT l.date AS date, l.key AS metric, m.value AS whoop, l.value AS garmin
+    FROM lane_metric_series l
+    LEFT JOIN metric_series m ON m.date = l.date AND m.key = l.key
+    WHERE l.lane = 'garmin_ciq' AND l.key IN ($_sourceCsvKeys)
+    UNION ALL
+    SELECT m.date AS date, m.key AS metric, m.value AS whoop, NULL AS garmin
+    FROM metric_series m
+    WHERE m.key IN ($_sourceCsvKeys) AND m.value IS NOT NULL
+      AND m.date IN (SELECT DISTINCT date FROM lane_metric_series
+                     WHERE lane = 'garmin_ciq')
+      AND NOT EXISTS (SELECT 1 FROM lane_metric_series l
+                      WHERE l.lane = 'garmin_ciq' AND l.date = m.date
+                        AND l.key = m.key)
+    ORDER BY date ASC, metric ASC
+  """,
+  addColumns: sourceCsvColumns,
+);
+
+const String _sourceCsvKeys = "'readiness', 'rhr', 'rmssd', 'strain', "
+    "'trimp', 'tst_min', 'calories', 'calories_total', 'stress', "
+    "'resp_rate', 'spo2', 'dip_pct', 'sleeping_hr_nadir', 'waking_hr', "
+    "'max_hr_used', 'skin_temp_z'";
+
+/// The computed columns of [kDailySourcesCsvSet] for one row, under the
+/// choice saved now ([PrimarySourceSetting.current]).
+Map<String, Object?> sourceCsvColumns(Map<String, Object?> row) {
+  final metric = row['metric'] as String? ?? '';
+  final w = row['whoop'], g = row['garmin'];
+  final band = w is num ? w : null;
+  final garmin = g is num
+      ? SourcedValue(value: g, source: 'garmin', kind: SourceKind.ours)
+      : null;
+  final avg = resolveSides(metric,
+      mode: PrimarySource.average, band: band, garminOurs: garmin);
+  final mode = PrimarySourceSetting.current;
+  final shown =
+      resolveSides(metric, mode: mode, band: band, garminOurs: garmin);
+  return {
+    'average': avg != null && avg.origin == ValueOrigin.average
+        ? avg.value
+        : null,
+    'shown': shown?.value,
+    'shown_source': sourceTagText(shown?.toJson()),
+    'mode': mode.name,
+  };
 }
 
 /// What can be exported. Ordered as the picker shows them.

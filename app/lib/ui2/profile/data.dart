@@ -104,7 +104,10 @@ class _DataScreenState extends State<DataScreen> {
     // Read before the export runs: an anchor taken after a multi-second await
     // may be measuring a screen the user has already left.
     final origin = shareOrigin(context);
-    final res = await exportCsvFiles(kCsvExportSets);
+    // The by-source set writes a file only when the Garmin lane has days, so
+    // a WHOOP-only export is the same set of files as before.
+    final res =
+        await exportCsvFiles([...kCsvExportSets, kDailySourcesCsvSet]);
     if (res.paths.isEmpty) {
       return res.hasFailures
           ? (l?.dataNothingExportedFailed(res.failed.join(', ')) ??

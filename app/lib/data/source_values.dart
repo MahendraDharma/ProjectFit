@@ -5,8 +5,9 @@
 // averaged, filled in or derived from another number. A source with no value
 // for a metric is null, never 0.
 //
-// For the comparison (and the owner-approved averaging that will read from
-// this). Pairs whose two sides are different quantities are kept in
+// For the comparison, and for the owner's choice of primary source (WHOOP /
+// Garmin / average, `source_choice.dart`), which reads from this and is
+// where any averaging happens. Pairs whose two sides are different quantities are kept in
 // separate rows ([kSourceMetrics] says why per row), so a later average
 // cannot mix them by accident.
 
@@ -120,6 +121,20 @@ Map<String, dynamic>? _scalarsOf(Object? payload) {
   return s is Map ? s.cast<String, dynamic>() : null;
 }
 
+/// One day's rows plus two day-level facts the source choice
+/// (`source_choice.dart`) needs: whether the band derived the day at all
+/// ([bandDay]: a value the band shows for a metric that has no band side in
+/// [kSourceMetrics], such as steps, is still the band's), and whether the
+/// Garmin side has anything that day ([garminDay]).
+class DaySources {
+  final Map<String, DaySourceRow> rows;
+  final bool bandDay;
+  final bool garminDay;
+  const DaySources(this.rows, {required this.bandDay, required this.garminDay});
+
+  static const empty = DaySources({}, bandDay: false, garminDay: false);
+}
+
 /// [dayId]'s numbers per source, one row per [kSourceMetrics] entry that has
 /// at least one side.
 ///
@@ -127,7 +142,11 @@ Map<String, dynamic>? _scalarsOf(Object? payload) {
 /// primary lane gave to a wearable (the band left it empty) has no band
 /// side. `garmin_ours` is the Garmin lane's row; `garmin_device` the watch's
 /// own observations under its Connect IQ device id that day.
-Future<Map<String, DaySourceRow>> daySourceValues(String dayId) async {
+Future<Map<String, DaySourceRow>> daySourceValues(String dayId) async =>
+    (await daySourceRead(dayId)).rows;
+
+/// [daySourceValues] with the day-level facts of [DaySources].
+Future<DaySources> daySourceRead(String dayId) async {
   // The band.
   Map<String, dynamic>? band;
   String? bandFamily;
@@ -194,5 +213,8 @@ Future<Map<String, DaySourceRow>> daySourceValues(String dayId) async {
     );
     if (!r.isEmpty) out[metric] = r;
   }
-  return out;
+  return DaySources(out,
+      bandDay: band != null,
+      garminDay: out.values
+          .any((r) => r.garminOurs != null || r.garminDevice != null));
 }

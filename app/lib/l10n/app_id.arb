@@ -823,5 +823,22 @@
   "pserverUrlNotHttps": "Alamat harus diawali https://",
   "pserverUrlNotTailnet": "Pakai nama tailnet-mu, yang berakhiran .ts.net",
   "pserverUrlFunnelPort": "Tulis nomor port-nya, dan jangan 443, 8443 atau 10000: Tailscale Funnel bisa membuat port itu publik",
-  "pserverUrlHasPath": "Hanya alamat dan port, tanpa path"
+  "pserverUrlHasPath": "Hanya alamat dan port, tanpa path",
+  "sourceTagWhoop": "WHOOP",
+  "sourceTagGarmin": "Garmin",
+  "sourceTagWatch": "Jam Garmin",
+  "sourceTagAverage": "Rata-rata WHOOP + Garmin",
+  "sourceTagWhoopNoGarmin": "WHOOP · Garmin tidak ada nilai",
+  "sourceTagGarminNoWhoop": "Garmin · WHOOP tidak ada nilai",
+  "sourceTagWatchNoWhoop": "Jam Garmin · WHOOP tidak ada nilai",
+  "sourceTagNotAveraged": "WHOOP · tidak dirata-ratakan",
+  "sourceChartCaption": "Hari dari Garmin: {garmin} · dirata-ratakan: {average} · hanya WHOOP: {whoop}",
+  "primarySourceTitle": "Tampilkan angka dari",
+  "primarySourceIntro": "Untuk hari yang terekam WHOOP dan jam Garmin. Setiap angka menunjukkan asalnya. Mengganti pilihan tidak mengubah data yang tersimpan.",
+  "primarySourceWhoop": "WHOOP",
+  "primarySourceWhoopSub": "Angka dari band, seperti sebelumnya",
+  "primarySourceGarmin": "Garmin",
+  "primarySourceGarminSub": "Dihitung dari detak jantung jam, atau angka jam sendiri bila kami tidak punya. Angka WHOOP bila Garmin tidak punya, dan diberi label",
+  "primarySourceAverage": "Rata-rata",
+  "primarySourceAverageSub": "Rata-rata WHOOP dan Garmin, termasuk skor. Satu sisi saja bila sisi lain tidak punya, dan diberi label"
 }
