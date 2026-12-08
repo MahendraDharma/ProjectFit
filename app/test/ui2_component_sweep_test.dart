@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:projectfit/l10n/app_localizations.dart';
 // The cases are the GALLERY's cases. One list, so a component added to the
 // gallery is swept here too.
 import 'package:projectfit/ui2/profile/gallery.dart';
@@ -17,11 +18,18 @@ import 'package:projectfit/ui2/ui2.dart';
 /// The component, not the page: the boundary the sweeps measure.
 final _shot = GlobalKey();
 
-Widget _frame(Widget child, Brightness b, double scale) => MediaQuery(
+Widget _frame(Widget child, Brightness b, double scale, {Locale? locale}) =>
+    MediaQuery(
       data: MediaQueryData(textScaler: TextScaler.linear(scale)),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildTheme(b),
+        locale: locale,
+        localizationsDelegates:
+            locale == null ? null : AppLocalizations.localizationsDelegates,
+        supportedLocales: locale == null
+            ? const [Locale('en', 'US')]
+            : AppLocalizations.supportedLocales,
         home: Builder(
           builder: (c) => Scaffold(
             backgroundColor: P.of(c).bg,
@@ -43,18 +51,29 @@ Widget _frame(Widget child, Brightness b, double scale) => MediaQuery(
 
 /// Load the bundled type so text measures as it does on a phone, not as the
 /// test harness's block glyphs.
+///
+/// The SHIPPING face is measured: DM Sans under the two names theme.dart asks
+/// for (`DMSans` for text, `DMSansDisplay` for the big steps), and Manrope
+/// only under its own name, where it is the fallback for scripts DM Sans does
+/// not cover (Cyrillic, Devanagari). The sweep used to register Manrope as
+/// DM Sans, so the face users see was never the face measured.
 Future<void> _loadType() async {
-  final files = Directory('assets/fonts/Manrope')
+  List<File> ttf(String dir, String prefix) => Directory(dir)
       .listSync()
       .whereType<File>()
-      .where((f) => f.path.endsWith('.ttf'));
-  // Registered under both names. `.SF Pro Text` does not exist off Apple
-  // hardware, so on Android and in the test harness the type IS Manrope —
-  // registering it under the primary name makes text measure as a non-Apple
-  // user sees it, rather than as the harness's fallback blocks.
-  for (final family in const ['Manrope', 'CupertinoSystemText', 'CupertinoSystemDisplay', 'DMSans', 'DMSansDisplay']) {
-    final loader = FontLoader(family);
-    for (final f in files) {
+      .where((f) =>
+          f.path.endsWith('.ttf') &&
+          f.uri.pathSegments.last.startsWith('$prefix-'))
+      .toList();
+  final families = {
+    'DMSans': ttf('assets/fonts/DMSans', 'DMSans'),
+    'DMSansDisplay': ttf('assets/fonts/DMSans', 'DMSansDisplay'),
+    'Manrope': ttf('assets/fonts/Manrope', 'Manrope'),
+  };
+  for (final e in families.entries) {
+    expect(e.value, isNotEmpty, reason: 'no ${e.key} files found');
+    final loader = FontLoader(e.key);
+    for (final f in e.value) {
       loader.addFont(f
           .readAsBytes()
           .then((b) => ByteData.sublistView(Uint8List.fromList(b))));
@@ -63,6 +82,27 @@ Future<void> _loadType() async {
   }
 }
 
+/// Every case at [scale] in [b] (and [locale], if given); the overflow
+/// messages it raised, keyed by case.
+Future<List<String>> _sweep(WidgetTester tester, Map<String, Widget> all,
+    Brightness b, double scale, {Locale? locale}) async {
+  tester.view.physicalSize = const Size(390 * 3, 4000 * 3);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  final broke = <String>[];
+  for (final e in all.entries) {
+    final errors = <String>[];
+    final previous = FlutterError.onError;
+    FlutterError.onError = (d) => errors.add(d.exceptionAsString());
+    await tester.pumpWidget(_frame(e.value, b, scale, locale: locale));
+    await tester.pump();
+    FlutterError.onError = previous;
+    for (final err in errors) {
+      if (err.contains('overflowed')) broke.add('${e.key}: $err');
+    }
+  }
+  return broke;
+}
 
 void main() {
   // Swept for overflow and tap size below: everything, painters included.
@@ -108,26 +148,29 @@ void main() {
   //
   // Both sweeps also cover 1.0x, because F-06 was a component clipped at 1.0x.
   group('every text scale', () {
-    for (final scale in const [1.0, 1.4, 2.0, 3.0, 3.1]) {
-      testWidgets('nothing overflows at ${scale}x', (tester) async {
-        tester.view.physicalSize = const Size(390 * 3, 4000 * 3);
-        tester.view.devicePixelRatio = 3;
-        addTearDown(tester.view.reset);
-        final broke = <String>[];
-        for (final e in all.entries) {
-          final errors = <String>[];
-          final previous = FlutterError.onError;
-          FlutterError.onError = (d) => errors.add(d.exceptionAsString());
-          await tester.pumpWidget(_frame(e.value, Brightness.light, scale));
-          await tester.pump();
-          FlutterError.onError = previous;
-          for (final err in errors) {
-            if (err.contains('overflowed')) broke.add('${e.key}: $err');
-          }
-        }
+    // Light at every scale; dark too, because the dark card carries a 1 px
+    // stroke the light one does not, and the dark look is half the users.
+    for (final b in Brightness.values) {
+      for (final scale in const [1.0, 1.4, 2.0, 3.0, 3.1]) {
+        testWidgets('nothing overflows at ${scale}x (${b.name})',
+            (tester) async {
+          final broke = await _sweep(tester, all, b, scale);
+          expect(broke, isEmpty,
+              reason: 'a card that overflows at an accessibility text size '
+                  'is a measurement pushed off the screen:\n'
+                  '${broke.join('\n')}');
+        });
+      }
+    }
+
+    // German runs about 30% longer than English: the language most likely to
+    // find a label that only fit because it was short.
+    for (final scale in const [1.0, 2.0]) {
+      testWidgets('nothing overflows in German at ${scale}x', (tester) async {
+        final broke = await _sweep(tester, all, Brightness.light, scale,
+            locale: const Locale('de'));
         expect(broke, isEmpty,
-            reason: 'a card that overflows at an accessibility text size is a '
-                'measurement pushed off the screen:\n${broke.join('\n')}');
+            reason: 'overflow with German strings:\n${broke.join('\n')}');
       });
     }
 
