@@ -1347,7 +1347,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   /// the chart), and the totals column is dropped whenever it would leave the
   /// plot under [_minPlotShare], and always above the big-text threshold. The
   /// Stages table under the chart carries the same figures.
-  static const _nameShare = .3, _minPlotShare = .55;
+  static const _nameShare = .3, _minPlotShare = .5;
 
   Widget _labelledHypnogram(BuildContext c, P p, List<SleepStage?> stages,
       Map<String, dynamic> n, double lane, Map<SleepStage, String> totals) {

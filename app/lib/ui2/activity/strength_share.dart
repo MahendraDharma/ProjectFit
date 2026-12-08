@@ -689,7 +689,9 @@ class _Content extends StatelessWidget {
           if (t.$3.isNotEmpty)
             Text(
               t.$3,
-              style: _t(F.over, alpha: .7).copyWith(letterSpacing: 0),
+              // The same tight line as the label above: a tile's height is
+              // fixed by the poster, and F.over's 12 pt floor took the room.
+              style: _t(F.over, alpha: .7).copyWith(letterSpacing: 0, height: 1.15),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

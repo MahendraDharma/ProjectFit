@@ -267,7 +267,7 @@ Widget _stat(BuildContext c, String value, String label, {Color? color}) {
     FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
-      child: Text(label, style: F.labelSm.copyWith(color: p.ink3)),
+      child: Text(label, style: F.over.copyWith(color: p.ink3)),
     ),
   ]);
 }
@@ -304,7 +304,7 @@ class VitalChips extends StatelessWidget {
             Text(value, style: F.n24.copyWith(color: p.ink), maxLines: 1),
             const SizedBox(height: 2),
             Text(unit,
-                style: F.labelSm.copyWith(color: p.ink3), maxLines: 1, overflow: TextOverflow.ellipsis),
+                style: F.over.copyWith(color: p.ink3), maxLines: 1, overflow: TextOverflow.ellipsis),
           ]),
         ),
     ];
@@ -390,7 +390,7 @@ class DayHeartCard extends StatelessWidget {
             children: [
               Text('${v.hrAvg}', style: F.n34.copyWith(color: p.ink)),
               Text(l?.homeHeartAvg ?? 'bpm average',
-                  style: F.labelSm.copyWith(color: p.ink3)),
+                  style: F.over.copyWith(color: p.ink3)),
               if (v.hrMin != null && v.hrMax != null)
                 Text('${v.hrMin}–${v.hrMax}', style: F.n17.copyWith(color: p.ink2)),
             ],
@@ -422,7 +422,7 @@ class DayHeartCard extends StatelessWidget {
         if (v.zoneMin.length == 5 && v.zoneMin.any((m) => m > 0)) ...[
           const SizedBox(height: S.x5),
           Text(l?.homeHeartZones ?? 'Heart rate zones',
-              style: F.labelSm.copyWith(color: p.ink3)),
+              style: F.over.copyWith(color: p.ink3)),
           const SizedBox(height: S.x3),
           _zones(c, v),
         ],
@@ -539,7 +539,7 @@ class NightCard extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(st.label(l),
-                            style: F.labelSm.copyWith(color: p.ink3), maxLines: 1),
+                            style: F.over.copyWith(color: p.ink3), maxLines: 1),
                       ),
                     ),
                   ),
@@ -624,7 +624,7 @@ class HealthMonitorCard extends StatelessWidget {
                 Icon(icon, size: 22, color: p.ink),
                 const SizedBox(height: S.x2),
                 Text(name,
-                    style: F.labelSm.copyWith(color: p.ink), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    style: F.over.copyWith(color: p.ink), maxLines: 1, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: S.x2),
                 Text(value ?? '—', style: F.n17.copyWith(color: value == null ? p.ink3 : p.ink)),
                 const SizedBox(height: S.x2),
@@ -834,7 +834,7 @@ class RecoveryCalibrationCard extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text('$nights', style: F.n24.copyWith(color: p.ink)),
               Text(l?.homeRecoveryCalNights ?? 'nights',
-                  style: F.labelSm.copyWith(color: p.ink3)),
+                  style: F.over.copyWith(color: p.ink3)),
             ]),
           ),
         ),
@@ -969,7 +969,7 @@ class TonightCard extends StatelessWidget {
             ]),
           ),
           const SizedBox(height: S.x2),
-          Text(label, textAlign: TextAlign.center, style: F.labelSm.copyWith(color: p.ink3)),
+          Text(label, textAlign: TextAlign.center, style: F.over.copyWith(color: p.ink3)),
         ]);
     return Surface(
       onTap: onTap,

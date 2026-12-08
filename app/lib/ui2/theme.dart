@@ -304,14 +304,18 @@ class P {
   }
 }
 
-/// ── TYPE ── 7 steps, 3 weights, tabular figures on anything that changes ──
+/// ── TYPE ── 7 text steps + 2 card styles, tabular figures on anything that
+/// changes ──
 ///
-/// ONE family, the iPhone's own: SF Pro, the face Bevel is set in, which the
-/// owner picked. `CupertinoSystemText` and `CupertinoSystemDisplay` are the
-/// names Flutter's iOS engine resolves to SF Pro Text and SF Pro Display (the
-/// old private `.SF Pro Text` name is deprecated there). Display takes
-/// the big steps, Text the rest, as Apple sizes them. Elsewhere — Android, the
-/// tests — both fall back to the bundled Manrope.
+/// ONE family: DM Sans, bundled (400–800), the face the skill's "premium sans"
+/// row and the owner's v0.17 pick agree on. `DMSansDisplay` is the same face
+/// registered for the big steps, `DMSans` for the rest; Manrope is only the
+/// fallback. Weights in use: 700 (display, titles, card labels, big numerals),
+/// 600 (headings, overlines, emphasis) and 400 (body) — a `copyWith` that asks
+/// for 300 gets 400, because 300 is not bundled.
+///
+/// The floor is 12 pt: [over] is the smallest step and nothing that carries
+/// information is set below it.
 class F {
   static const _f = 'DMSans';
   static const _d = 'DMSansDisplay';
@@ -355,13 +359,16 @@ class F {
       letterSpacing: -.1);
   static const cap = TextStyle(
       fontFamily: _f, fontFamilyFallback: _fb, fontSize: 13, height: 18 / 13);
+  /// The smallest step: section labels, chart ticks, chip captions. 12 pt,
+  /// the floor for anything that carries information (it was 11, on ~200
+  /// call sites). Tracking is tight because the labels are sentence case now.
   static const over = TextStyle(
       fontFamily: _f,
       fontFamilyFallback: _fb,
-      fontSize: 11,
-      height: 14 / 11,
+      fontSize: 12,
+      height: 16 / 12,
       fontWeight: FontWeight.w600,
-      letterSpacing: .5);
+      letterSpacing: .2);
 
   /// Card headings: sentence case, bold, untracked — the soft style the
   /// owner picked (mockup B). The tracked capitals this used to set were the
@@ -373,20 +380,16 @@ class F {
       height: 20 / 15,
       fontWeight: FontWeight.w700,
       letterSpacing: -.1);
-  /// The app's name at the top of Home: thin, widely tracked capitals.
+  /// The app's name at the top of Home: widely tracked capitals. Regular
+  /// weight, because that is what renders — DM Sans is bundled from 400 up,
+  /// so the w300 this used to ask for was drawn at 400 anyway.
   static const wordmark = TextStyle(
       fontFamily: _f,
       fontFamilyFallback: _fb,
       fontSize: 16,
       height: 20 / 16,
-      fontWeight: FontWeight.w300,
+      fontWeight: FontWeight.w400,
       letterSpacing: 6);
-  static const labelSm = TextStyle(
-      fontFamily: _f,
-      fontFamilyFallback: _fb,
-      fontSize: 12,
-      height: 16 / 12,
-      fontWeight: FontWeight.w600);
 
   // Numerals — a parallel display ramp. Tabular, so a live value never jitters
   // its own layout as digits change.

@@ -34,6 +34,12 @@ final _rules = <_Rule>[
     allow: {_tokenFile},
   ),
   _Rule(
+    'F.labelSm',
+    RegExp(r'\bF\.labelSm\b'),
+    'labelSm (12/16 w600) was merged into F.over when the floor moved to '
+        '12 pt: one small step, not two that differ by tracking.',
+  ),
+  _Rule(
     'raw Color(0x…)',
     // Fully transparent is not a colour, it is the absence of one, and every
     // theme agrees on it.

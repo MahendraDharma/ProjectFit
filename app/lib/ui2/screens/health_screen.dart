@@ -1631,16 +1631,20 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             ]),
           ),
           const SizedBox(width: S.x2),
-          Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(v == null ? '' : (m?.format(v) ?? v.toString()),
-                    style: F.n17.copyWith(
-                        color: inRange == false ? p.on(C.orange) : p.ink)),
-                const SizedBox(width: 3),
-                Text(unit, style: F.over.copyWith(color: p.ink3)),
-              ]),
+          // Flexible, with the unit allowed to wrap: at 3x text "ng/mL" at
+          // the 12 pt floor is wider than the room the name leaves.
+          Flexible(
+            child: Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: 3,
+                children: [
+                  Text(v == null ? '' : (m?.format(v) ?? v.toString()),
+                      style: F.n17.copyWith(
+                          color: inRange == false ? p.on(C.orange) : p.ink)),
+                  Text(unit, style: F.over.copyWith(color: p.ink3)),
+                ]),
+          ),
           // This is the user's own blood work in an app that keeps it on their
           // phone; being able to take it back out is the premise, not a setting.
           const SizedBox(width: S.x2),
