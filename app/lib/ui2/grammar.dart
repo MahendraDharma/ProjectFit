@@ -2105,6 +2105,10 @@ class SubTabs extends StatefulWidget {
   /// there is nothing behind it.
   final Set<int> disabled;
 
+  /// What a screen reader says for each item, when the visible label is an
+  /// abbreviation ("6M" is read as "6 months"). Null: the label itself.
+  final List<String>? semanticLabels;
+
   const SubTabs(
     this.items,
     this.index,
@@ -2112,6 +2116,7 @@ class SubTabs extends StatefulWidget {
     super.key,
     this.color = C.green,
     this.disabled = const {},
+    this.semanticLabels,
   });
 
   @override
@@ -2196,9 +2201,12 @@ class _SubTabsState extends State<SubTabs> {
                       semanticLabel: off
                           ? (AppLocalizations.of(
                                   c,
-                                )?.supplementUnavailable(items[i]) ??
+                                )?.supplementUnavailable(
+                                  widget.semanticLabels?[i] ?? items[i],
+                                ) ??
                                 '${items[i]}, unavailable')
                           : null,
+                      selected: widget.semanticLabels == null ? null : on,
                       child: AnimatedContainer(
                         duration: motion(c, Motion.base),
                         constraints: const BoxConstraints(minWidth: S.tap),
@@ -2223,6 +2231,8 @@ class _SubTabsState extends State<SubTabs> {
                 ),
                 child: Text(
                   items[i],
+                  // The abbreviation is drawn; the full word is spoken.
+                  semanticsLabel: widget.semanticLabels?[i],
                   style: F.cap.copyWith(
                     color: on ? p.bg : p.ink3,
                     fontWeight: on ? FontWeight.w600 : FontWeight.w500,
@@ -2456,7 +2466,7 @@ class ChartFrame extends StatelessWidget {
     required this.title,
     required this.unit,
     required this.child,
-    this.height = 120,
+    this.height = Ch.card,
     this.yAxis,
     this.xLabels = const [],
     this.legend = const [],

@@ -492,6 +492,17 @@ class I {
   static const display = 96.0;
 }
 
+/// ── CHART HEIGHTS ── plot heights, not literals ──────────────────────────
+///
+/// A y-axis needs room for more than two ticks at large text, so a new chart
+/// with one should be at least [card] tall (shorter ones thin their ticks);
+/// [spark] is for a trace with no axis at all.
+class Ch {
+  static const spark = 56.0;
+  static const card = 120.0;
+  static const detail = 200.0;
+}
+
 /// ── RADII ─────────────────────────────────────────────────────────────────
 class R {
   static const sm = 8.0;

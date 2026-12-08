@@ -710,6 +710,19 @@ class _MetricDetailState extends State<MetricDetail> {
   // and a range list that starts at 7 days made the first one unanswerable.
   static const _windows = [1, 7, 30, 182, 365];
 
+  /// The range chips as drawn: Bevel-style abbreviations (owner decision,
+  /// 2026-12-08). [_labelsOf] is what a screen reader says for each.
+  List<String> _shortOf(BuildContext c) {
+    final l = AppLocalizations.of(c);
+    return [
+      l?.metricDetailRangeShortDay ?? 'D',
+      l?.metricDetailRangeShortWeek ?? 'W',
+      l?.metricDetailRangeShortMonth ?? 'M',
+      l?.metricDetailRangeShort6Months ?? '6M',
+      l?.metricDetailRangeShortYear ?? 'Y',
+    ];
+  }
+
   List<String> _labelsOf(BuildContext c) {
     final l = AppLocalizations.of(c);
     return [
@@ -798,9 +811,10 @@ class _MetricDetailState extends State<MetricDetail> {
     final n = _offered(d);
     final note = _lockedNote(c, d);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SubTabs(_labelsOf(c).sublist(0, n), _range.clamp(0, n - 1),
+      SubTabs(_shortOf(c).sublist(0, n), _range.clamp(0, n - 1),
           (i) => setState(() => (_range = i, _pick = null, _device = null)),
-          color: color),
+          color: color,
+          semanticLabels: _labelsOf(c).sublist(0, n)),
       if (note != null) ...[
         const SizedBox(height: S.x2),
         Text(note, style: F.over.copyWith(color: p.ink3)),
@@ -1358,7 +1372,7 @@ class _MetricDetailState extends State<MetricDetail> {
                 return ChartFrame(
                   title: uiText(context, spec.title),
                   unit: spec.unit.isEmpty ? 'score' : spec.unit,
-                  height: 150,
+                  height: Ch.detail,
                   yAxis: axis,
                   band: band,
                   bandColor: p.wash(spec.color),
@@ -1510,7 +1524,8 @@ class _MetricDetailState extends State<MetricDetail> {
               child: ChartFrame(
                 title: l?.metricDetailWornChartTitle ?? 'Worn',
                 unit: l?.metricDetailHoursADayUnit ?? 'h a day',
-                height: 56,
+                // It has a y-axis, so it gets an axis chart's height.
+                height: Ch.card,
                 yAxis: axis,
                 series: hrs,
                 footnote: l?.metricDetailWearFootnote(have.length, win) ??

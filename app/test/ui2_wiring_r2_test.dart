@@ -773,7 +773,7 @@ void main() {
             wear: [for (var i = 11; i >= 0; i--) (t: _noon(i), v: 480.0)],
           ));
       // The screen opens on Today; the denominator is a long-range thing.
-      await t.tap(find.text('30 days'));
+      await t.tap(find.text('M'));
       await t.pumpAndSettle();
       expect(find.text('Worn'), findsOneWidget);
       expect(find.textContaining('12 of these 30 days have a wear record'),
@@ -789,7 +789,7 @@ void main() {
             series: [for (var i = 11; i >= 0; i--) (t: _noon(i), v: 54.0)],
             wear: [for (var i = 11; i >= 0; i--) (t: _noon(i), v: 480.0)],
           ));
-      await t.tap(find.text('7 days'));
+      await t.tap(find.text('W'));
       await t.pumpAndSettle();
       expect(find.text('Worn'), findsNothing);
     });
@@ -831,7 +831,7 @@ void main() {
             daysAvailable: 400,
             series: [for (var i = 200; i >= 0; i--) (t: _noon(i), v: 54.0)],
           ));
-      await t.tap(find.text('30 days'));
+      await t.tap(find.text('M'));
       await t.pumpAndSettle();
       expect(find.textContaining('Daily average'), findsOneWidget);
     });
@@ -892,7 +892,7 @@ void main() {
 
     testWidgets('it is gone on a wider range', (t) async {
       await pump(t);
-      await t.tap(find.text('30 days'));
+      await t.tap(find.text('M'));
       await t.pumpAndSettle();
       expect(find.text('Breakdown'), findsNothing);
     });

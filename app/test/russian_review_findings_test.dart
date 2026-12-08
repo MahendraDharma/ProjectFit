@@ -492,7 +492,7 @@ void main() {
         );
         await t.pumpAndSettle();
         if (!today) {
-          await t.tap(find.text(ru.metricDetailRange7Days));
+          await t.tap(find.text(ru.metricDetailRangeShortWeek));
           await t.pumpAndSettle();
         }
         final expected = today

@@ -176,7 +176,7 @@ void main() {
           }));
       expect(find.text('Below usual'), findsOneWidget);
       expect(find.text('· −6 ms from your usual 54 ms'), findsOneWidget);
-      await t.tap(find.text('30 days'));
+      await t.tap(find.text('M'));
       await t.pumpAndSettle();
       expect(find.byType(BandLayer), findsOneWidget);
     });
@@ -185,7 +185,7 @@ void main() {
         'chart', (t) async {
       await pump(t, hrv());
       expect(find.text('Below usual'), findsNothing);
-      await t.tap(find.text('30 days'));
+      await t.tap(find.text('M'));
       await t.pumpAndSettle();
       expect(find.byType(BandLayer), findsNothing);
     });
