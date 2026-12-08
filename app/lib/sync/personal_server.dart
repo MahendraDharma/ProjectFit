@@ -306,14 +306,19 @@ class PersonalServerClient {
     }
   }
 
-  /// PUT, and return the server's ACK `(sha256, bytes)`.
+  /// PUT, and return the server's ACK `(sha256, bytes)`. [meta] rides as
+  /// `X-Meta` (base64 JSON): the server (v2) keeps it in the bucket's
+  /// sidecar and hands it back in [listBuckets], so a phone that lost its
+  /// database can rebuild its `archive_upload` rows ([PersonalServerSync
+  /// .restoreFromServer]). A v1 server ignores the header.
   Future<(String, int)> put(
     String kind,
     String deviceId,
     int key,
     Uint8List blob,
-    String sha,
-  ) => _guard(() async {
+    String sha, {
+    Map<String, Object?>? meta,
+  }) => _guard(() async {
     final r = await _http
         .put(
           archiveUri(kind, deviceId, key),
@@ -321,6 +326,8 @@ class PersonalServerClient {
             ..._auth,
             'X-Content-SHA256': sha,
             'Content-Type': 'application/octet-stream',
+            if (meta != null)
+              'X-Meta': base64Encode(utf8.encode(jsonEncode(meta))),
           },
           body: blob,
         )
@@ -382,6 +389,56 @@ class PersonalServerClient {
         }
       });
 
+  /// The device ids holding buckets of [kind] on the server, back in local
+  /// form (the `d_` wire prefix removed). Ids without the prefix were never
+  /// written by the app (a smoke test, a probe) and are left out.
+  Future<List<String>> listDevices(String kind) => _guard(() async {
+    final r = await _http
+        .get(Uri.parse('${config.origin}/v1/archive/$kind/'), headers: _auth)
+        .timeout(_kSmallTimeout);
+    _check(r);
+    // A v1 server has no listing.
+    if (r.statusCode == 404) throw const PersonalServerRefused('no_listing');
+    if (r.statusCode != 200) throw PersonalServerRefused('http_${r.statusCode}');
+    try {
+      final list = (jsonDecode(r.body) as Map)['devices'] as List;
+      return [
+        for (final d in list)
+          if (d is String && d.startsWith('d_')) d.substring(2),
+      ];
+    } catch (_) {
+      throw const PersonalServerRefused('bad_listing');
+    }
+  });
+
+  /// Every bucket of [kind] the server holds for [deviceId]: key, SHA-256,
+  /// size, when it was stored and the metadata sent with it.
+  Future<List<PersonalServerBucket>> listBuckets(String kind, String deviceId) =>
+      _guard(() async {
+        final r = await _http
+            .get(
+              Uri.parse(
+                '${config.origin}/v1/archive/$kind/'
+                '${Uri.encodeComponent(personalServerWireDevice(deviceId))}/',
+              ),
+              headers: _auth,
+            )
+            .timeout(_kBlobTimeout);
+        _check(r);
+        if (r.statusCode == 404) throw const PersonalServerRefused('no_listing');
+        if (r.statusCode != 200) {
+          throw PersonalServerRefused('http_${r.statusCode}');
+        }
+        try {
+          final items = (jsonDecode(r.body) as Map)['items'] as List;
+          return [
+            for (final i in items) ?PersonalServerBucket.tryParse(i),
+          ];
+        } catch (_) {
+          throw const PersonalServerRefused('bad_listing');
+        }
+      });
+
   /// Null when the server is up AND accepts the token.
   Future<String?> probe() async {
     try {
@@ -400,6 +457,65 @@ class PersonalServerClient {
       return e.code;
     }
   }
+}
+
+/// One entry of a server listing ([PersonalServerClient.listBuckets]).
+@immutable
+class PersonalServerBucket {
+  const PersonalServerBucket({
+    required this.key,
+    required this.sha256,
+    required this.bytes,
+    this.storedAt,
+    this.meta,
+  });
+  final int key;
+  final String sha256;
+  final int bytes;
+
+  /// The server's clock when it stored the bucket (epoch ms), if it says.
+  final int? storedAt;
+
+  /// What the app sent as `X-Meta` with the PUT, or null (a v1 upload).
+  final Map<String, Object?>? meta;
+
+  /// Null for anything that is not a well-formed numeric-key entry.
+  static PersonalServerBucket? tryParse(Object? j) {
+    if (j is! Map) return null;
+    final key = int.tryParse('${j['key']}');
+    final sha = j['sha256'];
+    final bytes = j['bytes'];
+    if (key == null ||
+        sha is! String ||
+        !RegExp(r'^[0-9a-f]{64}$').hasMatch(sha) ||
+        bytes is! int ||
+        bytes < 0) {
+      return null;
+    }
+    final meta = j['meta'];
+    final at = j['stored_at'];
+    return PersonalServerBucket(
+      key: key,
+      sha256: sha,
+      bytes: bytes,
+      storedAt: at is int ? at : null,
+      meta: meta is Map ? Map<String, Object?>.from(meta) : null,
+    );
+  }
+}
+
+/// What [PersonalServerSync.restoreFromServer] found and did.
+class PersonalServerRestoreResult {
+  int listed = 0;
+  int restored = 0;
+  int known = 0;
+  int skipped = 0;
+  String? error;
+
+  @override
+  String toString() =>
+      'listed=$listed restored=$restored known=$known skipped=$skipped '
+      'error=${error ?? '-'}';
 }
 
 // ── the pass ─────────────────────────────────────────────────────────────────
@@ -737,6 +853,7 @@ class PersonalServerSync {
           day,
           blob,
           sha,
+          meta: substrateWireMeta(meta, nowMs: _nowMs),
         );
         if (ackSha != sha || ackBytes != blob.length) {
           throw const PersonalServerRefused('ack_mismatch');
@@ -856,6 +973,12 @@ class PersonalServerSync {
       day,
       blob,
       sha,
+      meta: rawWireMeta(
+        srcVersion: version,
+        daySig: sig,
+        nowMs: _nowMs,
+        tzOffsetMin: _now().timeZoneOffset.inMinutes,
+      ),
     );
     if (ackSha != sha || ackBytes != blob.length) {
       throw const PersonalServerRefused('ack_mismatch');
@@ -966,6 +1089,150 @@ class PersonalServerSync {
         _refused(r, e);
       }
     }
+  }
+
+  // ---- metadata and restore ----
+
+  /// What a substrate PUT carries as metadata: the bucket's own columns
+  /// (`substrate_archive` minus the blob: device, day, codec, fingerprint,
+  /// recorded tz offset, created_at, ...), everything [SubstrateArchive
+  /// .restoreBucket] needs to re-insert the blob losslessly.
+  @visibleForTesting
+  static Map<String, Object?> substrateWireMeta(
+    Map<String, Object?> columns, {
+    required int nowMs,
+  }) => {
+    'v': 1,
+    'kind': ArchiveUploadStore.kindSubstrate,
+    'substrate': {for (final c in SubstrateArchive.metaColumns) c: columns[c]},
+    'uploaded_at': nowMs,
+  };
+
+  /// What a raw PUT carries: the bucket's identity at upload and the phone's
+  /// UTC offset then (a raw day is keyed by UTC receipt day; the offset says
+  /// which local day that was). The blob itself rebuilds the rows.
+  @visibleForTesting
+  static Map<String, Object?> rawWireMeta({
+    required String srcVersion,
+    required String daySig,
+    required int nowMs,
+    required int tzOffsetMin,
+  }) => {
+    'v': 1,
+    'kind': ArchiveUploadStore.kindRaw,
+    'src_version': srcVersion,
+    'day_sig': daySig,
+    'uploaded_at': nowMs,
+    'tz_offset_min': tzOffsetMin,
+  };
+
+  /// The `archive_upload` row a listed server bucket becomes after the
+  /// phone lost its database, or null when it cannot be one: a substrate
+  /// bucket without the metadata above (uploaded by an older app) cannot be
+  /// re-inserted losslessly, so it is skipped rather than guessed at.
+  /// Every row is marked pruned: the bucket lives on the server, and the
+  /// usual fetch-back ([ensureLocal]) or the pass's merge-before-upload
+  /// brings it back when needed.
+  @visibleForTesting
+  static Map<String, Object?>? restoredRow(
+    String kind,
+    String deviceId,
+    PersonalServerBucket b, {
+    required int nowMs,
+  }) {
+    final base = <String, Object?>{
+      'kind': kind,
+      'device_id': deviceId,
+      'bucket_key': b.key,
+      'sha256': b.sha256,
+      'bytes': b.bytes,
+      'acked_at': b.storedAt ?? nowMs,
+      'pruned_at': nowMs,
+    };
+    if (kind == ArchiveUploadStore.kindRaw) {
+      final v = b.meta?['src_version'];
+      return {...base, 'src_version': v is String ? v : null};
+    }
+    if (kind != ArchiveUploadStore.kindSubstrate) return null;
+    final m = b.meta?['substrate'];
+    if (m is! Map) return null;
+    final cols = Map<String, Object?>.from(m);
+    if (cols['device_id'] != deviceId ||
+        cols['utc_day'] != b.key ||
+        cols['codec'] is! int ||
+        cols['fingerprint'] is! int) {
+      return null;
+    }
+    return {
+      ...base,
+      'src_version': _substrateVersion(cols),
+      'meta_json': jsonEncode(cols),
+    };
+  }
+
+  /// Rebuild `archive_upload` from the server's listings, for a phone that
+  /// lost its database (or restored a backup taken before pruning): every
+  /// bucket the server holds and this phone has no row for comes back as a
+  /// pruned row, so fetch-back works again. Rows the phone already has are
+  /// left alone. Needs the mode configured; downloads no bucket itself.
+  /// Never throws.
+  Future<PersonalServerRestoreResult> restoreFromServer() async {
+    final r = PersonalServerRestoreResult();
+    if (ResetGate.active) {
+      r.error = 'busy';
+      return r;
+    }
+    final cfg = await settings.load();
+    if (!cfg.usable) {
+      r.error = 'not_configured';
+      return r;
+    }
+    final db = await _db();
+    if (!await ArchiveUploadStore.exists(db)) {
+      r.error = 'no_table';
+      return r;
+    }
+    final client = _httpClient();
+    final c = PersonalServerClient(cfg, client);
+    try {
+      for (final kind in const [
+        ArchiveUploadStore.kindSubstrate,
+        ArchiveUploadStore.kindRaw,
+      ]) {
+        for (final dev in await c.listDevices(kind)) {
+          for (final b in await c.listBuckets(kind, dev)) {
+            r.listed++;
+            final row = restoredRow(kind, dev, b, nowMs: _nowMs);
+            if (row == null) {
+              r.skipped++;
+              continue;
+            }
+            final added = await db.transaction((txn) async {
+              final have = await txn.query(
+                ArchiveUploadStore.table,
+                columns: ['bucket_key'],
+                where: 'kind = ? AND device_id = ? AND bucket_key = ?',
+                whereArgs: [kind, dev, b.key],
+              );
+              if (have.isNotEmpty) return false;
+              await txn.insert(ArchiveUploadStore.table, row);
+              return true;
+            });
+            added ? r.restored++ : r.known++;
+          }
+        }
+      }
+    } on PersonalServerUnreachable catch (e) {
+      r.error = e.code;
+    } on PersonalServerRefused catch (e) {
+      r.error = e.code;
+    } catch (e) {
+      r.error = 'internal_${e.runtimeType}';
+    } finally {
+      client.close();
+      _log('restore: $r');
+    }
+    return r;
   }
 
   // ---- fetch-back ----

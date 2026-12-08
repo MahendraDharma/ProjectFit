@@ -2697,5 +2697,9 @@
   "primarySourceAverage": "平均",
   "primarySourceAverageSub": "WHOOP 与 Garmin 的平均值，包括评分。一方没有数值时只用另一方，并会标明",
   "sourceTagNoCounterpart": "WHOOP · Garmin 无对应数值",
-  "sourceChartBandEstimate": "下方图表和数据：ProjectFit 根据 WHOOP 的估算"
+  "sourceChartBandEstimate": "下方图表和数据：ProjectFit 根据 WHOOP 的估算",
+  "pserverRestore": "从服务器恢复",
+  "pserverRestoreNote": "这部手机的数据丢失了，或恢复了较旧的备份？“从服务器恢复”会找出你的服务器保存的天数，以便应用在需要时取回。在此之前不会下载任何内容。",
+  "pserverRestoreDone": "服务器上 {listed} 个：已添加回 {restored} 个，已知 {known} 个，跳过 {skipped} 个",
+  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}}
 }

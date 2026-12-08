@@ -847,5 +847,9 @@
   "@pserverOffNote": {"placeholders": {"count": {"type": "int"}}},
   "@sourceChartCaption": {"placeholders": {"garmin": {"type": "int"}, "average": {"type": "int"}, "whoop": {"type": "int"}}},
   "sourceTagNoCounterpart": "WHOOP · tidak ada padanan Garmin",
-  "sourceChartBandEstimate": "Grafik dan angka di bawah: perkiraan ProjectFit dari WHOOP"
+  "sourceChartBandEstimate": "Grafik dan angka di bawah: perkiraan ProjectFit dari WHOOP",
+  "pserverRestore": "Pulihkan dari server",
+  "pserverRestoreNote": "Data HP ini hilang, atau kamu memulihkan cadangan lama? Pulihkan dari server mencari hari-hari yang disimpan servermu supaya aplikasi bisa mengambilnya kembali saat dibutuhkan. Tidak ada yang diunduh sebelum itu.",
+  "pserverRestoreDone": "{listed} di server: {restored} ditambahkan kembali, {known} sudah dikenal, {skipped} dilewati",
+  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}}
 }

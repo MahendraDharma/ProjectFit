@@ -32,6 +32,12 @@ class _FakeServer {
   final Map<String, Uint8List> store = {};
   final List<String> calls = [];
 
+  /// What each PUT carried as `X-Meta`, decoded (server v2 sidecar).
+  final Map<String, Map<String, Object?>> metas = {};
+
+  /// A v1 server: no listing endpoints.
+  bool v1 = false;
+
   /// Overrides that make the server misbehave on purpose.
   String? ackSha;
   int? ackBytes;
@@ -53,6 +59,14 @@ class _FakeServer {
         final body = req.bodyBytes;
         expect(req.headers['X-Content-SHA256'], _sha(body));
         store[key] = Uint8List.fromList(body);
+        final m = req.headers['X-Meta'];
+        if (m == null) {
+          metas.remove(key);
+        } else {
+          metas[key] = Map<String, Object?>.from(
+            jsonDecode(utf8.decode(base64Decode(m))) as Map,
+          );
+        }
         return http.Response(
           jsonEncode({
             'sha256': ackSha ?? _sha(body),
@@ -67,6 +81,34 @@ class _FakeServer {
           '',
           200,
           headers: {'x-content-sha256': headSha ?? _sha(b)},
+        );
+      case 'GET' when key.endsWith('/'):
+        if (v1) return http.Response('{"error":"not_found"}', 404);
+        final parts = key.split('/'); // ['', v1, archive, kind, (device,) '']
+        if (parts.length == 5) {
+          final devs = {
+            for (final k in store.keys)
+              if (k.split('/')[3] == parts[3])
+                Uri.decodeComponent(k.split('/')[4]),
+          }.toList()..sort();
+          return http.Response(jsonEncode({'devices': devs}), 200);
+        }
+        final prefix = key;
+        return http.Response(
+          jsonEncode({
+            'items': [
+              for (final e in store.entries)
+                if (e.key.startsWith(prefix))
+                  {
+                    'key': e.key.substring(prefix.length),
+                    'sha256': _sha(e.value),
+                    'bytes': e.value.length,
+                    'stored_at': 1700000000000,
+                    if (metas[e.key] != null) 'meta': metas[e.key],
+                  },
+            ],
+          }),
+          200,
         );
       case 'GET':
         final b = store[key];
@@ -597,6 +639,162 @@ void main() {
         c.archiveUri('raw', 'a/b c', 5).toString(),
         'https://box.tail0000.ts.net:8771/v1/archive/raw/d_a%2Fb%20c/5',
       );
+    });
+  });
+
+
+  // A phone that lost its database: the server's listing and the metadata
+  // stored with each PUT rebuild `archive_upload`, so fetch-back works again.
+  group('restore from server', () {
+    test('every upload carries its metadata', () async {
+      await _seedSubstrateDay(_oldDay);
+      await _seedRawDay(_oldDay);
+      final cols = (await (await _db()).query(
+        SubstrateArchive.table,
+        columns: SubstrateArchive.metaColumns,
+      )).single;
+      final server = _FakeServer();
+      await _sync(server).runPass();
+      final sub = server.metas['/v1/archive/substrate/d_/$_oldDay']!;
+      expect(sub['v'], 1);
+      expect(sub['substrate'], cols,
+          reason: 'every column but the blob: tz offset, created_at, ...');
+      expect((sub['substrate'] as Map)['tz_offset_min'], isNotNull);
+      final raw = server.metas['/v1/archive/raw/d_$_ring/$_oldDay']!;
+      expect(raw['kind'], 'raw');
+      expect(raw['src_version'], isA<String>());
+      expect(raw['day_sig'], isA<String>());
+      expect(raw['tz_offset_min'], isA<int>());
+    });
+
+    test('a lost database gets its pruned buckets back, losslessly',
+        () async {
+      await _seedSubstrateDay(_oldDay);
+      await _seedRawDay(_oldDay, n: 6);
+      final db0 = await _db();
+      final blob = await _localBlob(_oldDay);
+      final cols = (await db0.query(
+        SubstrateArchive.table,
+        columns: SubstrateArchive.metaColumns,
+      )).single;
+      final rawRows = await RawArchiveBucket.readRows(db0, _ring, _oldDay);
+      final server = _FakeServer();
+      final pass = await _sync(server).runPass();
+      expect(pass.pruned, 2);
+      // Not the app's: no `d_` prefix (a smoke test). And a substrate bucket
+      // an older app uploaded with no metadata.
+      server.store['/v1/archive/raw/smoke-test/1'] = Uint8List.fromList([1]);
+      server.store['/v1/archive/substrate/d_/${_oldDay - 1}'] =
+          Uint8List.fromList([1, 2, 3]);
+
+      // The phone loses its database.
+      await LocalDb.close();
+      await databaseFactory.deleteDatabase(
+        p.join(await databaseFactory.getDatabasesPath(), _dbName),
+      );
+      expect(await _localBlob(_oldDay), isNull);
+      expect(
+        await _sync(server).ensureLocal(
+          kind: 'substrate',
+          fromKey: _oldDay,
+          toKey: _oldDay,
+        ),
+        0,
+        reason: 'nothing known: nothing to fetch',
+      );
+
+      final r = await _sync(server).restoreFromServer();
+      expect(r.error, isNull);
+      expect(r.listed, 3);
+      expect(r.restored, 2);
+      expect(r.skipped, 1, reason: 'substrate with no metadata');
+      for (final (kind, dev) in [('substrate', ''), ('raw', _ring)]) {
+        final st = (await _state(kind, dev, _oldDay))!;
+        expect(st['pruned_at'], isNotNull, reason: kind);
+        expect(st['acked_at'], 1700000000000);
+      }
+      expect(await _state('raw', 'smoke-test', 1), isNull);
+
+      expect(
+        await _sync(server).ensureLocal(
+          kind: 'substrate',
+          fromKey: _oldDay,
+          toKey: _oldDay,
+        ),
+        1,
+      );
+      expect(await _localBlob(_oldDay), blob);
+      expect(
+        (await (await _db()).query(
+          SubstrateArchive.table,
+          columns: SubstrateArchive.metaColumns,
+        )).single,
+        cols,
+      );
+      expect(
+        await _sync(server).ensureRawLocalForCaptured(
+          _ring,
+          _oldDay * 86400000,
+          _oldDay * 86400000 + 1,
+        ),
+        1,
+      );
+      expect(await RawArchiveBucket.readRows(await _db(), _ring, _oldDay),
+          rawRows);
+
+      // Again: everything is known now, nothing is duplicated.
+      final again = await _sync(server).restoreFromServer();
+      expect(again.restored, 0);
+      expect(again.known, 2);
+    });
+
+    test('a v1 server without listings says so; off makes no call', () async {
+      final server = _FakeServer()..v1 = true;
+      expect((await _sync(server).restoreFromServer()).error, 'no_listing');
+      final quiet = _FakeServer();
+      final off = _sync(
+        quiet,
+        cfg: const PersonalServerConfig(
+          enabled: false,
+          baseUrl: 'https://box.tail0000.ts.net:8771',
+          token: 'synthetic-test-token',
+        ),
+      );
+      expect((await off.restoreFromServer()).error, 'not_configured');
+      expect(quiet.networkCalls, 0);
+    });
+
+    test('a listed substrate bucket must describe itself to come back', () {
+      const sha =
+          '0000000000000000000000000000000000000000000000000000000000000000';
+      PersonalServerBucket b(Map<String, Object?>? meta) =>
+          PersonalServerBucket(key: 20000, sha256: sha, bytes: 9, meta: meta);
+      Map<String, Object?> cols(Object? dev, Object? day) => {
+            'substrate': {
+              'device_id': dev,
+              'utc_day': day,
+              'codec': 1,
+              'fingerprint': 7,
+              'updated_at': 5,
+            },
+          };
+      Map<String, Object?>? row(String kind, Map<String, Object?>? m) =>
+          PersonalServerSync.restoredRow(kind, '', b(m), nowMs: 42);
+      expect(row('substrate', null), isNull);
+      expect(row('substrate', cols('other', 20000)), isNull);
+      expect(row('substrate', cols('', 19999)), isNull);
+      final ok = row('substrate', cols('', 20000))!;
+      expect(ok['pruned_at'], 42);
+      expect(ok['src_version'], '5|7');
+      expect(jsonDecode(ok['meta_json'] as String)['fingerprint'], 7);
+      // Raw needs no metadata: the blob rebuilds its rows.
+      expect(row('raw', null)!['src_version'], isNull);
+      expect(PersonalServerBucket.tryParse({'key': 'x', 'sha256': sha}),
+          isNull);
+      expect(
+          PersonalServerBucket.tryParse(
+              {'key': '12', 'sha256': sha, 'bytes': 3})!.key,
+          12);
     });
   });
 

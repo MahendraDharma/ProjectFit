@@ -148,6 +148,23 @@ class _PersonalServerScreenState extends State<PersonalServerScreen> {
         : ('$done. ${_err(l, r.error!)}', true);
   }
 
+  Future<(String, bool)> _restore(AppLocalizations? l) async {
+    final r = await _sync.restoreFromServer();
+    if (r.error == 'not_configured') {
+      return (
+        l?.pserverNeedsSetup ?? 'Save a server address and a token first',
+        true,
+      );
+    }
+    final done =
+        l?.pserverRestoreDone(r.listed, r.restored, r.known, r.skipped) ??
+        '${r.listed} on the server: ${r.restored} added back, ${r.known} '
+            'already known, ${r.skipped} skipped';
+    return r.error == null
+        ? (done, false)
+        : ('$done. ${_err(l, r.error!)}', true);
+  }
+
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
@@ -258,7 +275,22 @@ class _PersonalServerScreenState extends State<PersonalServerScreen> {
                       onTap: _busy || !cfg.usable
                           ? null
                           : () => _run(() => _uploadNow(l))),
+                  SetRow(LucideIcons.cloudDownload, C.blue,
+                      l?.pserverRestore ?? 'Restore from server',
+                      key: const ValueKey('pserver-restore'),
+                      onTap: _busy || !cfg.usable
+                          ? null
+                          : () => _run(() => _restore(l))),
                 ]),
+                const SizedBox(height: S.x2),
+                Text(
+                  l?.pserverRestoreNote ??
+                      'Lost this phone’s data, or restored an older backup? '
+                          'Restore from server finds the days your server '
+                          'holds so the app can fetch them back when it needs '
+                          'them. Nothing is downloaded until then.',
+                  style: F.cap.copyWith(color: p.ink3),
+                ),
                 if (!cfg.enabled && (s?.pruned ?? 0) > 0) ...[
                   const SizedBox(height: S.x4),
                   Text(

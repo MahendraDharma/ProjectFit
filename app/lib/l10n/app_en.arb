@@ -16474,5 +16474,9 @@
   "primarySourceAverage": "Average",
   "primarySourceAverageSub": "The mean of WHOOP and Garmin, scores included. One side alone where the other has nothing, and labelled so",
   "sourceTagNoCounterpart": "WHOOP · no Garmin equivalent",
-  "sourceChartBandEstimate": "Chart and figures below: ProjectFit’s estimate from WHOOP"
+  "sourceChartBandEstimate": "Chart and figures below: ProjectFit’s estimate from WHOOP",
+  "pserverRestore": "Restore from server",
+  "pserverRestoreNote": "Lost this phone’s data, or restored an older backup? Restore from server finds the days your server holds so the app can fetch them back when it needs them. Nothing is downloaded until then.",
+  "pserverRestoreDone": "{listed} on the server: {restored} added back, {known} already known, {skipped} skipped",
+  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}}
 }
