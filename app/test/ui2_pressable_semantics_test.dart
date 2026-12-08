@@ -6,7 +6,6 @@
 // chosen. These pin the semantics, with synthetic fixtures only.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:projectfit/ui2/profile/profile.dart' show SetRow;
 import 'package:projectfit/ui2/screens/week_strip.dart';
@@ -28,9 +27,9 @@ void main() {
       child: Text('3'),
     )));
     final node = t.getSemantics(find.bySemanticsLabel(RegExp('^Nothing here')));
-    expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
-    expect(node.hasFlag(SemanticsFlag.hasEnabledState), isTrue);
-    expect(node.hasFlag(SemanticsFlag.isEnabled), isFalse);
+    expect(node, isSemantics(isButton: true));
+    expect(node, isSemantics(hasEnabledState: true));
+    expect(node, isSemantics(isEnabled: false));
     // …and it LOOKS disabled, not only sounds it.
     expect(
         t.widget<Opacity>(find.descendant(
@@ -47,7 +46,7 @@ void main() {
       child: const Text('Go'),
     )));
     final node = t.getSemantics(find.bySemanticsLabel(RegExp('^Go')));
-    expect(node.hasFlag(SemanticsFlag.isEnabled), isTrue);
+    expect(node, isSemantics(isEnabled: true));
     h.dispose();
   });
 
@@ -62,10 +61,10 @@ void main() {
     ])));
     final a = t.getSemantics(find.bySemanticsLabel(RegExp('^Alpha')));
     final b = t.getSemantics(find.bySemanticsLabel(RegExp('^Beta')));
-    expect(a.hasFlag(SemanticsFlag.isSelected), isTrue);
-    expect(b.hasFlag(SemanticsFlag.isSelected), isFalse);
-    expect(a.hasFlag(SemanticsFlag.isInMutuallyExclusiveGroup), isTrue);
-    expect(b.hasFlag(SemanticsFlag.isInMutuallyExclusiveGroup), isTrue);
+    expect(a, isSemantics(isSelected: true));
+    expect(b, isSemantics(isSelected: false));
+    expect(a, isSemantics(isInMutuallyExclusiveGroup: true));
+    expect(b, isSemantics(isInMutuallyExclusiveGroup: true));
     h.dispose();
   });
 
@@ -85,11 +84,11 @@ void main() {
     final gap = find.byKey(const ValueKey('week-2026-11-01'));
     expect(gap, findsOneWidget);
     final node = t.getSemantics(gap);
-    expect(node.hasFlag(SemanticsFlag.hasEnabledState), isTrue);
-    expect(node.hasFlag(SemanticsFlag.isEnabled), isFalse);
+    expect(node, isSemantics(hasEnabledState: true));
+    expect(node, isSemantics(isEnabled: false));
     // A day that has data stays a working control.
     final ok = t.getSemantics(find.byKey(const ValueKey('week-2026-11-02')));
-    expect(ok.hasFlag(SemanticsFlag.isEnabled), isTrue);
+    expect(ok, isSemantics(isEnabled: true));
     // Neighbouring targets: at least the touch gap between them.
     final r1 = t.getRect(find.byKey(const ValueKey('week-2026-11-02')));
     final r2 = t.getRect(find.byKey(const ValueKey('week-2026-11-03')));
