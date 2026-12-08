@@ -2068,55 +2068,54 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
       // data reaches — "am I looking at today, or at last night?".
       Padding(
         padding: const EdgeInsets.only(top: S.x3, bottom: S.x2),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(prettyDay(todayLabel(widget.now), l),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: F.cap.copyWith(color: p.ink3)),
-              Text(_greeting(l, widget.hour ?? (widget.now ?? DateTime.now()).hour),
-                  style: F.t1.copyWith(color: p.ink)),
-            ]),
-          ),
-          if (widget.data == null) ...[const StreakChip(), const SizedBox(width: S.x2)],
-          if (batteryLine(c) case final b?) ...[b, const SizedBox(width: S.x2)],
-          // The mochi: the coach's face, and its door.
-          Pressable(
-            semanticLabel: l?.mochiOpenCoach ?? 'Open the coach',
-            onTap: () => go(c, const CoachScreen()),
-            child: Mochi(mood: nudge?.mood ?? MochiMood.idle, size: 44),
-          ),
-          const SizedBox(width: S.x1),
-          const ProfileAvatar(accent: C.domHome),
-        ]),
+        child: Builder(builder: (c) {
+          // At accessibility text sizes the streak and the battery leave the
+          // greeting's row and sit under it, so a 28 pt greeting at 3.1x is
+          // not squeezed into a sliver by the chips beside it.
+          final big = bigText(c);
+          final chips = <Widget>[
+            if (widget.data == null) const StreakChip(),
+            ?batteryLine(c),
+          ];
+          final row = Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(prettyDay(todayLabel(widget.now), l),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: F.cap.copyWith(color: p.ink3)),
+                Text(_greeting(l, widget.hour ?? (widget.now ?? DateTime.now()).hour),
+                    style: F.t1.copyWith(color: p.ink)),
+              ]),
+            ),
+            if (!big)
+              for (final chip in chips) ...[chip, const SizedBox(width: S.x2)],
+            // The mochi: the coach's face, and its door.
+            Pressable(
+              semanticLabel: l?.mochiOpenCoach ?? 'Open the coach',
+              onTap: () => go(c, const CoachScreen()),
+              child: Mochi(mood: nudge?.mood ?? MochiMood.idle, size: 44),
+            ),
+            const SizedBox(width: S.x1),
+            const ProfileAvatar(accent: C.domHome),
+          ]);
+          if (!big || chips.isEmpty) return row;
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            row,
+            const SizedBox(height: S.x2),
+            Wrap(spacing: S.x2, runSpacing: S.x2, children: chips),
+          ]);
+        }),
       ),
-      // The one thing worth saying today, if there is one.
-      if (nudge != null) ...[
-        NudgeBubble(
-          text: nudgeText(l, nudge,
-              batteryPct: deviceBatteryOf(c)?.$1,
-              bedtimeMin: _v?.bedtimeMin,
-              readiness: d.readiness.value?.toDouble(),
-              installEnds: installEndsText(l, InstallExpiry.value)),
-          action: nudge.kind == NudgeKind.alarm ? (l?.nudgeAlarmAction ?? 'Turn it on') : null,
-          onAction: nudge.kind == NudgeKind.alarm
-              ? () => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => const AlarmScreen()))
-              : null,
-          onClose: () => setState(() => dismissNudge(todayLabel(widget.now), nudge.kind)),
-        ),
-        const SizedBox(height: S.x3),
-      ],
       // No sync button or status line here: pulling Home down syncs, and the
       // pop-up over the screen ([SyncToast]) says how far it is.
-      const SizedBox(height: S.x2),
 
-      if (bare) ...[
-        const DetectedActivitiesCard(),
-      ],
+      // ── the day switcher, directly under the header ──
+      // It decides which day everything below is about, so it sits with the
+      // header rather than between the verdict and its detail.
       if (_days.length > 1) ...[
         WeekStrip(day: _day ?? d.dayId, days: _days, onDay: _goDay, now: widget.now),
-        const SizedBox(height: S.x3),
+        const SizedBox(height: S.x2),
       ],
       // Stepped back through the record: one tap home.
       if (!isToday)
@@ -2127,20 +2126,27 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
             child: Text(l?.homeBackToToday ?? 'Back to today'),
           ),
         ),
+      const SizedBox(height: S.x2),
       // A sync or a derive in flight on an ordinary morning. It used to show
       // only on a bare day, so yesterday's rings sat on screen during a sync
       // with nothing but a grey "Synced through" line to say anything moved.
       if (!bare && isToday)
         if (_phaseStatusCard(c, l) case final phase?) ...[
           phase,
-          const SizedBox(height: S.x3),
+          const SizedBox(height: S.rowGap),
         ],
-      // The active wearable's day, cell by cell. Nothing on a WHOOP-only
-      // install, nor when the screen is handed its data.
-      if (widget.data == null)
-        WearableCells(kHomeWearableRows, date: isToday ? null : _day),
 
       if (bare) ...[
+        // The one thing worth saying today, if there is one.
+        if (nudge != null) ...[
+          _nudgeBubble(c, l, d, nudge),
+          const SizedBox(height: S.rowGap),
+        ],
+        // The active wearable's day, cell by cell. Nothing on a WHOOP-only
+        // install, nor when the screen is handed its data.
+        if (widget.data == null)
+          WearableCells(kHomeWearableRows, date: isToday ? null : _day),
+        const DetectedActivitiesCard(),
         // A live workout holds derivation, so a bare day with a session open
         // is the hold at work, not a sync problem — see [workoutHoldCard].
         // Only for TODAY: a live workout right now says nothing about why a
@@ -2151,24 +2157,25 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
         // The first morning is exactly when "when do I get numbers?" is
         // loudest.
         if (firstWeeks) ...[
-          const SizedBox(height: S.x3),
+          const SizedBox(height: S.rowGap),
           firstWeekCard(c,
               days: _days.length,
               strainScored: false,
               recoveryNightsLeft: recoveryNightsLeft),
         ],
       ] else ...[
-        // ── the three rings ──
+        // ── the verdict: the three rings ──
         //
         // Recovery, strain and sleep, each a door into its own screen. They
-        // render as long as ONE of them has something to draw — a trio of
-        // empty circles says less than the one written absence below, and the
-        // empty state is a DOOR, not a dead end. The pipeline records why
-        // readiness came back absent on every day it does — which input was
-        // missing, how many of your own nights are behind each one — and that
-        // diagnostic used to go nowhere but a Firebase breadcrumb. It belongs
-        // one tap away, on the Readiness screen: a wall of per-input
-        // diagnostics on Home makes the app read as broken.
+        // come FIRST after the header: they answer "how am I today", which is
+        // the question this screen exists for. They render as long as ONE of
+        // them has something to draw — a trio of empty circles says less than
+        // the one written absence below, and the empty state is a DOOR, not a
+        // dead end. The pipeline records why readiness came back absent on
+        // every day it does — which input was missing, how many of your own
+        // nights are behind each one — and that diagnostic belongs one tap
+        // away, on the Readiness screen: a wall of per-input diagnostics on
+        // Home makes the app read as broken.
         if (RingTrio.has(d))
           RingTrio(
             d: d,
@@ -2218,25 +2225,51 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
               onFix: () => go(c, const ReadinessDetail()),
             );
           }),
+        // The active wearable's day, cell by cell, straight under the rings:
+        // on a non-WHOOP install these cells ARE the verdict. Nothing on a WHOOP-only
+        // install, nor when the screen is handed its data.
+        if (widget.data == null) ...[
+          const SizedBox(height: S.rowGap),
+          WearableCells(kHomeWearableRows, date: isToday ? null : _day),
+        ],
+        // Why the recovery ring is quiet, right under it.
+        if (_v case final v? when RecoveryCalibrationCard.shows(v)) ...[
+          const SizedBox(height: S.rowGap),
+          RecoveryCalibrationCard(v,
+              onTap: () => go(c, const MetricDetail('hrv'))),
+        ],
 
-        const SizedBox(height: S.x3),
+        // The one thing worth saying today, under the verdict it is about.
+        if (nudge != null) ...[
+          const SizedBox(height: S.rowGap),
+          _nudgeBubble(c, l, d, nudge),
+        ],
+
+        const SizedBox(height: S.rowGap),
         const DetectedActivitiesCard(),
 
-        // ── the day in numbers ──
-        // The vitals under the rings, the day's heart rate and its zones, last
-        // night, and the health monitor — each a stored figure for this day,
-        // each card absent when the day has none of it.
-        if (_v case final v?) ...[
-          if (v.hasVitals) ...[VitalChips(v), const SizedBox(height: S.x3)],
-          if (v.hasHeart) ...[
-            DayHeartCard(v, onTap: () => go(c, HeartRateDayScreen(day: isToday ? null : _day))),
-            const SizedBox(height: S.x3),
-          ],
-          if (RecoveryCalibrationCard.shows(v)) ...[
-            RecoveryCalibrationCard(v,
-                onTap: () => go(c, const MetricDetail('hrv'))),
-            const SizedBox(height: S.x3),
-          ],
+        // ── today in detail: folded ──
+        //
+        // What used to follow the rings as a stack of equal cards — the
+        // vitals, the day's heart rate and zones, what other devices recorded
+        // — is supporting detail, so it sits behind one named row, closed
+        // until asked for. Nothing is dropped: every card it held is still one
+        // tap away, and the row is only there when one of them has something.
+        if (_detailCards(c, isToday: isToday) case final cards
+            when cards.isNotEmpty) ...[
+          const SizedBox(height: S.sectionGap),
+          Disclosure(
+            key: const ValueKey('home-today-in-detail'),
+            title: isToday
+                ? (l?.homeTodayInDetail ?? 'Today in detail')
+                : (l?.homeDayInDetail ?? 'This day in detail'),
+            children: cards,
+          ),
+        ],
+
+        // ── my day ──
+        // The day's sessions, last night, tonight and the health monitor.
+        if (_v case final v?)
           Section(
             l?.homeMyDay ?? 'My day',
             Column(children: [
@@ -2252,31 +2285,24 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
                     : null,
               ),
               if (v.hasNight) ...[
-                const SizedBox(height: S.x3),
+                const SizedBox(height: S.rowGap),
                 NightCard(v,
                     onTap: () =>
                         go(c, SleepDetail(day: isToday ? null : _day))),
               ],
               if (isToday && TonightCard.shows(v)) ...[
-                const SizedBox(height: S.x3),
+                const SizedBox(height: S.rowGap),
                 TonightCard(v),
               ],
               if (v.hasMonitor) ...[
-                const SizedBox(height: S.x3),
+                const SizedBox(height: S.rowGap),
                 HealthMonitorCard(v),
               ],
             ]),
           ),
-        ],
-
-        // ── what other devices recorded (Garmin, a watch), named ──
-        if (isToday && widget.data == null && repoOf(c) != null) ...[
-          const StressEnergyRow(),
-          const OtherDevicesCard(),
-        ],
 
         // ── the rollup was withheld, not absent ──
-        if (stale != null) ...[const SizedBox(height: S.x3), stale],
+        if (stale != null) ...[const SizedBox(height: S.rowGap), stale],
 
         // ── at a glance ──
         // First, in the first weeks too: resting HR, steps and the night's
@@ -2289,7 +2315,7 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
           Section(l?.homeAtAGlance ?? 'At a glance',
               _glance(c, d, isToday: isToday)),
         if (firstWeeks) ...[
-          const SizedBox(height: S.x3),
+          const SizedBox(height: S.rowGap),
           firstWeekCard(c,
               days: _days.length,
               strainScored: !d.strain.isEmpty,
@@ -2309,7 +2335,7 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
         // shape and makes no observation — it names a place and goes there.
         // Home decides; the day view is where you go to look, and until this
         // row existed the only ways in were two screens deep.
-        const SizedBox(height: S.x5),
+        const SizedBox(height: S.sectionGap),
         detailLinkRow(c, LucideIcons.chartGantt,
             l?.homeBreakdownTitle ?? 'Breakdown of your day',
             l?.homeBreakdownSubtitle ?? 'Hour by hour',
@@ -2321,12 +2347,12 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
       // same alarm twice on one screen is one too many.
       if (isToday && bare)
         if (alarmArmOfContext(c) case final (DateTime?, AlarmArmState) a) ...[
-          const SizedBox(height: S.x3),
+          const SizedBox(height: S.rowGap),
           alarmDoor(c, a.$1, a.$2),
         ],
       // The coach, set up or not, on every ordinary or bare today.
       if (isToday) ...[
-        const SizedBox(height: S.x4),
+        const SizedBox(height: S.cardGap),
         coachChip(c),
       ],
     ]));
@@ -2348,6 +2374,40 @@ class _HomeScreenState extends State<HomeScreen> with RevisionReload {
   /// [today] is the WALL-CLOCK day at build time, not the loaded payload's: a
   /// payload loaded yesterday and rebuilt today with no new sync has aged a
   /// day all the same.
+  /// The mochi's sentence for today, as a bubble.
+  Widget _nudgeBubble(
+          BuildContext c, AppLocalizations? l, HomeData d, Nudge nudge) =>
+      NudgeBubble(
+        text: nudgeText(l, nudge,
+            batteryPct: deviceBatteryOf(c)?.$1,
+            bedtimeMin: _v?.bedtimeMin,
+            readiness: d.readiness.value?.toDouble(),
+            installEnds: installEndsText(l, InstallExpiry.value)),
+        action: nudge.kind == NudgeKind.alarm ? (l?.nudgeAlarmAction ?? 'Turn it on') : null,
+        onAction: nudge.kind == NudgeKind.alarm
+            ? () => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => const AlarmScreen()))
+            : null,
+        onClose: () => setState(() => dismissNudge(todayLabel(widget.now), nudge.kind)),
+      );
+
+  /// What "Today in detail" holds: the vitals, the day's heart rate and its
+  /// zones, and what other devices recorded — each only when the day has it.
+  /// Empty means the fold is not drawn at all.
+  List<Widget> _detailCards(BuildContext c, {required bool isToday}) => [
+        if (_v case final v?) ...[
+          if (v.hasVitals) VitalChips(v),
+          if (v.hasHeart)
+            DayHeartCard(v,
+                onTap: () =>
+                    go(c, HeartRateDayScreen(day: isToday ? null : _day))),
+        ],
+        // ── what other devices recorded (Garmin, a watch), named ──
+        if (isToday && widget.data == null && repoOf(c) != null) ...[
+          const StressEnergyRow(),
+          const OtherDevicesCard(),
+        ],
+      ];
+
   /// What the mochi says today, from figures already on this screen.
   Nudge? _nudge(BuildContext c, HomeData d) {
     final now = widget.now ?? DateTime.now();

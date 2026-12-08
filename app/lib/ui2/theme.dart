@@ -452,6 +452,14 @@ class S {
   /// The least space between two neighbouring tap targets. 44 pt targets
   /// that touch are still mis-tapped; 8 is the platform guidance.
   static const touchGap = x2;
+
+  // Vertical rhythm, in named tiers instead of ad-hoc x3/x4/x5: rows inside
+  // a card, cards inside a group, groups on a screen, and the break before a
+  // screen's closing doors.
+  static const rowGap = x3;
+  static const cardGap = x4;
+  static const sectionGap = x6;
+  static const groupGap = x8;
 }
 
 /// ── ICON SIZES ── one family (Lucide), five steps and two illustrations ────
@@ -515,6 +523,10 @@ class Motion {
   static const fast = Duration(milliseconds: 120);
   static const base = Duration(milliseconds: 180);
   static const slow = Duration(milliseconds: 280);
+
+  /// Leaving: about two thirds of [base]. Things that go away should go
+  /// faster than they came, so the screen is never waiting on an exit.
+  static const exit = Duration(milliseconds: 120);
 
   /// A card arriving: fade in and settle up from a few points below.
   static const reveal = Duration(milliseconds: 420);

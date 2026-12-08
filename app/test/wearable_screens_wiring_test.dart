@@ -85,6 +85,12 @@ Future<void> _settle(WidgetTester t, [Widget? w]) async {
 }
 
 Future<void> _pumpHome(WidgetTester t, {bool handed = false}) async {
+  // A phone-shaped view tall enough to build the cards under the rings: Home
+  // is a lazy list, and since the verdict-first order the wearable's cells
+  // sit below the rings rather than above them.
+  t.view.physicalSize = const Size(390 * 3, 1600 * 3);
+  t.view.devicePixelRatio = 3;
+  addTearDown(t.view.reset);
   final app = AppState.forTesting();
   addTearDown(app.dispose);
   app.repo = _Repo();

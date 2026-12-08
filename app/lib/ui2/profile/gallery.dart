@@ -886,6 +886,17 @@ final _metres = List<double>.generate(
 Map<String, Widget> extraCases() => {
       // Material widgets on the token theme (buildTheme's component
       // themes): swept for overflow at every text scale like the rest.
+      // Home's "Today in detail" fold, open, so the sweep measures what it
+      // holds as well as its row.
+      'disclosure': const Disclosure(
+        title: 'Today in detail',
+        initiallyOpen: true,
+        children: [VitalChips(_vitals), DayHeartCard(_vitals)],
+      ),
+      'disclosure_closed': const Disclosure(
+        title: 'Today in detail',
+        children: [VitalChips(_vitals)],
+      ),
       'material_text_button': Wrap(children: [
         TextButton(onPressed: () {}, child: const Text('Back to today')),
         TextButton(onPressed: () {}, child: const Text('Edit')),

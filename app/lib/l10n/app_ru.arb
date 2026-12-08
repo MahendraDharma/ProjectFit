@@ -8203,5 +8203,9 @@
   "bandFirmwareUnavailable": "Недоступно",
   "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."},
   "alarmBackToSleepTitle": "Вибрировать снова, если я усну опять",
-  "@alarmBackToSleepTitle": {"description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."}
+  "@alarmBackToSleepTitle": {"description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."},
+  "homeTodayInDetail": "Сегодня подробно",
+  "@homeTodayInDetail": {"description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."},
+  "homeDayInDetail": "Этот день подробно",
+  "@homeDayInDetail": {"description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."}
 }

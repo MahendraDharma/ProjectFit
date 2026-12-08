@@ -415,10 +415,17 @@ class DayHeartCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: S.x2),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          for (final h in ['00', '06', '12', '18', '24'])
-            Text(h, style: F.cap.copyWith(color: p.ink3)),
-        ]),
+        // Tick labels under a fixed-height plot: they grow with text size up
+        // to the point where five of them still fit the card's width, then
+        // stop, as the chart frames' own ticks do (at 3.1x they ran 88 pt off
+        // the right edge).
+        MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.6,
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            for (final h in ['00', '06', '12', '18', '24'])
+              Text(h, style: F.cap.copyWith(color: p.ink3)),
+          ]),
+        ),
         if (v.zoneMin.length == 5 && v.zoneMin.any((m) => m > 0)) ...[
           const SizedBox(height: S.x5),
           Text(l?.homeHeartZones ?? 'Heart rate zones',
@@ -438,6 +445,41 @@ Widget _zones(BuildContext c, HomeVitals v) {
   final l = AppLocalizations.of(c);
   final cols = ZoneRows.cols(p);
   final most = v.zoneMin.reduce(math.max);
+  Widget bar(int i) => LayoutBuilder(
+        builder: (c, k) => Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            height: 8,
+            width: most <= 0 ? 0 : math.max(4.0, k.maxWidth * v.zoneMin[i] / most),
+            decoration: BoxDecoration(color: cols[i], borderRadius: R.rPill),
+          ),
+        ),
+      );
+  // At accessibility sizes a zone takes two lines: the zone and its bar, then
+  // its range and minutes. On one line "Z5 · 171–190 · bar · 1h 20m" ran
+  // ~100 pt off the card at 3.1x.
+  if (bigText(c)) {
+    return Column(children: [
+      for (var i = 4; i >= 0; i--)
+        Padding(
+          padding: const EdgeInsets.only(bottom: S.x3),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Text('Z${i + 1}', style: F.n17.copyWith(color: cols[i])),
+              const SizedBox(width: S.x2),
+              Expanded(child: bar(i)),
+            ]),
+            Wrap(spacing: S.x2, crossAxisAlignment: WrapCrossAlignment.end, children: [
+              Text(hm(v.zoneMin[i]), style: F.n17.copyWith(color: p.ink)),
+              Text(
+                (ZoneRows.range(v.zoneLower, i, l) ?? '').replaceAll(' bpm', ''),
+                style: F.cap.copyWith(color: p.ink3),
+              ),
+            ]),
+          ]),
+        ),
+    ]);
+  }
   return Column(children: [
     for (var i = 4; i >= 0; i--)
       Padding(

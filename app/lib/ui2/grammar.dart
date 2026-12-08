@@ -297,6 +297,83 @@ class Surface extends StatelessWidget {
   }
 }
 
+/// A fold: a titled row that opens to show [children], closed by default.
+///
+/// For the "more detail" half of a screen whose top half already answers the
+/// question (Home: the verdict and the rings on top, the vitals and the day's
+/// heart folded under "Today in detail"). It hides nothing it does not name:
+/// the row says what is inside, and it is announced as expanded or collapsed.
+/// Closed, the children are not built at all.
+class Disclosure extends StatefulWidget {
+  final String title;
+  final List<Widget> children;
+  final bool initiallyOpen;
+
+  const Disclosure(
+      {super.key,
+      required this.title,
+      required this.children,
+      this.initiallyOpen = false});
+
+  @override
+  State<Disclosure> createState() => _DisclosureState();
+}
+
+class _DisclosureState extends State<Disclosure> {
+  late bool _open = widget.initiallyOpen;
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Semantics(
+        expanded: _open,
+        child: Surface(
+          elevation: 0,
+          color: p.card2,
+          pad: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
+          semanticLabel: widget.title,
+          onTap: () => setState(() => _open = !_open),
+          child: Row(children: [
+            Expanded(
+              child: Text(widget.title,
+                  style: F.label.copyWith(color: p.ink)),
+            ),
+            const SizedBox(width: S.x2),
+            AnimatedRotation(
+              turns: _open ? .5 : 0,
+              duration: motion(c, _open ? Motion.base : Motion.exit),
+              curve: _open ? Curves.easeOut : Curves.easeIn,
+              child: Icon(LucideIcons.chevronDown, size: I.sm, color: p.ink3),
+            ),
+          ]),
+        ),
+      ),
+      ClipRect(
+        child: AnimatedSize(
+          duration: motion(c, _open ? Motion.base : Motion.exit),
+          curve: _open ? Curves.easeOut : Curves.easeIn,
+          alignment: Alignment.topCenter,
+          child: _open
+              ? Padding(
+                  padding: const EdgeInsets.only(top: S.rowGap),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < widget.children.length; i++) ...[
+                        if (i > 0) const SizedBox(height: S.rowGap),
+                        widget.children[i],
+                      ],
+                    ],
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ),
+    ]);
+  }
+}
+
 /// Full-width section. Whitespace separates concepts, not borders.
 class Section extends StatelessWidget {
   final bool wrapTitle;

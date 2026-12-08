@@ -16488,5 +16488,9 @@
   "bandFirmwareUnavailable": "Unavailable",
   "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."},
   "alarmBackToSleepTitle": "Buzz again if I fall back asleep",
-  "@alarmBackToSleepTitle": {"description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."}
+  "@alarmBackToSleepTitle": {"description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."},
+  "homeTodayInDetail": "Today in detail",
+  "@homeTodayInDetail": {"description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."},
+  "homeDayInDetail": "This day in detail",
+  "@homeDayInDetail": {"description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."}
 }
