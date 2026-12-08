@@ -231,7 +231,11 @@ void main() {
       await DerivationEngine().runDays(_profile, {_day}, force: true);
       expect(
           (await LocalDb.laneDayResult(kGarminLane, _day))!['computed_at'], isNot(1));
-    });
+      // Two whole derivation passes over a synthetic day of 1 Hz data: about
+      // 24 s on its own (the same at cdedd07 and after phase C), so the
+      // default 30 s budget ran out once the full suite loaded the machine.
+      // Same allowance as the other derivation-heavy tests.
+    }, timeout: const Timeout(Duration(minutes: 2)));
 
     test('forgetting the watch stops the lane and sticks until re-picked',
         () async {
