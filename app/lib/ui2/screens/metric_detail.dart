@@ -1341,7 +1341,14 @@ class _MetricDetailState extends State<MetricDetail> {
         // is the context that actually helps here.
         if (win > 1) const SizedBox(height: S.x5),
         if (win > 1)
-        Builder(builder: (c) {
+        // A new range crossfades in rather than snapping; off under reduced
+        // motion, where [motion] makes both durations zero.
+        AnimatedSwitcher(
+          duration: motion(c, Motion.base),
+          reverseDuration: motion(c, Motion.exit),
+          child: KeyedSubtree(
+            key: ValueKey('metric-range-$_range'),
+            child: Builder(builder: (c) {
           // One axis, shared by the labels and the curve. `min` unit metrics
           // print `7h 30m` on the gridlines rather than `450`.
           final String Function(double) fmt = spec.unit == 'min'
@@ -1478,6 +1485,8 @@ class _MetricDetailState extends State<MetricDetail> {
                 );
               },
             ),
+          ),
+        ),
           // Which device is selected, one line, only when it dims the chart —
           // see `_dimMask` for why a bright chart may not carry this sentence.
         if (win > 1 && _device != null && _dimMask(d, series.length) != null)
