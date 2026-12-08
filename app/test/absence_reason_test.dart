@@ -13,9 +13,12 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:projectfit/compute/onehz_pipeline.dart'
+    show skinTempAbsentNote;
 import 'package:projectfit/models/metric.dart';
 
 void main() {
+  skinTempAbsentTests();
   group('whyFromNote', () {
     test('nothing said means nothing is said', () {
       expect(whyFromNote(null), isNull);
@@ -86,6 +89,33 @@ void main() {
       // what the two affected screens used to print.
       expect(s.toLowerCase(), isNot(contains('age')));
       expect(s.toLowerCase(), isNot(contains('wrist')));
+    });
+  });
+}
+
+void skinTempAbsentTests() {
+  group('skin temp absence reason', () {
+    test('enough baseline nights but no temp tonight is a missing input', () {
+      final n = skinTempAbsentNote(have: 3, nightHasTemp: false);
+      expect(n, 'need_input:name=skin_temp');
+      expect(needMessageFromNote(n), isNull);
+      expect(whyFromNote(n), contains('skin temperature'));
+    });
+    test('thin baseline still reads as a baseline shortage', () {
+      expect(skinTempAbsentNote(have: 2, nightHasTemp: false),
+          'need_baseline:have=2,need=3');
+      expect(skinTempAbsentNote(have: 1, nightHasTemp: true),
+          'need_baseline:have=1,need=3');
+      expect(skinTempAbsentNote(have: 1, nightHasTemp: null),
+          'need_baseline:have=1,need=3');
+    });
+    test('enough baseline with a recorded or unreadable night is never '
+        '"need more nights"', () {
+      for (final recorded in [true, null]) {
+        final n = skinTempAbsentNote(have: 3, nightHasTemp: recorded);
+        expect(n, 'unknown_cause');
+        expect(needMessageFromNote(n), isNull);
+      }
     });
   });
 }

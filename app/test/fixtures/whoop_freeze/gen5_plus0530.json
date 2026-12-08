@@ -2,7 +2,7 @@
  "day_result": [
   {
    "day_id": "2026-07-13",
-   "algo_version": 113,
+   "algo_version": 114,
    "payload_json": {
     "date": "2026-07-13",
     "day_confidence": 0.6,
@@ -4239,7 +4239,7 @@
       "confidence": 0.5,
       "tier": "RELATIVE",
       "inputs_used": [
-       "skin_temp_raw",
+       "skin_temp_cand",
        "skin_temp_c"
       ],
       "note": "relative deviation (z) vs your baseline; raw sensor units, never an absolute °C"
@@ -25076,11 +25076,11 @@
    "readiness": 72.95885235383324,
    "skipped": 0,
    "partial": 0,
-   "payload_sha256": "123df037199b6fbdfe0cb1298838389c45534d672ba2df685d019a3e2b93e047"
+   "payload_sha256": "204cd98a0e37a6996623e751ddbd3d29f4fdb41433a5d7897b867ab75b1b4b43"
   },
   {
    "day_id": "2026-07-14",
-   "algo_version": 113,
+   "algo_version": 114,
    "payload_json": {
     "date": "2026-07-14",
     "day_confidence": 0.6,
@@ -29317,7 +29317,7 @@
       "confidence": 0.5,
       "tier": "RELATIVE",
       "inputs_used": [
-       "skin_temp_raw",
+       "skin_temp_cand",
        "skin_temp_c"
       ],
       "note": "relative deviation (z) vs your baseline; raw sensor units, never an absolute °C"
@@ -49942,11 +49942,11 @@
    "readiness": 72.95885235383324,
    "skipped": 0,
    "partial": 0,
-   "payload_sha256": "56e0e7b112441f73b1849430ffdf15fb10beeced9ef19d505ffb9359afb45262"
+   "payload_sha256": "5c4f9ff2675e41753dbb827a9de2c2c2538f3d6988fa4471186c0c2767260c0d"
   },
   {
    "day_id": "2026-07-15",
-   "algo_version": 113,
+   "algo_version": 114,
    "payload_json": {
     "date": "2026-07-15",
     "day_confidence": 0.6,
@@ -54183,7 +54183,7 @@
       "confidence": 0.5,
       "tier": "RELATIVE",
       "inputs_used": [
-       "skin_temp_raw",
+       "skin_temp_cand",
        "skin_temp_c"
       ],
       "note": "relative deviation (z) vs your baseline; raw sensor units, never an absolute °C"
@@ -73230,7 +73230,7 @@
    "readiness": 61.79377627786914,
    "skipped": 0,
    "partial": 0,
-   "payload_sha256": "3d0fc39b9ecb2646dec22203f8d82e2b3b035486921a383e012bdca3a8a6fb9f"
+   "payload_sha256": "5b7be8a3c3e90766206470db2ce8335b7b01d608ccc3ad8c59dcf987e7d4581f"
   }
  ],
  "metric_series": [
@@ -73868,7 +73868,7 @@
  "metric_series_version": [
   {
    "date": "2026-07-13",
-   "algo_version": 113,
+   "algo_version": 114,
    "source": "band",
    "device_family": "gen5",
    "coverage_devices": "",
@@ -73876,7 +73876,7 @@
   },
   {
    "date": "2026-07-14",
-   "algo_version": 113,
+   "algo_version": 114,
    "source": "band",
    "device_family": "gen5",
    "coverage_devices": "",
@@ -73884,7 +73884,7 @@
   },
   {
    "date": "2026-07-15",
-   "algo_version": 113,
+   "algo_version": 114,
    "source": "band",
    "device_family": "gen5",
    "coverage_devices": "",
@@ -73894,7 +73894,7 @@
  "wake_day_features": [
   {
    "day_id": "2026-07-13",
-   "algo_version": 113,
+   "algo_version": 114,
    "payload_json": {
     "day_id": "2026-07-13",
     "active_min": 90,
@@ -75102,7 +75102,7 @@
   },
   {
    "day_id": "2026-07-14",
-   "algo_version": 113,
+   "algo_version": 114,
    "payload_json": {
     "day_id": "2026-07-14",
     "active_min": 240,
@@ -76310,7 +76310,7 @@
   },
   {
    "day_id": "2026-07-15",
-   "algo_version": 113,
+   "algo_version": 114,
    "payload_json": {
     "day_id": "2026-07-15",
     "active_min": 40,
@@ -77505,6 +77505,8 @@
    "readiness": 72.95885235383324,
    "resp_rate": 13.51304972588547,
    "skin_temp_z": 3.8090587513754603,
+   "skin_temp_adc": 30406.0,
+   "skin_temp_family": "gen5",
    "trimp": 267.9104825050325,
    "strain": null,
    "steps": 18240.0,
@@ -77715,6 +77717,8 @@
    "readiness": 72.95885235383324,
    "resp_rate": 13.51304972588547,
    "skin_temp_z": 2.5820748428079483,
+   "skin_temp_adc": 30406.000332864856,
+   "skin_temp_family": "gen5",
    "trimp": 260.0235516950477,
    "strain": null,
    "steps": 17640.0,
@@ -77925,6 +77929,8 @@
    "readiness": 61.79377627786914,
    "resp_rate": 13.51304972588547,
    "skin_temp_z": 2.083348400888466,
+   "skin_temp_adc": 30406.00018492492,
+   "skin_temp_family": "gen5",
    "trimp": 256.0693413232808,
    "strain": null,
    "steps": 17640.0,

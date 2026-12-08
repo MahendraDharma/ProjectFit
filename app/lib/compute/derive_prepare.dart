@@ -726,7 +726,10 @@ class _PrepareAccumulator {
       // gen4 → gen5 mid-history steps the baseline once; the z re-settles.
       // See [_skinTempFor]/[_skinTempUnit] for the ONE-UNIT-PER-DAY guard
       // that stops a second device's other unit from mixing into this array.
-      final tempRaw = _num(row?['skin_temp_raw'])?.toInt();
+      // gen4's channel is `skin_temp_cand` (u16@72). `skin_temp_raw` (u16@68)
+      // is not a temperature and is never a fallback: a row that predates the
+      // column reads absent.
+      final tempRaw = _num(row?['skin_temp_cand'])?.toInt();
       final tempC = _num(row?['skin_temp_c'])?.toDouble();
       skinTemp.add(_skinTempFor(tempRaw, tempC));
       // NO skin contact on the decoded path, and no column to read: the byte the

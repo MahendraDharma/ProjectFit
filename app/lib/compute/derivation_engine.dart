@@ -1818,7 +1818,88 @@ import 'vendor_sleep.dart';
 // `metric_series` or baseline the primary lane reads is written, so no stored
 // output moves (pinned by test/whoop_freeze_golden_test.dart and
 // test/garmin_lane_test.dart); the lane carries its own `kGarminLaneVersion`.
-const int kAlgoVersion = 113;
+// 113 → 114: WHOOP 4 skin temperature comes from the v24 record's u16@72 (a
+// relative temperature candidate, protocol parseV24Status; port of
+// OpenStrap/edge ea06c1f3 and follow-ups) instead of u16@68, which is not a
+// temperature. `skin_temp_adc`, `skin_temp_z`, the illness watch and the
+// ambient check move on gen4; a record without the v24 tail reads absent,
+// never @68. Gen4 nights stored under an older version hold @68 counts, so they
+// stay out of the baseline and the cross-day series instead of being compared
+// against @72 (kGen4TempCutover). The temperature row leaves the gen4
+// readiness breakdown until @72 is validated. Also from upstream: the
+// temperature flag and the illness anomaly score the raw, ambient-gated nightly
+// mean (not skin_temp_z), unsettled nights stay out of the skin-temp baseline,
+// and the nightly mean drops the cold warm-up samples. Gen4's 40-count settle
+// band was measured on @68, so @72 has no settled fraction or settled mean
+// until one is measured: the nightly mean is the raw one and readiness refuses
+// the gen4 temperature driver.
+const int kAlgoVersion = 114;
+
+/// First algo version whose gen4 skin temp comes from u16@72. Older gen4 (or
+/// unstamped) days hold u16@68 counts and stay out of baselines and records.
+const int kGen4TempCutover = 114;
+
+/// The skin-temp nights the baseline admits: not imported, not another
+/// family's, not stamped below the temp cutover for gen4, and stamped at all
+/// (no stamp, nothing says it is not a u16@68 night). Shared by the baseline
+/// loader and the `need_baseline` night count so they cannot drift.
+Set<String> skinTempAdmittedDates(
+  Iterable<String> dates,
+  Set<String> imported,
+  Set<String> foreignFamily,
+  List<Map<String, dynamic>> versions,
+) {
+  final stamped = <String>{};
+  final legacy = <String>{};
+  for (final r in versions) {
+    final d = r['date'];
+    if (d is! String) continue;
+    stamped.add(d);
+    if (isLegacyGen4Temp(
+        r['algo_version'] as num? ?? kAlgoVersion, r['device_family'])) {
+      legacy.add(d);
+    }
+  }
+  return {
+    for (final d in dates)
+      if (stamped.contains(d) &&
+          !legacy.contains(d) &&
+          !imported.contains(d) &&
+          !foreignFamily.contains(d))
+        d,
+  };
+}
+
+/// How many stored skin-temp nights the baseline would admit right now.
+Future<int> skinTempBaselineNights() async => skinTempAdmittedDates(
+      [
+        for (final r in await LocalDb.metricSeries('skin_temp_adc'))
+          if (r['date'] case final String d) d
+      ],
+      await LocalDb.importedDates(),
+      await LocalDb.foreignFamilyDates(ignore: kWearableFamilies),
+      await LocalDb.metricSeriesVersions(),
+    ).length;
+
+/// True for a stored day whose skin temp is the legacy @68 quantity.
+bool isLegacyGen4Temp(num? algoVersion, Object? family) =>
+    (algoVersion ?? kAlgoVersion) < kGen4TempCutover &&
+    (family == null || family == 'gen4');
+
+/// Backfills rewrite old days under the current version; without this the
+/// stored @68 temp would then pass the version masks. Drops the temp scalars
+/// from [payload] when the stored day is legacy; true if it did (caller must
+/// also clear the `skin_temp_adc` series row).
+bool stripLegacyGen4Temp(Map<String, dynamic> payload, num? algoVersion) {
+  final sc = payload['scalars'];
+  if (sc is! Map || !isLegacyGen4Temp(algoVersion, payload['device_family'])) {
+    return false;
+  }
+  sc.remove('skin_temp_z');
+  sc.remove('skin_temp_adc');
+  return true;
+}
+
 /// The sibling SHAs this version was derived against, asserted against
 /// pubspec.yaml in test/db_serve_version_and_reads_test.dart.
 ///
@@ -2334,7 +2415,7 @@ List<Map<String, dynamic>> composeOneHzFrames(
             const ['spo2_red_raw', 'spo2_ir_raw'],
           ),
           skinTempSpans,
-          const ['skin_temp_raw', 'skin_temp_c'],
+          const ['skin_temp_raw', 'skin_temp_cand', 'skin_temp_c'],
         ),
   ];
 }
@@ -2392,6 +2473,12 @@ Future<List<List<double>>> debugSweepBaselineWindows(
           family: DerivationEngine._baselineFamily(key, deviceFamily)),
   ];
 }
+
+/// Test seam: one day_result row + payload as the cross-day record.
+@visibleForTesting
+Map<String, dynamic>? debugCrossDayRecord(
+        Map<String, dynamic> row, Map<String, dynamic> payload) =>
+    DerivationEngine._crossDayRecord(row, payload);
 
 /// Test seam: the baseline signature [DerivationEngine.rescanRecent] gates on,
 /// rebuilt from the current `metric_series`.
@@ -2623,16 +2710,25 @@ class _BaselineHistoryCache {
     final imported = await LocalDb.importedDates();
     final foreignFamily =
         await LocalDb.foreignFamilyDates(ignore: kWearableFamilies);
+    final versions = await LocalDb.metricSeriesVersions();
     Future<List<_DatedValue>> hist(String key) async {
       final rows = await LocalDb.metricSeries(key);
-      final seam =
-          LocalDb.familySeamKeys.contains(key) ? foreignFamily : const <String>{};
+      final admitted = key == 'skin_temp_adc'
+          ? skinTempAdmittedDates([
+              for (final r in rows)
+                if (r['date'] case final String d) d
+            ], imported, foreignFamily, versions)
+          : null;
+      final seam = {
+        if (LocalDb.familySeamKeys.contains(key)) ...foreignFamily,
+      };
       final out = <_DatedValue>[];
       for (final row in rows) {
         final date = row['date'];
         final value = row['value'];
         if (date is! String || date.isEmpty || value is! num) continue;
         if (imported.contains(date) || seam.contains(date)) continue;
+        if (admitted != null && !admitted.contains(date)) continue;
         out.add((date: date, value: value.toDouble()));
       }
       return out;
@@ -6945,6 +7041,8 @@ class DerivationEngine {
     final acct = asMap(sleep?['accounting']);
     final acctVal = asMap(acct?['value']);
     final series = asMap(payload['series']);
+    final oldGen4Temp = isLegacyGen4Temp(
+        row['algo_version'] as num?, payload['device_family']);
 
     final onsetMs = (winVal?['onset_ms'] as num?)?.toDouble();
     final offsetMs = (winVal?['offset_ms'] as num?)?.toDouble();
@@ -6958,7 +7056,17 @@ class DerivationEngine {
       'rmssd': col('rmssd') ?? sc('rmssd'),
       'readiness': col('readiness') ?? sc('readiness'),
       'resp_rate': sc('resp_rate'),
-      'skin_temp_z': sc('skin_temp_z'),
+      // The RAW nightly mean and the family whose unit it is in, for the
+      // temperature illness flag: it standardises its input itself, and a
+      // z-score handed to it is standardised twice against a baseline that
+      // already holds the earlier fever nights, so a multi-night rise fades
+      // below its threshold before the persistence rule can fire.
+      // A gen4 night stored before the channel moved to u16@72 holds u16@68
+      // counts (and a z against them), a different quantity, so both are left
+      // out of the cross-day series.
+      'skin_temp_z': oldGen4Temp ? null : sc('skin_temp_z'),
+      'skin_temp_adc': oldGen4Temp ? null : sc('skin_temp_adc'),
+      'skin_temp_family': payload['device_family'] as String?,
       // Only the refusal is written: an eligible night reads as before.
       if (!skinTempIllnessEligible(
           payload['device_family'] as String?, sc('skin_temp_ambient_r')))

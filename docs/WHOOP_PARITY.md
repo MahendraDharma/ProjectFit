@@ -18,12 +18,19 @@ Legenda: ✅ setara · 🟡 sebagian · ❌ belum ada · ⛔ tidak bisa dibuat j
 | ✅ | 15 | Recovery, Strain 0–21, Strain target, Sleep performance, Sleep need & debt, konsistensi tidur, Journal, deteksi aktivitas, zona HR, rekap mingguan, Coach AI, langkah, **Strength Trainer (set per otot)**, **laporan bulanan**, **alarm bangun saat target tidur** |
 | 🟡 | 8 | Restorative sleep, Sleep Planner, alarm haptic, Stress Monitor, Health Monitor (HR/HRV/RHR/napas ada; SpO₂ & suhu belum), siklus menstruasi, Heart Screener (ECG), Advanced Labs |
 | ❌ | 1 | Alarm "bangun saat Recovery hijau" |
-| ⛔ | 3 | Healthspan / WHOOP Age, SpO₂ & suhu kulit WHOOP 4.0 (sampai field-nya teridentifikasi), Blood Pressure Insights |
+| ⛔ | 3 | Healthspan / WHOOP Age, SpO₂ WHOOP 4.0 (sampai field-nya teridentifikasi; suhu kulit kini punya kandidat, lihat di bawah), Blood Pressure Insights |
 
-**Temuan terpenting:** pada WHOOP 4.0, SpO₂ dan suhu kulit **tidak bisa dibaca** dari rekaman
-1 Hz. OpenStrap membuktikannya pada lebih dari 1 juta baris data asli (lihat §3). Ini menahan
-tiga fitur sekaligus: Health Monitor, insight siklus berbasis suhu, dan sinyal sakit dari suhu.
-Ini target reverse engineering nomor satu.
+**Temuan terpenting (diperbarui 8 Des 2026):** pada WHOOP 4.0, SpO₂ masih **tidak bisa dibaca**
+dari rekaman 1 Hz. Untuk suhu kulit, kesimpulan lama "tidak bisa dibaca" sudah tidak berlaku:
+field lama (u16 @68, `skinTempRaw`) memang bukan suhu (berubah 5–10 angka/detik), tetapi upstream
+(OpenStrap/protocol `b0920d2`, `parseV24Status`) menemukan **kandidat** di ekor record v24,
+**u16 LE @inner[72]** (`temperatureCandidateRaw`). Nilainya berperilaku seperti persepuluhan °C:
+34,8–35,4 di pergelangan, 23,0 di meja dalam ruangan ±21,5 °C, dan berubah pelan. Belum ada
+pembanding termometer, jadi tetap **kandidat relatif**, bukan °C tervalidasi. Sejak `kAlgoVersion`
+114 ProjectFit membaca suhu kulit gen4 dari @72 (`decoded_onehz.skin_temp_cand`), tidak lagi dari
+@68; malam lama (di bawah versi 114) tidak masuk baseline. Baris suhu di rincian Recovery gen4
+dan pendorong suhu di skor Recovery tetap dimatikan sampai @72 divalidasi; sinyal sakit dari suhu
+membaca rata-rata mentah per malam dari @72. Validasi dengan termometer kulit tetap target nomor satu.
 
 ## 1. Inti harian
 
@@ -53,7 +60,7 @@ Ini target reverse engineering nomor satu.
 | **Stress Monitor** 0–3 + breathwork | Skor dari HRV & HR, sesi napas | Baevsky Stress Index (`clinical/stress_si.dart`) + layar napas terpandu (`calm_breathing.dart`), skala berbeda | 🟡 |
 | **Health Monitor**: HR, RHR, HRV, laju napas | Rentang normal pribadi + peringatan | Ada, termasuk deteksi anomali & sakit (`wellness/anomaly.dart`, `clinical/illness_cusum.dart`) | ✅ |
 | **Health Monitor**: SpO₂ | Ada | **Tidak bisa di WHOOP 4.0.** Byte "red" dan "IR" ternyata satu sinyal yang sama; rasio apa pun mengukur drift, bukan oksigen (`protocol/lib/src/records.dart`). Rekaman v25 juga sudah dibongkar (`parseV25Waveform`): isinya **satu** kanal optik, jadi tetap tidak ada pasangan merah/inframerah untuk SpO₂ | ⛔ sampai teridentifikasi |
-| **Health Monitor**: suhu kulit | Ada | **Tidak bisa di WHOOP 4.0.** Field yang dikira suhu berubah 5–10 angka/detik, jauh lebih cepat dari suhu kulit mana pun (`records.dart`, `skinTempRaw` deprecated) | ⛔ sampai teridentifikasi |
+| **Health Monitor**: suhu kulit | Ada | **Kandidat di WHOOP 4.0 (belum tervalidasi).** u16 @68 (`skinTempRaw`) bukan suhu; sejak algo 114 dipakai u16 @72 dari ekor v24 (`parseV24Status`, kandidat relatif, kemungkinan 0,1 °C). Dipakai untuk z per malam dan sinyal sakit; tidak untuk skor Recovery sampai divalidasi dengan termometer | 🟡 kandidat |
 | **Siklus menstruasi** | Insight siklus & hormon | Dihitung dari tanggal yang dicatat pengguna; estimasi ovulasi dari suhu sengaja tidak ditampilkan (salah satuan) (`cycle_screen.dart`) | 🟡 |
 | **Heart Screener** (ECG, WHOOP MG) | ECG on-demand | Modul ECG ada (`lib/ecg/`), hanya untuk perangkat dengan ECG | 🟡 tidak berlaku untuk WHOOP 4.0 |
 | **Blood Pressure Insights** (WHOOP MG) | Estimasi tren setelah kalibrasi manset | Hanya menampilkan bacaan tensi dari Apple Health/alat bersertifikat | ⛔ butuh kalibrasi & validasi |
@@ -98,7 +105,7 @@ Ini target reverse engineering nomor satu.
 
 | # | Pekerjaan | Kenapa | Cara | Butuh |
 |---|---|---|---|---|
-| 1 | **Identifikasi field suhu kulit & SpO₂ WHOOP 4.0** | Membuka Health Monitor, sinyal sakit dari suhu, insight siklus | Rekam data sambil mengukur pembanding (termometer kulit, oksimeter) lalu korelasi per byte, metode yang sama dengan OpenStrap. Ditambah REA pada APK WHOOP Android untuk melihat apakah aplikasi men-decode field ini atau mengirim byte mentah ke cloud | WHOOP 4.0 Anda, alat pembanding, akses HP Android untuk APK |
+| 1 | **Validasi kandidat suhu kulit u16 @72 & identifikasi SpO₂ WHOOP 4.0** | Membuka Health Monitor, sinyal sakit dari suhu, insight siklus | Rekam data sambil mengukur pembanding (termometer kulit, oksimeter) lalu korelasi per byte, metode yang sama dengan OpenStrap. Ditambah REA pada APK WHOOP Android untuk melihat apakah aplikasi men-decode field ini atau mengirim byte mentah ke cloud | WHOOP 4.0 Anda, alat pembanding, akses HP Android untuk APK |
 | ~~2~~ | ~~**Beban otot dari latihan beban**~~ ✅ | Melengkapi Strain untuk latihan kekuatan | Volume load (set × repetisi × beban) dan session-RPE × durasi (Foster 2001), digabung ke Strain dengan bobot yang dinyatakan terbuka | Kode saja |
 | ~~3~~ | ~~**Alarm: bangun saat target tidur tercapai**~~ ✅ | Fitur alarm favorit WHOOP | Alarm pintar yang sudah ada + sleep need yang sudah dihitung | Kode saja + uji di strap |
 | 4 | **Healthspan versi jujur** | Fitur WHOOP terbaru | Tampilkan tiap input terhadap ambang pedoman (mis. 150 menit zona sedang/minggu, 7–9 jam tidur, langkah harian), **tanpa** meringkasnya jadi satu "usia" | Kode + desain |

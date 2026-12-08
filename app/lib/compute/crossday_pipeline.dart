@@ -31,7 +31,8 @@ import 'onehz_pipeline.dart' show needInputNote;
 ///
 /// Each [daysOldestFirst] element is one day shaped like:
 ///   {'date': 'YYYY-MM-DD', 'rhr': num?, 'rmssd': num?, 'readiness': num?,
-///    'resp_rate': num?, 'skin_temp_z': num?, 'trimp': num?,
+///    'resp_rate': num?, 'skin_temp_z': num?, 'skin_temp_adc': num?,
+///    'skin_temp_family': String?, 'trimp': num?,
 ///    'onset_sec': int?, 'wake_sec': int?, 'tst_min': int?,
 ///    'hypnogram': [{start,end,stage}]?}
 ///
@@ -67,6 +68,33 @@ Map<String, dynamic> buildCrossDayBundle(
   final tempList = <double?>[
     for (final d in days) _numOrNull(d['skin_temp_z']),
   ];
+  // The temperature illness flag standardises its input once, itself, so it
+  // takes the RAW nightly mean — never `skin_temp_z`. That z is already scored
+  // against a mean/SD that holds the earlier fever nights, so it decays night
+  // over night, and standardising it again let a real multi-night rise fall
+  // under the flag's two-night persistence threshold.
+  //
+  // Raw values are in their device family's unit (gen4 ADC counts, gen5
+  // centi-°C, a wearable's own scale), which the z-score had been hiding. Only
+  // nights in the newest scored night's family are kept; the rest are null
+  // rather than mixed into one baseline.
+  final rawTemp = <double?>[
+    for (final d in days) _numOrNull(d['skin_temp_adc']),
+  ];
+  final tempFamily = <String?>[
+    for (final d in days) d['skin_temp_family'] as String?,
+  ];
+  String? latestTempFamily;
+  for (var i = n - 1; i >= 0; i--) {
+    if (rawTemp[i] != null) {
+      latestTempFamily = tempFamily[i];
+      break;
+    }
+  }
+  final tempRawList = <double?>[
+    for (var i = 0; i < n; i++)
+      tempFamily[i] == latestTempFamily ? rawTemp[i] : null,
+  ];
 
   // A day flagged `unsettled` (today, until it was derived from a complete
   // overnight: the data edge at least an hour past wake) is a truncated
@@ -77,6 +105,17 @@ Map<String, dynamic> buildCrossDayBundle(
   final unsettled = <bool>[for (final d in days) d['unsettled'] == true];
   T? settled<T>(int i, T? v) => unsettled[i] ? null : v;
 
+  // The skin-temp input both temperature-reading alerts take: the raw nightly
+  // mean in the newest family, minus any WHOOP 4 night whose skin temp moved
+  // with the band's ambient channel (`skin_temp_illness_ok`, see
+  // `skinTempIllnessEligible`) — a warm bedroom is not a fever. A record
+  // without the key (built by an older caller) keeps the old behaviour.
+  // Withholding `settled()` is applied at each use.
+  final tempAlertList = <double?>[
+    for (var i = 0; i < n; i++)
+      days[i]['skin_temp_illness_ok'] == false ? null : tempRawList[i],
+  ];
+
   // ── illness CUSUM (NightSignal) on nightly RHR ─────────────────────────────
   final illness = ana.illnessCusum(dates, [
     for (var i = 0; i < n; i++) settled(i, rhrList[i]),
@@ -86,12 +125,18 @@ Map<String, dynamic> buildCrossDayBundle(
   // Build one AnomalyFeatures per day (same length as dates). Days with all
   // features null still occupy a slot — the detector handles the nulls
   // internally (needs ≥2 present features tonight to compute a distance).
+  //
+  // temp is the raw nightly mean, not `skin_temp_z`, for the same reason as
+  // the temperature flag: the detector standardises every column itself, and
+  // the z had already been scored against a baseline holding the earlier fever
+  // nights, so the temp term shrank night over night and a sustained rise
+  // could fall out of the two-night persistence run.
   final feats = <ana.AnomalyFeatures>[
     for (var i = 0; i < n; i++)
       ana.AnomalyFeatures(
         rhr: settled(i, rhrList[i]),
         hrv: settled(i, rmssdList[i]),
-        temp: settled(i, tempList[i]),
+        temp: settled(i, tempAlertList[i]),
         resp: settled(i, respList[i]),
       ),
   ];
@@ -120,16 +165,8 @@ Map<String, dynamic> buildCrossDayBundle(
   // exception still fires, with the confound named. Suppressing a real illness
   // is worse than the false alarm.
   final luteal = _lutealFlags(dates, cycleStartDates);
-  //
-  // A WHOOP 4 night whose skin temp moved with the band's ambient channel is
-  // left out (`skin_temp_illness_ok`, see `skinTempIllnessEligible`): the
-  // illness watch should not fire on a warm bedroom. A record without the key
-  // (built by an older caller) keeps the old behaviour.
   final tempIllness = ana.tempIllnessFlag(dates, [
-    for (var i = 0; i < n; i++)
-      days[i]['skin_temp_illness_ok'] == false
-          ? null
-          : settled(i, tempList[i]),
+    for (var i = 0; i < n; i++) settled(i, tempAlertList[i]),
   ], luteal: luteal);
 
   // ── circadian: mid-sleep, free/work split, jetlag, chronotype, sleep debt ──
@@ -204,12 +241,19 @@ Map<String, dynamic> buildCrossDayBundle(
   // the raw-ADC dispersion before the z is computed at all). It's continuous,
   // not integer-quantized, so no quantum here (unlike readiness_composite's
   // `tempInput`, which is fed the raw ADC mean and genuinely needs quantum:1).
-  final gbTemp = _glassInput(
-    'temp',
-    _absList(tempList),
-    ana.wTemp,
-    lowerIsBetter: true,
-  );
+  // gen4's temperature driver is refused by the composite (no settle band
+  // measured on u16@72), and so is a night whose family nobody stamped (no
+  // settled fraction to gate it on), so the breakdown must not show it as a
+  // used driver either.
+  final family = n == 0 ? null : days[n - 1]['skin_temp_family'] as String?;
+  final gbTemp = family == null || family == 'gen4'
+      ? null
+      : _glassInput(
+          'temp',
+          _absList(tempList),
+          ana.wTemp,
+          lowerIsBetter: true,
+        );
   if (gbTemp != null) gbInputs.add(gbTemp);
   // NOT the headline score — `readinessComposite` is, and it is computed
   // elsewhere. This call is kept only for glassBoxReadiness's percentile-of-you
@@ -484,7 +528,8 @@ Map<String, dynamic> buildCrossDayBundle(
   // publishing it would hide a run that is still open. So each family
   // publishes the newest settled night that carried ITS inputs (illness: the
   // nightly RHR; anomaly: the ≥2 features it needs to score a night;
-  // temperature: the skin-temperature z). Outputs are parallel to `dates`.
+  // temperature: the raw skin-temperature mean it was allowed to read).
+  // Outputs are parallel to `dates`.
   // The entry carries its OWN `date`; consumers must date findings with it,
   // never with `recent.last`.
   int? newestScored(bool Function(int i) hasInput) {
@@ -499,12 +544,15 @@ Map<String, dynamic> buildCrossDayBundle(
   final latestAnomaly = at(
     anomaly,
     newestScored((i) =>
-        [rhrList[i], rmssdList[i], tempList[i], respList[i]]
+        [rhrList[i], rmssdList[i], tempAlertList[i], respList[i]]
             .where((v) => v != null)
             .length >=
         2),
   );
-  final latestTemp = at(tempIllness, newestScored((i) => tempList[i] != null));
+  // Same predicate that built the flag's input: an ambient-excluded night
+  // still has a raw value, but the flag saw null and held it normal.
+  final latestTemp =
+      at(tempIllness, newestScored((i) => tempAlertList[i] != null));
 
   // per-day flags (for notifications / trends): asleep/illness/anomaly/temp,
   // plus the nightly RESTING HR the "your resting HR trend shifted" CUSUM

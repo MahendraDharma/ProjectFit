@@ -73,6 +73,19 @@ String needInputNote(String name, {num? have, num? need}) =>
     'need_input:name=$name'
     '${have == null || need == null ? '' : ',have=$have,need=$need'}';
 
+/// Why skin-temp z is absent. [nightHasTemp] is true when tonight's temperature
+/// was recorded, false when it was not, null when that cannot be told.
+///
+/// A thin baseline is a baseline shortage. With enough baseline nights the
+/// reason is about tonight: no temperature at all (a gen4 night with @68 but no
+/// @72 candidate) is a missing INPUT; a recorded night that still has no z, or
+/// one we cannot read, is honestly unattributed, never a "need more nights".
+String skinTempAbsentNote({required int have, required bool? nightHasTemp}) {
+  if (have < 3) return 'need_baseline:have=$have,need=3';
+  if (nightHasTemp == false) return needInputNote('skin_temp');
+  return kUnknownAbsenceNote;
+}
+
 /// The note for an absence we cannot attribute. Honest; a plausible guess is
 /// not. Anything that renders a reason must be able to reach this.
 const String kUnknownAbsenceNote = 'unknown_cause';
@@ -829,9 +842,12 @@ Map<String, dynamic> deriveDayBundle(Map<String, dynamic> inputJson) {
   // Ts is not read by `nightlySkinTemp` (it is a median + a mean over the
   // night's samples), and `tempValid` has no parallel timestamp series, so 0
   // is passed rather than a fabricated clock.
+  // gen4's 40-count band was measured on u16@68, not on the u16@72 candidate
+  // this array holds now, so gen4 is handed over under a family with no band:
+  // no settled fraction or mean until one is measured on @72 nights.
   final settledTemp = nightlySkinTemp(
     [for (final v in tempValid) AdcSample(0, v)],
-    deviceFamily: d.deviceFamily,
+    deviceFamily: d.deviceFamily == 'gen4' ? 'gen4_u16_72' : d.deviceFamily,
     minSettledFraction: 0.0,
     minSamples: minTempSamples,
   );
@@ -840,11 +856,31 @@ Map<String, dynamic> deriveDayBundle(Map<String, dynamic> inputJson) {
   // every number that leans on it below is served at half confidence and
   // marked provisional. Always false on a band, so its payload is unchanged.
   final tempProvisional = settledTemp.value?.provisional ?? false;
-  // STEP 2 — z-score today's RAW mean against the RAW-ADC baseline history (NOT
+  // The night's value is the mean of its SETTLED samples whenever the family
+  // has a settle band. The fraction gate below only refuses nights under 0.80;
+  // a night at 0.85 still carries 15% warm-up or off-body samples reading
+  // hundreds of counts low, and the raw mean folds them in — tens of counts
+  // cold against a ~6.5-count between-night SD, which readiness reads as a
+  // cool night and the baseline banks as an outlier. A family with no band
+  // (gen5) has no settled mean and keeps the raw one.
+  final double? skinTempNightly = settledTemp.value?.mean ?? skinTempAdc;
+  // The nightly mean every LATER night is measured against. A night the strap
+  // spent partly warming up (or half off the wrist) reads hundreds of counts
+  // low; readiness already refuses it as tonight's input, but banking it as
+  // `skin_temp_adc` would sit in the next 28 nights' baseline, drag the median
+  // down and roughly double the SD — normal nights then read warm and a real
+  // elevation's skin_temp_z is damped below 2. So an unsettled night neither
+  // enters the series nor gets a z of its own. A null fraction (no settle band
+  // for the family) is unmeasured, not unsettled, and passes as before.
+  final double? skinTempBanked = (skinTempSettledFrac != null &&
+          skinTempSettledFrac < kMinSettledFraction)
+      ? null
+      : skinTempNightly;
+  // STEP 2 — z-score today's nightly mean against the RAW-ADC baseline history (NOT
   // the previously-computed z-scores; that unit mismatch was the bug). Gated on
   // ≥3 prior raw means.
   double? skinTempZ;
-  if (skinTempAdc != null && d.skinTempAdcHistory.length >= 3) {
+  if (skinTempBanked != null && d.skinTempAdcHistory.length >= 3) {
     final base = _mean(d.skinTempAdcHistory)!;
     final sd = _stddev(d.skinTempAdcHistory);
     // Quantum floor matches analytics' tempInput(quantum: 1) guard
@@ -852,7 +888,7 @@ Map<String, dynamic> deriveDayBundle(Map<String, dynamic> inputJson) {
     // oscillating between two adjacent ADC counts has a nonzero but
     // sub-quantum SD, which standardizes ordinary quantization noise into
     // an inflated z. Below 1 ADC count of dispersion, abstain instead.
-    if (sd != null && sd >= 1) skinTempZ = (skinTempAdc - base) / sd;
+    if (sd != null && sd >= 1) skinTempZ = (skinTempBanked - base) / sd;
   }
 
   // WHOOP 5 stores skin temperature in real °C (centi-°C in this array), so
@@ -889,12 +925,13 @@ Map<String, dynamic> deriveDayBundle(Map<String, dynamic> inputJson) {
     // own oriented robust-z internally (consistent with the other inputs, which
     // pass raw values + their raw baselines).
     //
-    // The mean stays RAW — value and baseline have to be the same quantity, and
-    // the stored history is a series of raw nightly means. The settled fraction
-    // is the GATE on using it at all: below 0.80 the driver is refused for this
-    // night, by name, and readiness renormalises over the three that are left.
+    // Value and baseline have to be the same quantity: this is the same
+    // settled nightly mean that is banked as `skin_temp_adc`. The settled
+    // fraction is the GATE on using it at all: below 0.80 the driver is refused
+    // for this night, by name, and readiness renormalises over the three that
+    // are left.
     tempInput(
-      skinTempAdc,
+      skinTempNightly,
       d.skinTempAdcHistory,
       settledFraction: skinTempSettledFrac,
     ),
@@ -1391,11 +1428,11 @@ Map<String, dynamic> deriveDayBundle(Map<String, dynamic> inputJson) {
       'confidence': skinTempZ == null ? 0 : (tempProvisional ? 0.25 : 0.5),
       if (skinTempZ != null && tempProvisional) 'provisional': true,
       'tier': Tier.relative,
-      // Both columns: gen4 stores a raw ADC count, gen5 centi-°C. Either way
+      // Both columns: gen4's u16@72 temperature candidate, gen5 centi-°C. Either way
       // this is only ever a deviation from the user's OWN baseline. The two
       // never mix within one day's array — see derive_prepare.dart's
       // _skinTempFor / _skinTempUnit for the read-side gate.
-      'inputs_used': const ['skin_temp_raw', 'skin_temp_c'],
+      'inputs_used': const ['skin_temp_cand', 'skin_temp_c'],
       'note':
           'relative deviation (z) vs your baseline; raw sensor units, '
           'never an absolute °C',
@@ -1645,7 +1682,7 @@ Map<String, dynamic> deriveDayBundle(Map<String, dynamic> inputJson) {
     'resp': baselineBlock(d.respHistory, respToday, Baselines.respCfg),
     'skin_temp': baselineBlock(
       d.skinTempAdcHistory,
-      skinTempAdc,
+      skinTempBanked,
       _skinTempAdcCfg,
     ),
   };
@@ -1754,11 +1791,13 @@ Map<String, dynamic> deriveDayBundle(Map<String, dynamic> inputJson) {
       'ln_rmssd': lnToday,
       'resp_rate': respToday,
       'skin_temp_z': skinTempZ,
-      // RAW nightly skin-temp ADC mean — the personal BASELINE series for
+      // Nightly skin-temp ADC mean (of the settled samples, where the family
+      // has a settle band) — the personal BASELINE series for
       // skin_temp_z. ALWAYS present when there's sleep+temp data (even while z is
       // still null in the ≤3-day bootstrap), so the series fills and z starts
       // computing from ~day 4. This is the series _attachHistory must feed back.
-      'skin_temp_adc': skinTempAdc,
+      // Null on an unsettled night (see `skinTempBanked`).
+      'skin_temp_adc': skinTempBanked,
       // WHOOP 5 only: °C above (+) or below (-) the user's usual night.
       // Key only when present: no new key on every other night.
       if (skinTempDevC != null) 'skin_temp_dev_c': _round(skinTempDevC, 2),
