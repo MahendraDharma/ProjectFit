@@ -200,7 +200,9 @@ void main() {
       // quietly stop being true. Same profile, same series, height alone.
       const short = Profile(ageYears: 35, weightKg: 80, heightCm: 150, sex: 'm');
       const tall = Profile(ageYears: 35, weightKg: 80, heightCm: 195, sex: 'm');
-      final hr = <double>[for (var i = 0; i < 600; i++) 130.0];
+      // 540 min, not 600: ten hours at 130 bpm on the short profile is past
+      // the 5x basal daily ceiling and abstains (OpenStrap/analytics 6feab93).
+      final hr = <double>[for (var i = 0; i < 540; i++) 130.0];
 
       final s =
           DerivationEngine.wakeDayEnergy(hr, profile: short, restingHr: 55, deviceFamily: 'gen4')!;

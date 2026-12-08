@@ -2,7 +2,7 @@
  "day_result": [
   {
    "day_id": "2026-07-13",
-   "algo_version": 114,
+   "algo_version": 115,
    "payload_json": {
     "date": "2026-07-13",
     "day_confidence": 0.6,
@@ -148,11 +148,11 @@
        "kind": "DC"
       },
       "confidence": 0.95,
-      "tier": "HIGH",
+      "tier": "RELATIVE",
       "inputs_used": [
        "rr_cleaned"
       ],
-      "note": "Bauer 2006 PRSA DC; needs a long overnight RR record for mortality-grade stability"
+      "note": "Bauer 2006 PRSA DC; relative to own baseline on one device family only"
      },
      "prsa_ac": {
       "value": {
@@ -161,11 +161,11 @@
        "kind": "AC"
       },
       "confidence": 0.95,
-      "tier": "HIGH",
+      "tier": "RELATIVE",
       "inputs_used": [
        "rr_cleaned"
       ],
-      "note": "Bauer 2006 PRSA AC; needs a long overnight RR record for mortality-grade stability"
+      "note": "Bauer 2006 PRSA AC; relative to own baseline on one device family only"
      },
      "readiness_lnrmssd": {
       "value": {
@@ -175,7 +175,7 @@
        "cv_pct": 1.688921,
        "z": -1.056045,
        "swc": 0.033448,
-       "band": "suppressed",
+       "band": "normal",
        "saturation_flag": false
       },
       "confidence": 0.9,
@@ -23052,7 +23052,7 @@
      "midsleep_sec": -3589.0,
      "sleep_onset_sec": -17108.0,
      "active_min": 90.0,
-     "quiet_hrr": 0.17186959065025606,
+     "quiet_hrr": 0.1542306754450134,
      "trimp_net": null,
      "calories_total": 1707.6018200286808,
      "steps": 18240.0,
@@ -25076,11 +25076,11 @@
    "readiness": 72.95885235383324,
    "skipped": 0,
    "partial": 0,
-   "payload_sha256": "204cd98a0e37a6996623e751ddbd3d29f4fdb41433a5d7897b867ab75b1b4b43"
+   "payload_sha256": "664957847f44718d49bc503167420fdffd67a50d4ba3f9563e9f9ef0f253a06c"
   },
   {
    "day_id": "2026-07-14",
-   "algo_version": 114,
+   "algo_version": 115,
    "payload_json": {
     "date": "2026-07-14",
     "day_confidence": 0.6,
@@ -25226,11 +25226,11 @@
        "kind": "DC"
       },
       "confidence": 0.95,
-      "tier": "HIGH",
+      "tier": "RELATIVE",
       "inputs_used": [
        "rr_cleaned"
       ],
-      "note": "Bauer 2006 PRSA DC; needs a long overnight RR record for mortality-grade stability"
+      "note": "Bauer 2006 PRSA DC; relative to own baseline on one device family only"
      },
      "prsa_ac": {
       "value": {
@@ -25239,11 +25239,11 @@
        "kind": "AC"
       },
       "confidence": 0.95,
-      "tier": "HIGH",
+      "tier": "RELATIVE",
       "inputs_used": [
        "rr_cleaned"
       ],
-      "note": "Bauer 2006 PRSA AC; needs a long overnight RR record for mortality-grade stability"
+      "note": "Bauer 2006 PRSA AC; relative to own baseline on one device family only"
      },
      "readiness_lnrmssd": {
       "value": {
@@ -47950,7 +47950,7 @@
      "midsleep_sec": -3589.0,
      "sleep_onset_sec": -17108.0,
      "active_min": 240.0,
-     "quiet_hrr": 0.17007890935571285,
+     "quiet_hrr": 0.152401853206535,
      "trimp_net": null,
      "calories_total": 1707.6018200286808,
      "steps": 17640.0,
@@ -49477,7 +49477,7 @@
     "naps": {
      "value": [
       {
-       "start": 1784015998,
+       "start": 1784016002,
        "end": 1784018701,
        "duration_min": 45,
        "in_bed_min": 45,
@@ -49509,7 +49509,7 @@
       },
       {
        "is_main": false,
-       "onset_ts": 1784015998,
+       "onset_ts": 1784016002,
        "wake_ts": 1784018701,
        "duration_min": 45,
        "in_bed_min": 45,
@@ -49942,11 +49942,11 @@
    "readiness": 72.95885235383324,
    "skipped": 0,
    "partial": 0,
-   "payload_sha256": "5c4f9ff2675e41753dbb827a9de2c2c2538f3d6988fa4471186c0c2767260c0d"
+   "payload_sha256": "bfa9a77fc86a2badafbafd1b8787eae521bc39bf885e2926578ae231b9cd35af"
   },
   {
    "day_id": "2026-07-15",
-   "algo_version": 114,
+   "algo_version": 115,
    "payload_json": {
     "date": "2026-07-15",
     "day_confidence": 0.6,
@@ -50092,11 +50092,11 @@
        "kind": "DC"
       },
       "confidence": 0.95,
-      "tier": "HIGH",
+      "tier": "RELATIVE",
       "inputs_used": [
        "rr_cleaned"
       ],
-      "note": "Bauer 2006 PRSA DC; needs a long overnight RR record for mortality-grade stability"
+      "note": "Bauer 2006 PRSA DC; relative to own baseline on one device family only"
      },
      "prsa_ac": {
       "value": {
@@ -50105,11 +50105,11 @@
        "kind": "AC"
       },
       "confidence": 0.95,
-      "tier": "HIGH",
+      "tier": "RELATIVE",
       "inputs_used": [
        "rr_cleaned"
       ],
-      "note": "Bauer 2006 PRSA AC; needs a long overnight RR record for mortality-grade stability"
+      "note": "Bauer 2006 PRSA AC; relative to own baseline on one device family only"
      },
      "readiness_lnrmssd": {
       "value": {
@@ -71432,7 +71432,7 @@
      "midsleep_sec": -3589.0,
      "sleep_onset_sec": -17108.0,
      "active_min": 40.0,
-     "quiet_hrr": 0.17604784700419027,
+     "quiet_hrr": 0.16034063260340634,
      "trimp_net": null,
      "calories_total": 1595.2893200286808,
      "steps": 17640.0,
@@ -73230,7 +73230,7 @@
    "readiness": 61.79377627786914,
    "skipped": 0,
    "partial": 0,
-   "payload_sha256": "5b7be8a3c3e90766206470db2ce8335b7b01d608ccc3ad8c59dcf987e7d4581f"
+   "payload_sha256": "f0b46f307f673e71282cab1f8a4823aafbe69b86e6f91d326832d4c3b6f4d609"
   }
  ],
  "metric_series": [
@@ -73342,7 +73342,7 @@
   {
    "date": "2026-07-13",
    "key": "quiet_hrr",
-   "value": 0.17186959065025606
+   "value": 0.1542306754450134
   },
   {
    "date": "2026-07-13",
@@ -73552,7 +73552,7 @@
   {
    "date": "2026-07-14",
    "key": "quiet_hrr",
-   "value": 0.17007890935571285
+   "value": 0.152401853206535
   },
   {
    "date": "2026-07-14",
@@ -73762,7 +73762,7 @@
   {
    "date": "2026-07-15",
    "key": "quiet_hrr",
-   "value": 0.17604784700419027
+   "value": 0.16034063260340634
   },
   {
    "date": "2026-07-15",
@@ -73868,7 +73868,7 @@
  "metric_series_version": [
   {
    "date": "2026-07-13",
-   "algo_version": 114,
+   "algo_version": 115,
    "source": "band",
    "device_family": "gen5",
    "coverage_devices": "",
@@ -73876,7 +73876,7 @@
   },
   {
    "date": "2026-07-14",
-   "algo_version": 114,
+   "algo_version": 115,
    "source": "band",
    "device_family": "gen5",
    "coverage_devices": "",
@@ -73884,7 +73884,7 @@
   },
   {
    "date": "2026-07-15",
-   "algo_version": 114,
+   "algo_version": 115,
    "source": "band",
    "device_family": "gen5",
    "coverage_devices": "",
@@ -73894,13 +73894,13 @@
  "wake_day_features": [
   {
    "day_id": "2026-07-13",
-   "algo_version": 114,
+   "algo_version": 115,
    "payload_json": {
     "day_id": "2026-07-13",
     "active_min": 90,
     "movement_min": 89.0,
     "strain": null,
-    "quiet_hrr": 0.17186959065025606,
+    "quiet_hrr": 0.1542306754450134,
     "trimp_net": null,
     "strain_absent": "need_baseline:have=0,need=3",
     "absent_notes": {
@@ -75098,17 +75098,17 @@
      "coverage_pct": 100
     }
    },
-   "payload_sha256": "7b83681e48b9a2e460865a26433361c1bc9d1c20455c2b9f4fb6f81e1b326942"
+   "payload_sha256": "58cc241389aeebd883457d847fac6417d623418803e419ca15eb5683e5976c1c"
   },
   {
    "day_id": "2026-07-14",
-   "algo_version": 114,
+   "algo_version": 115,
    "payload_json": {
     "day_id": "2026-07-14",
     "active_min": 240,
     "movement_min": 239.0,
     "strain": null,
-    "quiet_hrr": 0.17007890935571285,
+    "quiet_hrr": 0.152401853206535,
     "trimp_net": null,
     "strain_absent": "need_baseline:have=1,need=3",
     "absent_notes": {
@@ -76306,17 +76306,17 @@
      "coverage_pct": 100
     }
    },
-   "payload_sha256": "e2dcd0e86b1073f35f1438a745ad59e319a97de9fda137a49ca0bc8c3ab9c954"
+   "payload_sha256": "0ce1bf107d7cdaf92cfd712b5f378c61e6da40b6e995ee050d62ec332c30180f"
   },
   {
    "day_id": "2026-07-15",
-   "algo_version": 114,
+   "algo_version": 115,
    "payload_json": {
     "day_id": "2026-07-15",
     "active_min": 40,
     "movement_min": 40.0,
     "strain": null,
-    "quiet_hrr": 0.17604784700419027,
+    "quiet_hrr": 0.16034063260340634,
     "trimp_net": null,
     "strain_absent": "need_baseline:have=2,need=3",
     "absent_notes": {
@@ -77418,7 +77418,7 @@
      "coverage_pct": 100
     }
    },
-   "payload_sha256": "9d0438042a295a539094afef3f422dc026a2c05a2989e332edc99b4445f50296"
+   "payload_sha256": "f7fc8c4483d6065982497e458b130c9fc4e962d841e11bc465d760921e6a3dae"
   }
  ],
  "activity_suggestions": [
@@ -77436,17 +77436,17 @@
    "linked_id": null
   },
   {
-   "id": "nap:1784015998",
+   "id": "nap:1784016002",
    "kind": "nap",
    "day_id": "2026-07-14",
-   "start_ts": 1784015998,
+   "start_ts": 1784016002,
    "end_ts": 1784018701,
-   "detection_start": 1784015998,
+   "detection_start": 1784016002,
    "detection_end": 1784018701,
-   "details_json": "{\"start\":1784015998,\"end\":1784018701,\"duration_min\":45,\"in_bed_min\":45,\"efficiency\":1.0,\"confidence\":0.85}",
+   "details_json": "{\"start\":1784016002,\"end\":1784018701,\"duration_min\":45,\"in_bed_min\":45,\"efficiency\":1.0,\"confidence\":0.85}",
    "status": "confirmed",
    "revision": 0,
-   "linked_id": "2026-07-14:1784015998"
+   "linked_id": "2026-07-14:1784016002"
   },
   {
    "id": "2026-07-15:1784116934",
@@ -77491,10 +77491,10 @@
  "sleep_nap": [
   {
    "day_id": "2026-07-14",
-   "start_ts": 1784015998,
+   "start_ts": 1784016002,
    "end_ts": 1784018701,
    "source": "confirmed",
-   "payload_json": "{\"start\":1784015998,\"end\":1784018701,\"duration_min\":45,\"in_bed_min\":45,\"efficiency\":1.0,\"confidence\":0.85,\"source\":\"confirmed\"}"
+   "payload_json": "{\"start\":1784016002,\"end\":1784018701,\"duration_min\":45,\"in_bed_min\":45,\"efficiency\":1.0,\"confidence\":0.85,\"source\":\"confirmed\"}"
   }
  ],
  "crossday_input": [

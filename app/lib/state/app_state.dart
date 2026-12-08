@@ -199,6 +199,12 @@ bool recoveryNightSettled({
   );
 }
 
+/// Live-gauge resting HR: the steady median of the nights before the newest
+/// (`ana.steadyRestingHr`, #471), the same ruler the day and saved sessions
+/// use, falling back to the newest night when fewer than three prior exist.
+double? steadyLiveRhr(List<double> last28, double newest) => ana.steadyRestingHr(
+    newest, last28.isEmpty ? const [] : last28.sublist(0, last28.length - 1));
+
 class AppState extends ChangeNotifier {
   late final BleEngine engine;
 
@@ -5641,7 +5647,7 @@ class AppState extends ChangeNotifier {
       _rhr28 = await LocalDb.trailingSeriesValues('rhr', 28);
       final vals = await LocalDb.trailingSeriesValues('rhr', 7);
       if (vals.isEmpty) return;
-      _nightlyRhr = vals.last;
+      _nightlyRhr = steadyLiveRhr(_rhr28, vals.last);
       // Adopt it into a session that started before this read completed, but
       // only to FILL A GAP — overwriting an anchor a running session was
       // already scored against would move its number mid-workout.

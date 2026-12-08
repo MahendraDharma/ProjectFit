@@ -1044,6 +1044,11 @@ Map<String, dynamic> deriveDayBundle(Map<String, dynamic> inputJson) {
   // abstains with the baseline grammar rather than pricing being awake at a
   // population constant.
   final quiet = personalQuietWakingHrr(d.quietHrrHistory);
+  // Strain and its curve are priced on the same slow resting HR the quiet level
+  // was measured on, not this morning's (#471). A typed resting HR has no
+  // history to smooth, so it passes through unchanged.
+  final rhrStrain = steadyRestingHr(rhrForTrimp,
+      (prof['resting_hr'] as num?) != null ? const [] : d.rhrHistory);
   // ── WHY the activity family is absent, named AT THE GATE THAT CAUSED IT ────
   //
   // These four figures — strain/TRIMP, the zone minutes, the ceiling they were
@@ -1186,7 +1191,7 @@ Map<String, dynamic> deriveDayBundle(Map<String, dynamic> inputJson) {
         )
       : strainScoreFromSeries(
           perMin,
-          restingHr: rhrForTrimp,
+          restingHr: rhrStrain,
           maxHr: hrMax,
           quietHrr: quiet.value!.hrr,
           sex: sexEnum,
@@ -1226,7 +1231,7 @@ Map<String, dynamic> deriveDayBundle(Map<String, dynamic> inputJson) {
   final nightShape = nightHrvShape(nn, nnTimes, coverage: rrCov);
   final strainCurve = _strainCurve(
     wakeHr,
-    restingHr: rhrForTrimp,
+    restingHr: rhrStrain,
     maxHr: hrMax,
     sex: sex,
     quietHrr: quiet.value?.hrr,

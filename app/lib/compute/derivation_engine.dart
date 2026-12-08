@@ -1833,7 +1833,34 @@ import 'vendor_sleep.dart';
 // band was measured on @68, so @72 has no settled fraction or settled mean
 // until one is measured: the nightly mean is the raw one and readiness refuses
 // the gen4 temperature driver.
-const int kAlgoVersion = 114;
+// 114 → 115: upstream analytics fixes, cherry-picked in order (OpenStrap/
+// analytics October fixes up to 3a7ca34, #100 #101 #97 #98, plus the December
+// fixes listed in docs/UPSTREAM_PORTS.md), and the edge-side adaptations of
+// OpenStrap/edge 698b7ce7. Nights: a night split by a long awakening keeps both
+// halves, its early-morning end is no longer dropped or booked as a nap,
+// recording gaps are not counted as sleep or bridged by sleep cycles, a night
+// still running at midnight is not scored half-finished, and immobility is
+// measured in seconds whatever the cadence; cardiopulmonary coupling is gone.
+// Scores: readiness and nightly HRV/stress are steadier across gaps and less
+// confident on a short history; the illness watch no longer flags an unusually
+// good night and carries across a short gap; the CVHR screen's confidence
+// scales with analysed hours and its "running higher" verdict is null until 6
+// older nights exist within 30 days; sleep need/debt, vo2max and the strain
+// target abstain on thin data; the temperature rhythm and alertness forecast
+// use local time. Steps: the live pedometer counts from stride periodicity.
+// Workouts: a 5-15 min rest with HR still raised stays inside one suggested
+// workout. December fixes in the same bump: strain, its curve, saved sessions
+// and the live gauge are priced on the steady median resting HR of the prior
+// nights (ana.steadyRestingHr, #471), not the newest night (edge 541903e0,
+// a5729528, 78ec76d0; the Garmin lane inherits it through deriveDayBundle with
+// its own lane history); a day's energy above 5x basal is refused instead of
+// billing artifact HR (partial windows share the ceiling); the HR-only sleep
+// fallback no longer treats the first sample after a recording hole as a run
+// start; a night the RMSSD artifact gate refused gets a second look that lets
+// the breathing exemption see a low-heart-rate night; the multivariate anomaly
+// persistence run carries across short unscored gaps but not long ones; and a
+// closed cycle over 60 days (a missed log) gives no luteal flag.
+const int kAlgoVersion = 115;
 
 /// First algo version whose gen4 skin temp comes from u16@72. Older gen4 (or
 /// unstamped) days hold u16@68 counts and stay out of baselines and records.
@@ -2085,6 +2112,8 @@ bool stripLegacyGen4Temp(Map<String, dynamic> payload, num? algoVersion) {
 // REPIN @ 77fe373: analytics main, #95 merge (readiness autonomic
 // merge + spread calibration + capped re-centring + robust lnRMSSD
 // centre), for v112.
+// Later upstream fixes were cherry-picked on top of this import (not a
+// repin); they are listed in docs/UPSTREAM_PORTS.md.
 const String kAnalyticsPin = '77fe373eb819fda235f80610e898a4bc20a7a249';
 // Repinned to analytics main's tip, which carries BOTH PR #72 (hrv_freq
 // Welch gap guard) and PR #73 (overreachingConjunction rhr quantum guard) —
@@ -5815,6 +5844,10 @@ class DerivationEngine {
             ? null
             : rhrFallbackFromHistory(history.valuesBefore('rhr', day.date,
                 family: _baselineFamily('rhr', daySub.deviceFamily))),
+        rhrHistory: profile.restingHrManual != null
+            ? const []
+            : history.valuesBefore('rhr', day.date,
+                family: _baselineFamily('rhr', daySub.deviceFamily)),
         maxHrUsed: (bundle['max_hr_used'] as num?)?.round(),
         liveStepsReal: liveSteps.total,
         liveStepsFromStrap: liveSteps.strap,
@@ -7542,6 +7575,7 @@ class DerivationEngine {
     required int dayCalendarEndSec,
     required int dataNowSec,
     double? restingHr,
+    List<double> rhrHistory = const [],
     double? dynFloorG,
     int liveStepsReal = 0,
     int liveStepsFromStrap = 0,
@@ -7572,6 +7606,7 @@ class DerivationEngine {
       dayCalendarEndSec: dayCalendarEndSec,
       dataNowSec: dataNowSec,
       restingHr: restingHr,
+      rhrHistory: rhrHistory,
       dynFloorG: dynFloorG,
       stepSpans: stepSpans,
       quietHrrHistory: quietHrrHistory,
@@ -8210,6 +8245,7 @@ class DerivationEngine {
     required int dayCalendarEndSec,
     required int dataNowSec,
     double? restingHr,
+    List<double> rhrHistory = const [],
     double? dynFloorG,
     List<List<int>> stepSpans = const [],
     int tonightSleepOnsetSec = 0,
@@ -8262,10 +8298,14 @@ class DerivationEngine {
     // never scores today (that would subtract today's own living from itself).
     // Below `quietHrrTraitMinMinutes` wake minutes the day measured that
     // window, not ordinary living, and contributes nothing.
-    final quietToday = (rhrForTrimp == null || hrMax == null)
+    // The level and the day are priced on the SAME slow resting HR, not this
+    // morning's: a raised night would otherwise shrink every minute against a
+    // level stored on calmer ones and score an ordinary day 0 (#471).
+    final rhrStrain = ana.steadyRestingHr(rhrForTrimp, rhrHistory);
+    final quietToday = (rhrStrain == null || hrMax == null)
         ? null
         : ana.dailyQuietWakingHrr(perMin,
-            restingHr: rhrForTrimp,
+            restingHr: rhrStrain,
             maxHr: hrMax,
             minMinutes: ana.quietHrrTraitMinMinutes);
     double? strain;
@@ -8350,7 +8390,7 @@ class DerivationEngine {
         // so a quiet afternoon cannot cancel a morning run.
         net = ana.netTrimpAboveQuiet(
           perMin,
-          restingHr: rhrForTrimp,
+          restingHr: rhrStrain,
           maxHr: hrMax,
           quietHrr: quiet.value!.hrr,
           sex: sexEnum,
@@ -9758,6 +9798,7 @@ class DerivationEngine {
       dayCalendarEndSec: localNextMidnightSecForDayLabel(inp.date),
       dataNowSec: inp.dataNowSec,
       restingHr: inp.rhr ?? inp.rhrFallback,
+      rhrHistory: inp.rhrHistory,
       dynFloorG: inp.dynFloorG,
       liveStepsReal: inp.liveStepsReal,
       liveStepsFromStrap: inp.liveStepsFromStrap,
@@ -10484,6 +10525,11 @@ class _DayBlocksInput {
   /// night of its own ([rhrFallbackFromHistory]). Never used for workout
   /// detection, which keeps needing a real night.
   final double? rhrFallback;
+
+  /// Prior nights' resting HR, so strain is scored against the same slow
+  /// reference the quiet level was measured on ([ana.steadyRestingHr]). Empty
+  /// when the user typed their own resting HR.
+  final List<double> rhrHistory;
   final int? maxHrUsed;
   final int liveStepsReal;
   /// Step-counter calibration read on the main isolate; null = uncalibrated.
@@ -10561,6 +10607,7 @@ class _DayBlocksInput {
     this.napExcludeEndSec,
     required this.rhr,
     this.rhrFallback,
+    this.rhrHistory = const [],
     required this.maxHrUsed,
     required this.liveStepsReal,
     this.counterProfile,

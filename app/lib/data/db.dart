@@ -11357,21 +11357,24 @@ class LocalDb {
   ///
   /// [before] (a `yyyy-MM-dd` day label) limits the window to days strictly
   /// before it, so a past day is measured against its own trailing baseline
-  /// rather than today's, and never against itself.
+  /// rather than today's, and never against itself. [since] keeps only days on
+  /// or after it (a recency floor).
   static Future<List<double>> trailingSeriesValues(
     String key,
     int n, {
     bool measuredOnly = true,
     String? before,
+    String? since,
   }) async {
     final db = await instance;
     final rows = await db.rawQuery(
       'SELECT value FROM metric_series '
       'WHERE key = ? AND value IS NOT NULL '
       '${before != null ? 'AND date < ? ' : ''}'
+      '${since != null ? 'AND date >= ? ' : ''}'
       '${measuredOnly ? 'AND date NOT IN ($_importedDatesSql) ' : ''}'
       'ORDER BY date DESC LIMIT ?',
-      [key, ?before, n],
+      [key, ?before, ?since, n],
     );
     return [for (final r in rows.reversed) (r['value'] as num).toDouble()];
   }
