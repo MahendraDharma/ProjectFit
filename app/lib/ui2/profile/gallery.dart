@@ -230,6 +230,8 @@ const _vitals = HomeVitals(
 );
 
 /// Everything, in the order the gallery lists it.
+void _galleryNoop(bool _) {}
+
 Map<String, Widget> galleryCases() => {...componentCases(), ...extraCases()};
 
 /// The components. Listed separately from [extraCases], the primitives and
@@ -882,6 +884,20 @@ final _metres = List<double>.generate(
     120, (i) => 180 + 240 * sin(i / 120 * pi) + (i % 7) * 3.0);
 
 Map<String, Widget> extraCases() => {
+      // Material widgets on the token theme (buildTheme's component
+      // themes): swept for overflow at every text scale like the rest.
+      'material_text_button': Wrap(children: [
+        TextButton(onPressed: () {}, child: const Text('Back to today')),
+        TextButton(onPressed: () {}, child: const Text('Edit')),
+      ]),
+      'material_switch': const Row(children: [
+        Switch(value: true, onChanged: _galleryNoop),
+        Switch(value: false, onChanged: _galleryNoop),
+      ]),
+      'material_dialog': const AlertDialog(
+        title: Text('Delete this session?'),
+        content: Text('It is removed from your history. This cannot be undone.'),
+      ),
       // The edge treatment that tells a horizontal row it continues. Swept
       // rather than photographed because the state worth seeing is the one a
       // still cannot hold: it is ABSENT when the content fits, present when it

@@ -300,7 +300,7 @@ class _Field extends StatelessWidget {
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(vertical: S.x3),
             enabledBorder:
-                UnderlineInputBorder(borderSide: BorderSide(color: p.line)),
+                UnderlineInputBorder(borderSide: BorderSide(color: p.field)),
             focusedBorder: UnderlineInputBorder(
                 borderSide: BorderSide(color: p.on(C.green))),
           ),

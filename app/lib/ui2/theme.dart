@@ -169,6 +169,12 @@ class P {
   /// on its shadow and gets no stroke at all (transparent).
   Color get stroke => dark ? const Color(0xFF2A2C32) : const Color(0x00000000);
 
+  /// A control's boundary: a text field's underline, a switch's idle
+  /// outline. Non-text UI needs 3:1, which [line] (1.25:1) never was. Solved
+  /// against every surface a field can sit on: light 3.49 (card) / 3.18 (bg)
+  /// / 3.01 (card2); dark 3.41 (card) / 3.91 (bg) / 3.03 (card2).
+  Color get field => dark ? const Color(0xFF6B7080) : const Color(0xFF83899A);
+
   /// [stroke] as a border, or null on the light look so nothing is drawn.
   Border? get cardBorder => dark ? Border.all(color: stroke) : null;
   Color get track => dark ? const Color(0xFF2E3036) : const Color(0xFFE3E6EC);
@@ -554,15 +560,87 @@ class _Gated extends PageTransitionsBuilder {
 
 ThemeData buildTheme(Brightness b) {
   final p = P(b == Brightness.dark);
+  // The scheme is SPELLED OUT from the tokens rather than seeded: a seeded
+  // scheme hands every Material widget (TextButton, Switch, dialogs, snack
+  // bars, spinners, text fields) M3 tonal greens that no contrast test ever
+  // measured. `test/ui2_material_theme_test.dart` pins each of these.
+  final scheme = ColorScheme(
+    brightness: b,
+    primary: p.fill(C.green),
+    onPrimary: p.inkOnFill,
+    secondary: p.fill(C.blue),
+    onSecondary: p.inkOnFill,
+    error: p.fill(C.red),
+    onError: p.inkOnFill,
+    surface: p.card,
+    onSurface: p.ink,
+    onSurfaceVariant: p.ink2,
+    surfaceContainerHighest: p.card2,
+    surfaceContainerHigh: p.card2,
+    surfaceContainer: p.card,
+    outline: p.field,
+    outlineVariant: p.line,
+  );
+  // A snack bar is dark on both looks (the tab pill's tone), so its ink is
+  // the pill's light disc, not the page ink.
+  final toastInk = p.navOn;
   return ThemeData(
     brightness: b,
     scaffoldBackgroundColor: p.bg,
-    colorScheme:
-        ColorScheme.fromSeed(seedColor: C.green, brightness: b, surface: p.card),
+    colorScheme: scheme,
     fontFamily: 'DMSans',
     fontFamilyFallback: const ['Manrope'],
     splashFactory: NoSplash.splashFactory,
     highlightColor: const Color(0x00000000),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: p.on(C.green),
+        textStyle: F.body.copyWith(fontWeight: FontWeight.w600),
+        minimumSize: const Size(S.tap, S.tap),
+        padding: const EdgeInsets.symmetric(horizontal: S.x3),
+        shape: const RoundedRectangleBorder(borderRadius: R.rPill),
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((s) =>
+          s.contains(WidgetState.selected) ? p.inkOnFill : p.field),
+      trackColor: WidgetStateProperty.resolveWith((s) =>
+          s.contains(WidgetState.selected) ? p.fill(C.green) : p.card2),
+      trackOutlineColor: WidgetStateProperty.resolveWith((s) =>
+          s.contains(WidgetState.selected) ? p.fill(C.green) : p.field),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: p.card,
+      surfaceTintColor: const Color(0x00000000),
+      shape: const RoundedRectangleBorder(borderRadius: R.rXl),
+      titleTextStyle: F.head.copyWith(color: p.ink),
+      contentTextStyle: F.body.copyWith(color: p.ink2),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: p.navBg,
+      contentTextStyle: F.cap.copyWith(color: toastInk),
+      actionTextColor: toastInk,
+      closeIconColor: toastInk,
+      behavior: SnackBarBehavior.floating,
+      shape: const RoundedRectangleBorder(borderRadius: R.rLg),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: p.ink3,
+      linearTrackColor: p.track,
+      circularTrackColor: const Color(0x00000000),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      labelStyle: F.cap.copyWith(color: p.ink3),
+      hintStyle: F.body.copyWith(color: p.ink3),
+      // 12 + a 16/24 line + 12 = 48: a field is a touch target too.
+      contentPadding: const EdgeInsets.symmetric(vertical: S.x3),
+      enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: p.field)),
+      focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: p.ink, width: 2)),
+      errorBorder: UnderlineInputBorder(borderSide: BorderSide(color: p.on(C.red))),
+      focusedErrorBorder:
+          UnderlineInputBorder(borderSide: BorderSide(color: p.on(C.red), width: 2)),
+      errorStyle: F.cap.copyWith(color: p.on(C.red)),
+    ),
     pageTransitionsTheme: PageTransitionsTheme(builders: {
       for (final e in const PageTransitionsTheme().builders.entries)
         e.key: _Gated(e.value),

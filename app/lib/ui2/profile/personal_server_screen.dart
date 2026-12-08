@@ -333,7 +333,7 @@ class _PersonalServerScreenState extends State<PersonalServerScreen> {
           hintStyle: F.cap.copyWith(color: p.ink3),
           isDense: true,
           enabledBorder:
-              UnderlineInputBorder(borderSide: BorderSide(color: p.line)),
+              UnderlineInputBorder(borderSide: BorderSide(color: p.field)),
           focusedBorder:
               UnderlineInputBorder(borderSide: BorderSide(color: p.ink2)),
         ),
