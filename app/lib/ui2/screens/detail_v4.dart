@@ -18,6 +18,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../data/day_label.dart';
 import '../../data/db.dart';
 import '../../data/local_repository.dart';
+import '../../data/source_choice.dart';
 import '../../health/health_readings_import.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/decimal_text.dart';
@@ -1083,7 +1084,38 @@ class _StressEnergyRowState extends State<StressEnergyRow> with RevisionReload {
     } else {
       final d = _band;
       final st = d?.stress.value;
-      if (st != null && st.timeline.isNotEmpty) {
+      // The owner's primary source (WHOOP / Garmin / average): the day's
+      // stress average and the current Body Battery, ours against the
+      // watch's own today ([resolveOnReadScore]). Null in WHOOP mode or with
+      // nothing from the watch today: the row below is exactly as before.
+      final mode = PrimarySourceSetting.current;
+      final hasWatch = _watchStress != null || _watchBattery != null;
+      final stressChoice = hasWatch
+          ? resolveOnReadScore('all_day_stress',
+              mode: mode, ours: st?.average, watch: _watchStress)
+          : null;
+      final batteryChoice = hasWatch
+          ? resolveOnReadScore('body_battery',
+              mode: mode, ours: d?.battery.value?.current, watch: _watchBattery)
+          : null;
+      String line(ResolvedValue r) {
+        final tag = sourceTagLabel(r.toJson(), l) ?? '';
+        if (r.origin != ValueOrigin.band) return tag;
+        return r.fallback ? '$bandText · $tag' : bandText;
+      }
+
+      if (stressChoice != null && stressChoice.origin != ValueOrigin.band) {
+        stress = StressSummaryCard(
+          current: stressChoice.value.toDouble(),
+          source: line(stressChoice),
+          onTap: stressChoice.origin == ValueOrigin.average && d != null
+              ? () => go(c, EstimateDetailScreen(
+                  stressTitle,
+                  AllDayStressCard(d.stress,
+                      dayStartSec: d.dayStartSec, choice: stressChoice)))
+              : () => go(c, const GarminStressScreen()),
+        );
+      } else if (st != null && st.timeline.isNotEmpty) {
         final scores = [for (final p in st.timeline) p.score];
         stress = StressSummaryCard(
           current: scores.last,
@@ -1091,9 +1123,11 @@ class _StressEnergyRowState extends State<StressEnergyRow> with RevisionReload {
           lowest: scores.reduce(math.min),
           average: st.average,
           updatedSec: st.timeline.last.tSec + 300,
-          source: bandText,
+          source: stressChoice == null ? bandText : line(stressChoice),
           onTap: () => go(c, EstimateDetailScreen(
-              stressTitle, AllDayStressCard(d!.stress, dayStartSec: d.dayStartSec))),
+              stressTitle,
+              AllDayStressCard(d!.stress,
+                  dayStartSec: d.dayStartSec, choice: stressChoice))),
         );
       } else if (_watchStress != null) {
         stress = StressSummaryCard(
@@ -1112,12 +1146,25 @@ class _StressEnergyRowState extends State<StressEnergyRow> with RevisionReload {
         );
       }
       final bb = d?.battery.value;
-      if (bb != null) {
+      if (batteryChoice != null && batteryChoice.origin != ValueOrigin.band) {
+        battery = BatteryBar(
+          level: batteryChoice.value.toDouble(),
+          source: line(batteryChoice),
+          onTap: batteryChoice.origin == ValueOrigin.average && d != null
+              ? () => go(c, EstimateDetailScreen(
+                  batteryTitle,
+                  BodyBatteryCard(d.battery,
+                      dayStartSec: d.dayStartSec, choice: batteryChoice)))
+              : () => go(c, const BodyBatteryScreen()),
+        );
+      } else if (bb != null) {
         battery = BatteryBar(
           level: bb.current,
-          source: bandText,
+          source: batteryChoice == null ? bandText : line(batteryChoice),
           onTap: () => go(c, EstimateDetailScreen(
-              batteryTitle, BodyBatteryCard(d!.battery, dayStartSec: d.dayStartSec))),
+              batteryTitle,
+              BodyBatteryCard(d!.battery,
+                  dayStartSec: d.dayStartSec, choice: batteryChoice))),
         );
       } else if (_watchBattery != null) {
         battery = BatteryBar(

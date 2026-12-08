@@ -16472,5 +16472,7 @@
   "primarySourceGarmin": "Garmin",
   "primarySourceGarminSub": "Worked out from the watch's heart rate, or the watch's own number where we have none. WHOOP's where Garmin has nothing, and labelled so",
   "primarySourceAverage": "Average",
-  "primarySourceAverageSub": "The mean of WHOOP and Garmin, scores included. One side alone where the other has nothing, and labelled so"
+  "primarySourceAverageSub": "The mean of WHOOP and Garmin, scores included. One side alone where the other has nothing, and labelled so",
+  "sourceTagNoCounterpart": "WHOOP · no Garmin equivalent",
+  "sourceChartBandEstimate": "Chart and figures below: ProjectFit’s estimate from WHOOP"
 }

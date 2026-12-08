@@ -19,6 +19,8 @@ import '../../compute/hr_max.dart' show estimatedMaxHr;
 import '../../compute/profile.dart' show bmiOf, workoutSex;
 import '../../data/day_label.dart';
 import '../../data/local_repository.dart';
+import '../../data/source_choice.dart';
+import '../../data/source_values.dart' show daySourceRead;
 import '../../l10n/app_localizations.dart';
 import '../../models/metric.dart' show needMessageFromNote;
 import '../ui2.dart';
@@ -44,6 +46,13 @@ class GarminStyleData {
   final int? dayStartSec;
   final num? age;
 
+  /// The owner's primary-source choice applied to the headline numbers
+  /// ([resolveOnReadScore]): the day's average stress and the current Body
+  /// Battery against the watch's own. Null in WHOOP mode and on a day the
+  /// watch has nothing for, which is every day while the choice is WHOOP.
+  final ResolvedValue? stressChoice;
+  final ResolvedValue? batteryChoice;
+
   const GarminStyleData({
     required this.stress,
     required this.battery,
@@ -53,6 +62,8 @@ class GarminStyleData {
     this.day,
     this.dayStartSec,
     this.age,
+    this.stressChoice,
+    this.batteryChoice,
   });
 
   static const _absentIntensity = ana.Metric<ana.IntensityWeek>.absent(
@@ -239,6 +250,26 @@ class GarminStyleData {
         ? empty.battery
         : ana.bodyBattery(slots, showFromSec: start);
 
+    // The primary source, on a day the watch has something for (the same
+    // gate the repository uses for every other day value).
+    ResolvedValue? stressChoice, batteryChoice;
+    final mode = PrimarySourceSetting.current;
+    if (mode != PrimarySource.whoop) {
+      try {
+        final sides = await daySourceRead(day);
+        if (sides.garminDay) {
+          stressChoice = resolveOnReadScore('all_day_stress',
+              mode: mode,
+              ours: stress.value?.average,
+              watch: sides.rows['stress']?.garminDevice?.value);
+          batteryChoice = resolveOnReadScore('body_battery',
+              mode: mode,
+              ours: battery.value?.current,
+              watch: sides.rows['body_battery']?.garminDevice?.value);
+        }
+      } catch (_) {/* an addition: the cards still show ours */}
+    }
+
     return GarminStyleData(
       stress: stress,
       battery: battery,
@@ -248,6 +279,8 @@ class GarminStyleData {
       day: day,
       dayStartSec: start,
       age: age,
+      stressChoice: stressChoice,
+      batteryChoice: batteryChoice,
     );
   }
 
@@ -374,16 +407,65 @@ String stressBandWord(AppLocalizations? l, String band) => switch (band) {
       _ => l?.stressBandHigh ?? 'High',
     };
 
+/// A headline number the primary-source choice resolved to the watch's own
+/// (or to an average) with nothing of ours to chart under it: the number and
+/// its tag, nothing else.
+class _ChoiceOnlyCard extends StatelessWidget {
+  final String title;
+  final ResolvedValue choice;
+  const _ChoiceOnlyCard(this.title, this.choice);
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    return Surface(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: F.head.copyWith(color: p.ink)),
+        const SizedBox(height: S.x2),
+        Text('${choice.value.round()}', style: F.n34.copyWith(color: p.ink)),
+        SourceTag(choice.toJson()),
+      ]),
+    );
+  }
+}
+
+/// Under a resolved headline: its tag, and when the headline is not WHOOP's,
+/// that the chart and figures below it still are ProjectFit's estimate from
+/// the band.
+List<Widget> _choiceLines(BuildContext c, ResolvedValue? choice) {
+  if (choice == null) return const [];
+  final l = AppLocalizations.of(c);
+  final p = P.of(c);
+  return [
+    SourceTag(choice.toJson()),
+    if (choice.origin != ValueOrigin.band)
+      Text(
+          l?.sourceChartBandEstimate ??
+              'Chart and figures below: ProjectFit’s estimate from WHOOP',
+          key: const ValueKey('source-chart-band'),
+          style: F.cap.copyWith(color: p.ink3)),
+  ];
+}
+
 class AllDayStressCard extends StatelessWidget {
   final ana.Metric<ana.AllDayStress> stress;
   final int? dayStartSec;
-  const AllDayStressCard(this.stress, {super.key, this.dayStartSec});
+
+  /// The day's average resolved by the primary-source choice
+  /// ([GarminStyleData.stressChoice]); null keeps the card as it was.
+  final ResolvedValue? choice;
+  const AllDayStressCard(this.stress,
+      {super.key, this.dayStartSec, this.choice});
 
   @override
   Widget build(BuildContext c) {
     final l = AppLocalizations.of(c);
     final p = P.of(c);
     final v = stress.value;
+    final ch = choice;
+    if (v == null && ch != null) {
+      return _ChoiceOnlyCard(l?.stressDayTitle ?? 'Stress', ch);
+    }
     if (v == null) {
       return StatusCard(
         l?.stressDayLearningTitle ?? 'Stress is still learning',
@@ -394,7 +476,8 @@ class AllDayStressCard extends StatelessWidget {
         icon: LucideIcons.hourglass,
       );
     }
-    final band = ana.stressBand(v.average);
+    final headline = (ch?.value ?? v.average).toDouble();
+    final band = ana.stressBand(headline);
     return Surface(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(
@@ -403,7 +486,7 @@ class AllDayStressCard extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(l?.stressDayTitle ?? 'Stress', style: F.head.copyWith(color: p.ink)),
-            Pill(stressBandWord(l, band), stressColor(v.average), wrap: true),
+            Pill(stressBandWord(l, band), stressColor(headline), wrap: true),
           ],
         ),
         const SizedBox(height: S.x2),
@@ -411,7 +494,7 @@ class AllDayStressCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text('${v.average.round()}', style: F.n34.copyWith(color: p.ink)),
+            Text('${headline.round()}', style: F.n34.copyWith(color: p.ink)),
             const SizedBox(width: S.x2),
             Flexible(
               child: Text(
@@ -422,6 +505,7 @@ class AllDayStressCard extends StatelessWidget {
             ),
           ],
         ),
+        ..._choiceLines(c, ch),
         const SizedBox(height: S.x3),
         SizedBox(
           height: 64,
@@ -493,13 +577,22 @@ class _StressBars extends CustomPainter {
 class BodyBatteryCard extends StatelessWidget {
   final ana.Metric<ana.BodyBattery> battery;
   final int? dayStartSec;
-  const BodyBatteryCard(this.battery, {super.key, this.dayStartSec});
+
+  /// The current level resolved by the primary-source choice
+  /// ([GarminStyleData.batteryChoice]); null keeps the card as it was.
+  final ResolvedValue? choice;
+  const BodyBatteryCard(this.battery,
+      {super.key, this.dayStartSec, this.choice});
 
   @override
   Widget build(BuildContext c) {
     final l = AppLocalizations.of(c);
     final p = P.of(c);
     final v = battery.value;
+    final ch = choice;
+    if (v == null && ch != null) {
+      return _ChoiceOnlyCard(l?.batteryTitle ?? 'Body Battery', ch);
+    }
     if (v == null) {
       return StatusCard(
         l?.batteryLearningTitle ?? 'Body Battery needs a night first',
@@ -522,7 +615,8 @@ class BodyBatteryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text('${v.current.round()}', style: F.n34.copyWith(color: p.ink)),
+            Text('${(ch?.value ?? v.current).round()}',
+                style: F.n34.copyWith(color: p.ink)),
             const SizedBox(width: S.x2),
             Flexible(
               child: Text(l?.batteryAt(at) ?? 'at $at',
@@ -530,6 +624,7 @@ class BodyBatteryCard extends StatelessWidget {
             ),
           ],
         ),
+        ..._choiceLines(c, ch),
         const SizedBox(height: S.x3),
         SizedBox(
           height: 80,
@@ -698,7 +793,12 @@ ana.Metric<ana.SleepScore> sleepScoreOfNight(Map<String, dynamic> n) =>
 
 class SleepScoreCard extends StatelessWidget {
   final ana.Metric<ana.SleepScore> score;
-  const SleepScoreCard(this.score, {super.key});
+
+  /// The primary-source choice ([PrimarySourceSetting.current]); null reads
+  /// the saved one. The watch has no Sleep Score, so outside WHOOP mode the
+  /// card says the number is WHOOP's ([noCounterpartSource]).
+  final PrimarySource? mode;
+  const SleepScoreCard(this.score, {super.key, this.mode});
 
   @override
   Widget build(BuildContext c) {
@@ -733,6 +833,8 @@ class SleepScoreCard extends StatelessWidget {
         ),
         const SizedBox(height: S.x2),
         Text('${v.score.round()}', style: F.n34.copyWith(color: p.ink)),
+        SourceTag(noCounterpartSource(
+            v.score, mode ?? PrimarySourceSetting.current)),
         const SizedBox(height: S.x3),
         for (final e in v.components.entries) ...[
           Row(children: [

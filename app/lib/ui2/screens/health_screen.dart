@@ -923,9 +923,12 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       Section(
         l?.healthGroupEnergy ?? 'Stress & energy',
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          AllDayStressCard(d.garmin.stress, dayStartSec: d.garmin.dayStartSec),
+          AllDayStressCard(d.garmin.stress,
+              dayStartSec: d.garmin.dayStartSec, choice: d.garmin.stressChoice),
           const SizedBox(height: S.x3),
-          BodyBatteryCard(d.garmin.battery, dayStartSec: d.garmin.dayStartSec),
+          BodyBatteryCard(d.garmin.battery,
+              dayStartSec: d.garmin.dayStartSec,
+              choice: d.garmin.batteryChoice),
           const SizedBox(height: S.x3),
           ActionCard(
             l?.snapshotTitle ?? 'Health Snapshot',

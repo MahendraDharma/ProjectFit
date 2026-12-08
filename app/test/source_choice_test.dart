@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:projectfit_analytics/onehz.dart' as ana;
 import 'package:projectfit/compute/derivation_engine.dart';
 import 'package:projectfit/compute/garmin_lane.dart';
 import 'package:projectfit/compute/profile.dart';
@@ -24,6 +25,7 @@ import 'package:projectfit/models/metric.dart';
 import 'package:projectfit/models/payloads.dart';
 import 'package:projectfit/state/prefs.dart';
 import 'package:projectfit/ui2/profile/primary_source.dart';
+import 'package:projectfit/ui2/screens/garmin_style.dart';
 import 'package:projectfit/ui2/source_tag.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -513,6 +515,116 @@ void main() {
       for (final c in ['date', 'metric', 'whoop', 'garmin']) {
         expect(rows.first.containsKey(c), isTrue, reason: c);
       }
+    });
+  });
+
+  // The Garmin-style scores computed on read (ui2/screens/garmin_style.dart)
+  // are not stored rows, so the choice is applied where they are shown: the
+  // watch's own Body Battery and stress level as the Garmin side, and the
+  // Sleep Score (which the watch does not send) labelled as having none.
+  group('on-read scores', () {
+    test('WHOOP mode resolves nothing, so nothing is labelled', () {
+      expect(
+          resolveOnReadScore('body_battery',
+              mode: PrimarySource.whoop, ours: 60, watch: 40),
+          isNull);
+      expect(noCounterpartSource(81, PrimarySource.whoop), isNull);
+    });
+
+    test('Garmin takes the watch, Average the mean, each with a fallback', () {
+      final g = resolveOnReadScore('body_battery',
+          mode: PrimarySource.garmin, ours: 60, watch: 40)!;
+      expect(g.value, 40);
+      expect(g.origin, ValueOrigin.garminDevice);
+      expect(sourceTagText(g.toJson()), 'Garmin watch');
+      final a = resolveOnReadScore('all_day_stress',
+          mode: PrimarySource.average, ours: 30.5, watch: 41)!;
+      expect(a.value, closeTo(35.75, 1e-9));
+      expect(a.origin, ValueOrigin.average);
+      final noWatch = resolveOnReadScore('body_battery',
+          mode: PrimarySource.garmin, ours: 60)!;
+      expect(noWatch.value, 60);
+      expect(noWatch.fallback, isTrue);
+      expect(sourceTagText(noWatch.toJson()), 'WHOOP (no Garmin value)');
+      final watchOnly = resolveOnReadScore('all_day_stress',
+          mode: PrimarySource.average, watch: 22)!;
+      expect(watchOnly.origin, ValueOrigin.garminDevice);
+      expect(watchOnly.fallback, isTrue);
+      expect(
+          resolveOnReadScore('body_battery', mode: PrimarySource.average),
+          isNull);
+    });
+
+    test('the Sleep Score has no Garmin counterpart and says so', () {
+      final s = noCounterpartSource(81, PrimarySource.garmin)!;
+      expect(s['origin'], 'band');
+      expect(s['no_counterpart'], isTrue);
+      expect(s['tag'], 'WHOOP (no Garmin equivalent)');
+      expect(sourceTagLabel(s, null), 'WHOOP · no Garmin equivalent');
+    });
+
+    Widget host(Widget child) => MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: SingleChildScrollView(child: child)),
+        );
+    final t0 = DateTime(2026, 7, 14).millisecondsSinceEpoch ~/ 1000;
+    final slots = [
+      for (var i = 0; i < 84; i++)
+        ana.BatterySlot(t0 - 7 * 3600 + i * 300, ana.BatteryState.asleep,
+            stress: 20),
+      for (var i = 0; i < 24; i++)
+        ana.BatterySlot(t0 + 9 * 3600 + i * 300, ana.BatteryState.active,
+            hrr: 0.7),
+    ];
+    const night = {
+      'duration_min': 412,
+      'need_min': 465,
+      'deep_min': 70,
+      'rem_min': 90,
+      'awake_min': 20,
+    };
+
+    testWidgets('Body Battery: the watch number leads, tagged, and the chart '
+        'says it is ours', (t) async {
+      final battery = ana.bodyBattery(slots, showFromSec: t0);
+      expect(battery.value, isNotNull);
+      final choice = resolveOnReadScore('body_battery',
+          mode: PrimarySource.garmin,
+          ours: battery.value!.current,
+          watch: 37)!;
+      await t.pumpWidget(host(
+          BodyBatteryCard(battery, dayStartSec: t0, choice: choice)));
+      expect(find.text('37'), findsOneWidget);
+      expect(find.text('Garmin watch'), findsOneWidget);
+      expect(find.byKey(const ValueKey('source-chart-band')), findsOneWidget);
+      // WHOOP mode: no choice, the card exactly as before.
+      await t.pumpWidget(host(BodyBatteryCard(battery, dayStartSec: t0)));
+      expect(find.byKey(const ValueKey('source-tag')), findsNothing);
+      expect(find.byKey(const ValueKey('source-chart-band')), findsNothing);
+      expect(find.text('${battery.value!.current.round()}'), findsWidgets);
+    });
+
+    testWidgets('stress with nothing of ours still shows the watch, labelled',
+        (t) async {
+      final none = ana.allDayStress(const [], List<double?>.filled(3, 60));
+      expect(none.value, isNull);
+      final choice = resolveOnReadScore('all_day_stress',
+          mode: PrimarySource.average, watch: 28)!;
+      await t.pumpWidget(host(AllDayStressCard(none, choice: choice)));
+      expect(find.text('28'), findsOneWidget);
+      expect(find.text('Garmin watch · no WHOOP value'), findsOneWidget);
+    });
+
+    testWidgets('the Sleep Score is tagged outside WHOOP mode only', (t) async {
+      final score = sleepScoreOfNight(night);
+      expect(score.present, isTrue);
+      await t.pumpWidget(
+          host(SleepScoreCard(score, mode: PrimarySource.whoop)));
+      expect(find.byKey(const ValueKey('source-tag')), findsNothing);
+      await t.pumpWidget(
+          host(SleepScoreCard(score, mode: PrimarySource.average)));
+      expect(find.text('WHOOP · no Garmin equivalent'), findsOneWidget);
     });
   });
 }

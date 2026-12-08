@@ -15,6 +15,9 @@ String? sourceTagLabel(Map<String, Object?>? source, AppLocalizations? l) {
   if (source['not_averaged'] == true) {
     return l?.sourceTagNotAveraged ?? 'WHOOP · not averaged';
   }
+  if (source['no_counterpart'] == true) {
+    return l?.sourceTagNoCounterpart ?? 'WHOOP · no Garmin equivalent';
+  }
   return switch (source['origin']) {
     'average' => l?.sourceTagAverage ?? 'Avg WHOOP + Garmin',
     'band' => fallback

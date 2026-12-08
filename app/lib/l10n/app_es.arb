@@ -2724,5 +2724,7 @@
   "primarySourceGarmin": "Garmin",
   "primarySourceGarminSub": "Calculadas a partir del pulso del reloj, o la cifra propia del reloj donde no tenemos ninguna. La de WHOOP donde Garmin no tiene nada, y así indicado",
   "primarySourceAverage": "Media",
-  "primarySourceAverageSub": "La media de WHOOP y Garmin, puntuaciones incluidas. Un solo lado donde el otro no tiene nada, y así indicado"
+  "primarySourceAverageSub": "La media de WHOOP y Garmin, puntuaciones incluidas. Un solo lado donde el otro no tiene nada, y así indicado",
+  "sourceTagNoCounterpart": "WHOOP · sin equivalente en Garmin",
+  "sourceChartBandEstimate": "Gráfico y cifras de abajo: estimación de ProjectFit a partir de WHOOP"
 }

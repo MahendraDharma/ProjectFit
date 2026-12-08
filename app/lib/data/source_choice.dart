@@ -108,6 +108,9 @@ const Map<String, CombineRule> kCombineRules = {
   'calories_total': CombineRule.meanRounded,
   'steps': CombineRule.meanRounded,
   'max_hr_used': CombineRule.band,
+  // The Garmin-style scores computed on read ([resolveOnReadScore]).
+  'body_battery': CombineRule.mean,
+  'all_day_stress': CombineRule.mean,
 };
 
 /// One resolved value and everything its label needs.
@@ -231,6 +234,7 @@ String sourceTagText(Map<String, Object?>? source) {
   final origin = source['origin'];
   final fallback = source['fallback'] == true;
   if (source['not_averaged'] == true) return 'WHOOP (not averaged)';
+  if (source['no_counterpart'] == true) return 'WHOOP (no Garmin equivalent)';
   switch (origin) {
     case 'average':
       return 'Average (WHOOP + Garmin)';
@@ -242,6 +246,60 @@ String sourceTagText(Map<String, Object?>? source) {
       return fallback ? 'Garmin watch (no WHOOP value)' : 'Garmin watch';
   }
   return '';
+}
+
+// ── the Garmin-style scores computed on read ────────────────────────────────
+//
+// `ui2/screens/garmin_style.dart` computes all-day stress, Body Battery and a
+// Sleep Score on read from the band's stored data. They are not rows of
+// [kSourceMetrics] (nothing stores them), so the choice is applied where they
+// are shown, with the same rules and labels:
+//  * Body Battery: ours (from the band) against the watch's own Body Battery
+//    (`body_battery` observation: the day's last level, `source_values.dart`).
+//  * All-day stress: our day average against the watch's own stress level
+//    (`stress_level` observation: the mean of the day's samples). Same 0-100
+//    scale and name, different algorithms, exactly like the `stress` row.
+//  * Sleep Score: the watch sends none (Connect IQ gives third-party apps no
+//    sleep score or stages, docs/GARMIN_BRIDGE.md), so in Garmin and Average
+//    mode it stays WHOOP's and says so ([noCounterpartSource]).
+// The curves, minutes and components on those cards stay ours; only the
+// headline number is resolved, and a card whose headline is not WHOOP's says
+// that the chart below it is.
+
+/// [resolveSides] for an on-read score: [ours] is ProjectFit's value from the
+/// band, [watch] the watch's own number for the same day. Null in WHOOP mode
+/// (nothing is labelled there, as everywhere else) and when neither side has
+/// a value.
+ResolvedValue? resolveOnReadScore(
+  String metric, {
+  required PrimarySource mode,
+  num? ours,
+  num? watch,
+}) {
+  if (mode == PrimarySource.whoop) return null;
+  return resolveSides(metric,
+      mode: mode,
+      band: ours,
+      garminDevice: watch == null || !watch.isFinite
+          ? null
+          : SourcedValue(
+              value: watch, source: 'garmin', kind: SourceKind.device));
+}
+
+/// The `source` map for a value that has no Garmin counterpart at all (the
+/// Sleep Score): WHOOP's, labelled as such in Garmin and Average mode. Null
+/// in WHOOP mode.
+Map<String, Object?>? noCounterpartSource(num value, PrimarySource mode) {
+  if (mode == PrimarySource.whoop) return null;
+  final m = <String, Object?>{
+    'value': value,
+    'mode': mode.name,
+    'origin': ValueOrigin.band.name,
+    'fallback': false,
+    'no_counterpart': true,
+  };
+  m['tag'] = sourceTagText(m);
+  return m;
 }
 
 // ── payload overlays ─────────────────────────────────────────────────────────

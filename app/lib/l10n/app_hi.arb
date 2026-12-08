@@ -2695,5 +2695,7 @@
   "primarySourceGarmin": "Garmin",
   "primarySourceGarminSub": "घड़ी की हृदय गति से निकाली गई, या जहाँ हमारे पास नहीं है वहाँ घड़ी की अपनी संख्या। जहाँ Garmin के पास कुछ नहीं, वहाँ WHOOP की, और ऐसा चिह्नित",
   "primarySourceAverage": "औसत",
-  "primarySourceAverageSub": "WHOOP और Garmin का औसत, स्कोर समेत। जहाँ दूसरे के पास कुछ नहीं, वहाँ सिर्फ़ एक पक्ष, और ऐसा चिह्नित"
+  "primarySourceAverageSub": "WHOOP और Garmin का औसत, स्कोर समेत। जहाँ दूसरे के पास कुछ नहीं, वहाँ सिर्फ़ एक पक्ष, और ऐसा चिह्नित",
+  "sourceTagNoCounterpart": "WHOOP · Garmin में इसका समकक्ष नहीं",
+  "sourceChartBandEstimate": "नीचे का चार्ट और आँकड़े: WHOOP से ProjectFit का अनुमान"
 }

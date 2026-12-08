@@ -8190,5 +8190,7 @@
   "primarySourceGarmin": "Garmin",
   "primarySourceGarminSub": "Рассчитано по пульсу с часов или собственное число часов, если нашего нет. Данные WHOOP, если у Garmin ничего нет, с пометкой",
   "primarySourceAverage": "Среднее",
-  "primarySourceAverageSub": "Среднее WHOOP и Garmin, включая оценки. Одна сторона, если у другой ничего нет, с пометкой"
+  "primarySourceAverageSub": "Среднее WHOOP и Garmin, включая оценки. Одна сторона, если у другой ничего нет, с пометкой",
+  "sourceTagNoCounterpart": "WHOOP · у Garmin нет аналога",
+  "sourceChartBandEstimate": "График и цифры ниже: оценка ProjectFit по данным WHOOP"
 }

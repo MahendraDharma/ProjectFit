@@ -845,5 +845,7 @@
   "@pserverError": {"placeholders": {"code": {"type": "String"}}},
   "@pserverPassDone": {"placeholders": {"uploaded": {"type": "int"}, "pruned": {"type": "int"}}},
   "@pserverOffNote": {"placeholders": {"count": {"type": "int"}}},
-  "@sourceChartCaption": {"placeholders": {"garmin": {"type": "int"}, "average": {"type": "int"}, "whoop": {"type": "int"}}}
+  "@sourceChartCaption": {"placeholders": {"garmin": {"type": "int"}, "average": {"type": "int"}, "whoop": {"type": "int"}}},
+  "sourceTagNoCounterpart": "WHOOP · tidak ada padanan Garmin",
+  "sourceChartBandEstimate": "Grafik dan angka di bawah: perkiraan ProjectFit dari WHOOP"
 }

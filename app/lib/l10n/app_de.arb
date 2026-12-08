@@ -2820,5 +2820,7 @@
   "primarySourceGarmin": "Garmin",
   "primarySourceGarminSub": "Aus der Herzfrequenz der Uhr berechnet, oder der eigene Wert der Uhr, wo wir keinen haben. WHOOPs Wert, wo Garmin nichts hat, und so gekennzeichnet",
   "primarySourceAverage": "Mittelwert",
-  "primarySourceAverageSub": "Der Mittelwert aus WHOOP und Garmin, Scores eingeschlossen. Nur eine Seite, wo die andere nichts hat, und so gekennzeichnet"
+  "primarySourceAverageSub": "Der Mittelwert aus WHOOP und Garmin, Scores eingeschlossen. Nur eine Seite, wo die andere nichts hat, und so gekennzeichnet",
+  "sourceTagNoCounterpart": "WHOOP · keine Garmin-Entsprechung",
+  "sourceChartBandEstimate": "Diagramm und Werte darunter: ProjectFits Schätzung aus WHOOP"
 }

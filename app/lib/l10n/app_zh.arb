@@ -2695,5 +2695,7 @@
   "primarySourceGarmin": "Garmin",
   "primarySourceGarminSub": "根据手表的心率计算，若我们没有数值则用手表自己的数值。Garmin 没有数值时用 WHOOP 的，并会标明",
   "primarySourceAverage": "平均",
-  "primarySourceAverageSub": "WHOOP 与 Garmin 的平均值，包括评分。一方没有数值时只用另一方，并会标明"
+  "primarySourceAverageSub": "WHOOP 与 Garmin 的平均值，包括评分。一方没有数值时只用另一方，并会标明",
+  "sourceTagNoCounterpart": "WHOOP · Garmin 无对应数值",
+  "sourceChartBandEstimate": "下方图表和数据：ProjectFit 根据 WHOOP 的估算"
 }
