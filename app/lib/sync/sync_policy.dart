@@ -1161,3 +1161,18 @@ ReconnectSupervisorAction superviseReconnect({
   }
   return ReconnectSupervisorAction.none;
 }
+
+// ── Personal Server Mode (owner-only, opt-in) ───────────────────────────────
+// How often the archive upload/prune pass (lib/sync/personal_server.dart) may
+// run from the background-sync and resume hooks. Archive buckets change at
+// most once a day (a day is archived when its live rows age out), so hourly
+// is already generous; the pass itself is budgeted per run.
+const int kPersonalServerPassIntervalSeconds = 3600;
+
+/// Whether a pass is due: never ran, ran at least
+/// [kPersonalServerPassIntervalSeconds] ago, or the clock went backwards.
+bool personalServerPassDue({required int? lastRunMs, required int nowMs}) {
+  if (lastRunMs == null) return true;
+  final since = nowMs - lastRunMs;
+  return since < 0 || since >= kPersonalServerPassIntervalSeconds * 1000;
+}

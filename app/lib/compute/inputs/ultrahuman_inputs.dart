@@ -30,6 +30,7 @@ import 'dart:math' as math;
 import 'package:projectfit_protocol/projectfit_protocol.dart';
 
 import '../../data/db.dart';
+import '../../sync/personal_server.dart';
 import '../substrate.dart';
 import '../vendor_sleep.dart';
 import 'canonical.dart';
@@ -37,6 +38,13 @@ import 'garmin_inputs.dart';
 import 'pebble_inputs.dart' show rhrOnlyReadiness;
 
 const String kUltrahumanFamily = 'ultrahuman';
+
+/// How many days after a record's own stamp it may be received (and banked).
+/// Not a documented ring figure — I do not know the ring's storage depth — so
+/// it is set to the same week Colmi documents (`kColmiHistoryDays`), plus
+/// one; only used to bound which pruned raw days Personal Server Mode fetches
+/// back, never to drop data.
+const int kUltrahumanFetchBackLookaheadDays = 8;
 
 /// The ring's records for [deviceId] over `[from, to]`, by their HR stamp,
 /// oldest first. Records the ring itself marks unusable are kept: their
@@ -47,6 +55,15 @@ Future<List<UltrahumanRecord>> ultrahumanRecords(
   int to,
 ) async {
   final db = await LocalDb.instance;
+  // Personal Server Mode: a record is banked when it is received, on or after
+  // its own stamp, so the raw days to bring back run from [from] to
+  // [kUltrahumanFetchBackLookaheadDays] past [to]. No-op unless the owner's
+  // mode is on and those days were pruned here.
+  await PersonalServerSync.instance.ensureRawLocalForCaptured(
+    deviceId,
+    from * 1000,
+    (to + kUltrahumanFetchBackLookaheadDays * 86400) * 1000,
+  );
   final out = <UltrahumanRecord>[];
   for (final r in await db.rawQuery(
     "SELECT hex FROM raw_archive WHERE device_id = ? "

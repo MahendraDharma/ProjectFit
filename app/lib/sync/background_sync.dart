@@ -44,6 +44,7 @@ import 'band_ownership.dart';
 import 'high_freq_wake_window.dart';
 import 'reset_gate.dart';
 import 'paired_device.dart';
+import 'personal_server.dart';
 import 'sync_policy.dart';
 
 /// Headless mirror of the foreground `AlarmConfirmation` self-heal: an
@@ -435,6 +436,15 @@ Future<bool> runHeadlessSync({BandLease? lease}) async {
       } catch (e) {
         debugPrint('[bgsync] ${link.entry.id} sync skipped: $e');
       }
+    }
+    // Personal Server Mode (owner-only, opt-in): last, after every device is
+    // done, so it can never delay a drain. A no-op — no network at all —
+    // unless the owner switched it on and configured their tailnet server;
+    // rate-limited by kPersonalServerPassIntervalSeconds; never throws.
+    try {
+      await PersonalServerSync.instance.runPassIfDue();
+    } catch (e) {
+      debugPrint('[bgsync] personal server pass skipped: ${e.runtimeType}');
     }
   }
 }

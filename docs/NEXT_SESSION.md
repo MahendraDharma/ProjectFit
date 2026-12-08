@@ -18,7 +18,8 @@ State at the end of the last session, and what to pick up.
 - CI (`test.yml`) is green on `main`. Superseded runs are cancelled only on PRs.
 - Tests: protocol 672, analytics 824, app 6178 (`flutter test`, Flutter 3.41.6), all green on
   2026-11-03 before v0.21.0.
-- DB schema v59, `kAlgoVersion` 113. Parity status is in `docs/WHOOP_PARITY.md`.
+- DB schema v61 (v60: the parallel Garmin lane tables; v61: `archive_upload` for Personal Server
+  Mode), `kAlgoVersion` 113. Parity status is in `docs/WHOOP_PARITY.md`.
 - WHOOP 4.0 v25 records are decoded (`parseV25Waveform`). They carry one optical channel, so
   they do not unlock SpO₂ or skin temperature.
 - README and `docs/IOS_SIDELOAD.md` are written for beginners, in Indonesian. They cover
@@ -290,6 +291,24 @@ garmin_parity_test.dart).
 `lib/platform/install_expiry.dart` reads the embedded provisioning profile's ExpirationDate through
 `ConfigBridge.profileExpiry` (AppDelegate.swift). Inside 48 h Home shows the `redeploy` nudge (top
 priority) and notifications 2011/2012 fire 24 h and 3 h before. App Store builds never warn.
+
+## Personal Server Mode, F0 (owner, 2026-12-08; not released yet)
+- Owner-only, opt-in, off by default: Profile › Your data › Personal server. Old archive buckets
+  (`substrate_archive` days, `raw_archive` days by `captured_at`) are uploaded to the owner's own
+  server on the tailnet, ACK-verified (sha256 + bytes), pruned locally only after a HEAD re-verify,
+  and fetched back (sha-checked) when a reader needs them. 30 most recent days always stay local.
+  The CLAUDE.md health-data rule was rewritten for this one exception; see ARCHITECTURE.md §7.1.
+- Code: `lib/sync/personal_server.dart` (config, client, pass, fetch-back),
+  `lib/data/archive_upload_store.dart` (schema v61 table, user-delete hook),
+  `lib/data/raw_archive_bucket.dart`, `SubstrateArchive.restoreBucket`, UI
+  `lib/ui2/profile/personal_server_screen.dart`. Tests: `test/personal_server_test.dart`.
+- Server: victus `~/projectfit-server/server.py`, service `projectfit-server`,
+  `https://victus.tail05ccdb.ts.net:8771` (tailnet only, never Funnel). The app prefixes device ids
+  with `d_` on the wire (the primary band's id is empty, which the server refuses).
+- Open: the server has no list endpoint, so a phone that loses its database cannot discover
+  what it pruned (the bucket state lives only in the local `archive_upload` table); a full
+  `.db` backup taken after pruning lacks the pruned buckets. Re-deriving archived history (the
+  follow-up `substrate_archive.dart` describes) must call `PersonalServerSync.ensureLocal` first.
 
 ## Open work, in order
 1. Restyle the detail screens to match the v3 Home.

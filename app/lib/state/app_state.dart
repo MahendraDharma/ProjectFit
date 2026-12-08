@@ -128,6 +128,8 @@ import '../sync/reset_gate.dart';
 import '../sync/ios_shortcut_sync.dart';
 import '../sync/shortcut_sync_task.dart';
 import '../sync/paired_device.dart';
+import '../sync/personal_server.dart';
+import '../data/archive_upload_store.dart';
 import '../sync/sync_policy.dart'
     show
         BandPromptPolicy,
@@ -2661,8 +2663,26 @@ class AppState extends ChangeNotifier {
 
   Future<int> dataFileBytes() => LocalDb.databaseFileBytes();
 
-  Future<String> exportDaysDb(Set<String> dayIds) =>
-      LocalDb.exportDaysDb(dayIds);
+  Future<String> exportDaysDb(Set<String> dayIds) async {
+    // Personal Server Mode: an old day's archived substrate may live only on
+    // the owner's server. Fetch it back (SHA-256 verified) so the export
+    // carries it; off or unreachable, the export is what it is today.
+    if (dayIds.isNotEmpty) {
+      final sorted = dayIds.toList()..sort();
+      final from = DateTime.parse(sorted.first).millisecondsSinceEpoch ~/ 1000;
+      final to = DateTime.parse(sorted.last).millisecondsSinceEpoch ~/ 1000;
+      // Local day labels → UTC buckets, one day of margin each side.
+      for (var round = 0; round < 12; round++) {
+        final n = await PersonalServerSync.instance.ensureLocal(
+          kind: ArchiveUploadStore.kindSubstrate,
+          fromKey: from ~/ 86400 - 1,
+          toKey: to ~/ 86400 + 1,
+        );
+        if (n < kPersonalServerMaxFetchesPerCall) break;
+      }
+    }
+    return LocalDb.exportDaysDb(dayIds);
+  }
 
   Future<int> deleteDays(Set<String> dayIds) async {
     final deleted = await LocalDb.deleteDays(dayIds);

@@ -71,8 +71,13 @@ const Map<String, (SliceKeep, String?, String)> kSliceTables = {
   // Per-night working data: up to ~200 KB a night.
   'sleep_session_candidates': (SliceKeep.recentDay, 'day_id', 'per-night sleep candidates (large)'),
   'wake_day_features': (SliceKeep.recentDay, 'day_id', 'per-day intermediate features'),
+  // The parallel per-source lanes (schema v60): derived, small per day.
+  'lane_day_result': (SliceKeep.recentDay, 'day_id', 'per-source lane day results'),
+  'lane_metric_series': (SliceKeep.recentDay, 'date', 'per-source lane daily values'),
   // Long-term archive: already compressed and grows for ever.
   'substrate_archive': (SliceKeep.none, null, 'compressed long-term archive of old raw data'),
+  // Personal Server Mode bookkeeping (hashes, ACK/prune times): owner-only.
+  'archive_upload': (SliceKeep.none, null, 'personal-server upload state'),
   // Daily scores and everything they are built from: every day.
   'day_result': (SliceKeep.all, null, 'daily scores, every day'),
   'derived_day': (SliceKeep.all, null, 'older daily scores'),

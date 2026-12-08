@@ -1,6 +1,6 @@
 # Project-Fit — Rancangan Arsitektur
 
-Status: **draf v0.2** · Bahasa kerja: Indonesia · Terakhir diperbarui: 2026-10-17
+Status: **draf v0.2** · Bahasa kerja: Indonesia · Terakhir diperbarui: 2026-12-08
 
 **Keputusan yang sudah diambil:** fork OpenStrap (AGPL-3.0) · nama aplikasi **ProjectFit**.
 
@@ -95,6 +95,7 @@ atau istilah produk. Aplikasi memakai **nama sendiri** untuk setiap skor (usulan
        ┆ opt-in saja
 ┌──────────────────────── 6. CLOUD OPSIONAL ────────────────────────────────┐
 │ backup terenkripsi end-to-end · info update · telemetri crash (opt-in)    │
+│ Personal Server Mode: arsip ke server milik pemilik di tailnet (§7.1)     │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -253,13 +254,43 @@ BLE state restoration untuk WHOOP, dan `BGTaskScheduler` untuk impor Apple Healt
 
 ## 7. Privasi & keamanan
 
-- Data kesehatan tidak pernah meninggalkan HP tanpa tindakan eksplisit pengguna.
+- Data kesehatan tetap di HP, tidak pernah masuk repositori, dan tidak pernah dikirim ke pihak
+  ketiga. Satu-satunya pengecualian adalah **Personal Server Mode** (§7.1): khusus pemilik,
+  opt-in, mati secara bawaan.
 - Backup cloud (bila dibuat) dienkripsi di HP dengan kunci pengguna.
 - Telemetri crash opt-in, tanpa data kesehatan, dimatikan di level platform sampai ada izin
   (pola Firebase OpenStrap: `*_collection_enabled=false` di Info.plist/Manifest).
 - Endpoint backend apa pun yang menerima data wajib terautentikasi. Pelajaran dari backend
   OpenStrap: unggahan keyed `device_id` tanpa autentikasi, dan README menjanjikan `DELETE /data`
   yang tidak ada di kode.
+
+### 7.1 Personal Server Mode (F0, pemilik saja)
+
+Disetujui pemilik 2026-12-08. Tujuannya: HP berhenti menyimpan bucket arsip lama
+(`substrate_archive` ±1 MB/hari, retensi 365 hari; `raw_archive` disimpan selamanya), tanpa
+kehilangan apa pun.
+
+- **Hanya ke server milik pemilik**, lewat tailnet-nya: URL wajib `https://<mesin>.<tailnet>.ts.net`
+  dengan port eksplisit yang tidak bisa dipublikasikan Tailscale Funnel (Funnel hanya 443, 8443,
+  10000), jadi endpoint publik/Funnel tidak bisa dipasang. Token bearer di keychain/keystore
+  (`flutter_secure_storage`, first-unlock), tidak pernah di log atau di repositori. Server:
+  `projectfit-server` di victus (stdlib Python, 127.0.0.1, `tailscale serve` tailnet-only).
+- **Mati = nol jaringan.** Aktif hanya bila pemilik menyalakannya di Profil › Data › Server pribadi
+  dan menyimpan URL + token.
+- **Bucket:** substrate = satu baris `substrate_archive` (kunci `utc_day`, blob persis seperti
+  tersimpan); raw = semua baris satu perangkat dengan `captured_at` pada satu hari UTC, diserialisasi
+  deterministik (gzip JSON lines, `app/lib/data/raw_archive_bucket.dart`). Status per bucket di tabel
+  `archive_upload` (skema v61).
+- **Unggah:** SHA-256 blob → `PUT` → diterima hanya bila ACK server (dibaca ulang dari disk) cocok
+  `sha256` dan `bytes`. Raw baru diunggah setelah 7 hari (sesudah penipisan v20). Berjalan dari jalur
+  background sync dan saat aplikasi dibuka, paling sering sekali sejam, dengan batas per putaran.
+- **Prune:** hanya bucket yang sudah di-ACK, tidak berubah sejak ACK, dan salinan servernya lolos
+  `HEAD` (SHA cocok); 30 hari terakhir selalu tetap di HP.
+- **Ambil kembali:** pembaca arsip (ekspor hari, input Colmi/Ultrahuman dari `raw_archive`) memanggil
+  `ensureLocal`; blob diunduh, SHA dicek terhadap catatan ACK, lalu disimpan lagi di HP. Mati/tidak
+  terjangkau = perilaku sama seperti bucket hilang hari ini.
+- **Hapus hari oleh pengguna** tetap berlaku di server: bucket yang hanya ada di server ditandai,
+  lalu putaran berikutnya mengambil, memotong, dan mengunggah ulang (atau `DELETE`).
 
 ---
 

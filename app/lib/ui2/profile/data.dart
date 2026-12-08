@@ -40,6 +40,7 @@ import '../onboarding/welcome.dart'
         runImport;
 import '../screens/home_screen.dart' show dbRebuiltCard;
 import '../ui2.dart';
+import 'personal_server_screen.dart';
 import 'phone_import.dart';
 import 'profile.dart';
 
@@ -432,6 +433,19 @@ class _DataScreenState extends State<DataScreen> {
                   SetRow(LucideIcons.hardDriveDownload, C.teal,
                       l?.dataBackUpNow ?? 'Back up now',
                       onTap: _busy ? null : () => _run(() => _backupNow(app))),
+                ]),
+                const SizedBox(height: S.x5),
+                // Owner-only, opt-in, off by default: old archive days on the
+                // owner's own tailnet server (lib/sync/personal_server.dart).
+                settingsGroup(c, l?.pserverRowTitle ?? 'Personal server', [
+                  SetRow(LucideIcons.server, C.blue,
+                      l?.pserverRowTitle ?? 'Personal server',
+                      sub: l?.pserverRowSub ??
+                          'Owner only, off by default: keep old archive days '
+                              'on your own tailnet server',
+                      onTap: _busy
+                          ? null
+                          : () => goto(c, const PersonalServerScreen())),
                 ]),
                 const SizedBox(height: S.x5),
                 settingsGroup(c, l?.dataBringDataInGroup ?? 'Bring data in', [

@@ -55,6 +55,7 @@ import 'live_coverage_policy.dart';
 import 'step_calibration.dart';
 import 'med_store.dart';
 import 'models.dart';
+import 'archive_upload_store.dart';
 import 'nutrition_store.dart';
 import 'observation.dart';
 import 'series_codec.dart';
@@ -473,7 +474,7 @@ class LocalDb {
   /// pass it: sqflite throws `ArgumentError('onCreate must be null if no
   /// version is specified')` BEFORE opening anything when `onCreate` is given
   /// without `version` (sqflite_common database_mixin.dart).
-  static const int schemaVersion = 60;
+  static const int schemaVersion = 61;
 
   /// SQLite caps host parameters per statement (`SQLITE_MAX_VARIABLE_NUMBER` —
   /// only 999 on the builds shipped with older Android/iOS). Any `IN (?, ?, …)`
@@ -589,6 +590,7 @@ class LocalDb {
         await _createSleepNap(db);
         await _createVendorSleepEpoch(db);
         await _createLaneResult(db);
+        await ArchiveUploadStore.create(db);
         await ActivityStore.create(db);
         await _createWorkoutRoute(db);
         await _createNotifFired(db);
@@ -1243,6 +1245,13 @@ class LocalDb {
           // so no kAlgoVersion bump (see the "(no bump)" note above it).
           await _createLaneResult(db);
         }
+        if (oldV < 61) {
+          // Personal Server Mode (owner-only, opt-in): which archive buckets
+          // the owner's own server has acknowledged, and which were pruned
+          // here after a re-verify. New table only; nothing existing is read
+          // or moved, so no kAlgoVersion bump. See archive_upload_store.dart.
+          await ArchiveUploadStore.create(db);
+        }
       },
       onOpen: (db) async {
         await _repairOpenSchema(db);
@@ -1319,6 +1328,7 @@ class LocalDb {
     await _createSleepNap(db);
     await _createVendorSleepEpoch(db);
     await _createLaneResult(db);
+    await ArchiveUploadStore.create(db);
     await ActivityStore.create(db);
     await _createWorkoutRoute(db);
     await _ensureWorkoutRouteSpeed(db);
@@ -9795,6 +9805,13 @@ class LocalDb {
       // The archived copy of these seconds goes too — "delete this day" is a
       // privacy action, and the archive holds the same data, compressed.
       deleted += await SubstrateArchive.deleteRanges(txn, [
+        for (final dayId in sorted) _localDayWindow(dayId),
+      ]);
+      // Personal Server Mode: a bucket the owner's server already holds keeps
+      // those seconds there until the next pass cuts them out (or deletes the
+      // bucket); marked in this same transaction so the request cannot be
+      // lost. A no-op when the mode was never used.
+      await ArchiveUploadStore.markUserDelete(txn, [
         for (final dayId in sorted) _localDayWindow(dayId),
       ]);
       for (final dayId in sorted) {

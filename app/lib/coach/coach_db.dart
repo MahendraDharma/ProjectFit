@@ -108,7 +108,7 @@ class CoachDb {
     // sync / compute bookkeeping
     'sync_ledger', 'sync_quarantine', 'sync_cursor', 'sync_ledger_legacy',
     'sync_quarantine_legacy', 'sync_cursor_legacy', 'compute_jobs',
-    'compute_freshness',
+    'compute_freshness', 'archive_upload',
     // sqlite internals (the sqlite_* prefix is rejected wholesale as well)
     'sqlite_master', 'sqlite_schema', 'sqlite_temp_master',
     'sqlite_temp_schema', 'sqlite_sequence', 'sqlite_stat1', 'dbstat',

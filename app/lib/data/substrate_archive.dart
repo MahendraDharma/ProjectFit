@@ -960,6 +960,76 @@ abstract final class SubstrateArchive {
     return (copied: copied, skipped: skipped);
   }
 
+  /// Put back ONE bucket fetched from the owner's personal server (see
+  /// lib/sync/personal_server.dart): [meta] is the row's [metaColumns] as they
+  /// were when the server acknowledged it, [blob] the verified bytes.
+  ///
+  /// Same rules as [restoreRows] for one row: nothing is restored while the
+  /// policy is Off; a bucket with no local row is inserted only after its blob
+  /// decodes to its recorded fingerprint (with the recorded `updated_at`, so
+  /// an unchanged round trip does not look like a change); a bucket that has a
+  /// local row again (a late merge or a restore after the prune) is merged
+  /// second by second with the LOCAL row winning. Returns false when nothing
+  /// was put back (policy Off, unknown codec, damaged blob).
+  static Future<bool> restoreBucket(
+    Transaction txn,
+    Map<String, Object?> meta,
+    Uint8List blob,
+  ) async {
+    if (!(await readPolicy(txn)).enabled) return false;
+    final deviceId = meta['device_id'];
+    final day = meta['utc_day'];
+    final codec = meta['codec'];
+    final fp = meta['fingerprint'];
+    if (deviceId is! String || day is! int || codec is! int || fp is! int) {
+      return false;
+    }
+    if (codec != SubstrateArchiveCodec.codecId) return false;
+    final local = await txn.query(
+      table,
+      columns: ['codec', 'fingerprint'],
+      where: 'device_id = ? AND utc_day = ?',
+      whereArgs: [deviceId, day],
+    );
+    if (local.isEmpty) {
+      if (!await _blobIntactOffIsolate(blob, codec, fp)) return false;
+      await txn.insert(table, {
+        for (final c in metaColumns) c: meta[c],
+        'blob': blob,
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+      return true;
+    }
+    final localCodec = (local.first['codec'] as num).toInt();
+    if (localCodec != SubstrateArchiveCodec.codecId) return false;
+    final w = await _mergeBlobsOffIsolate(
+      (await readBlob(txn, deviceId, day))!,
+      localCodec,
+      blob,
+      codec,
+      debugCorruptEncode,
+    );
+    if (w.fingerprint == (local.first['fingerprint'] as num?)?.toInt()) {
+      return true;
+    }
+    await txn.update(
+      table,
+      {
+        'codec': SubstrateArchiveCodec.codecId,
+        'from_ts': w.fromTs,
+        'to_ts': w.toTs,
+        'onehz_rows': w.onehzRows,
+        'rr_rows': w.rrRows,
+        'raw_bytes': w.rawBytes,
+        'fingerprint': w.fingerprint,
+        'blob': w.blob,
+        'updated_at': DateTime.now().millisecondsSinceEpoch,
+      },
+      where: 'device_id = ? AND utc_day = ?',
+      whereArgs: [deviceId, day],
+    );
+    return true;
+  }
+
   /// Drop every bucket older than [policy] allows, measured in whole UTC days
   /// behind [dataNowSec]. Off purges everything; forever keeps everything.
   static Future<int> evict(

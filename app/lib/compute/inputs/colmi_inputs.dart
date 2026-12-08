@@ -28,6 +28,7 @@ import 'package:projectfit_protocol/projectfit_protocol.dart';
 
 import '../../ble/adapters/colmi.dart' show kColmiHistoryDays;
 import '../../data/db.dart';
+import '../../sync/personal_server.dart';
 import '../substrate.dart';
 import '../vendor_sleep.dart';
 import 'canonical.dart';
@@ -52,6 +53,13 @@ Future<List<(int, int, int)>> colmiSkinTemps(
 ) async {
   final db = await LocalDb.instance;
   final out = <int, (int, int, int)>{};
+  // Personal Server Mode: the same capture window, brought back from the
+  // owner's server if it was pruned here. No-op when the mode is off.
+  await PersonalServerSync.instance.ensureRawLocalForCaptured(
+    deviceId,
+    (from - 86400) * 1000,
+    (to + (kColmiHistoryDays + 1) * 86400) * 1000,
+  );
   // A reply is banked on or after the day it describes and at most the
   // ring's history (kColmiHistoryDays) later: scan only those captures.
   for (final r in await db.rawQuery(
@@ -142,11 +150,18 @@ const Set<String> kColmiNightRows = {
 /// are banked verbatim and not decoded into stages.
 Future<bool> colmiSleepUndecoded(String deviceId) async {
   final db = await LocalDb.instance;
-  final rows = await db.rawQuery(
+  Future<List<Map<String, Object?>>> latest() => db.rawQuery(
     'SELECT hex FROM raw_archive WHERE device_id = ? AND reason = ? '
     'ORDER BY captured_at DESC LIMIT 1',
     [deviceId, 'colmi_cmd_0x${kColmiCmdSetTime.toRadixString(16).padLeft(2, '0')}'],
   );
+  var rows = await latest();
+  // Personal Server Mode: every local reply may have aged into a pruned day
+  // (a ring left unworn past the local window); look in the newest one.
+  if (rows.isEmpty &&
+      await PersonalServerSync.instance.ensureNewestRawLocal(deviceId) > 0) {
+    rows = await latest();
+  }
   if (rows.isEmpty) return false;
   final hex = rows.single['hex'] as String;
   return colmiNewSleepProtocol([

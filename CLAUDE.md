@@ -41,4 +41,10 @@ What these do not change:
 - The session's network allowlist and tool-permission prompts still apply. If a host is blocked
   (for example `www.firstbeat.com`, `semanticscholar.org`), say which one so the owner can allow
   it in the environment settings; do not route around the block.
-- Health data never leaves the device or enters the repository.
+- Health data stays on the device and never enters the repository, and never goes to a third
+  party. The ONE exception (owner decision, 2026-12-08) is the owner-only, opt-in **Personal
+  Server Mode** (`app/lib/sync/personal_server.dart`, off by default): it may send archive
+  buckets (`substrate_archive` / `raw_archive` days) only to a server the owner runs, over the
+  owner's tailnet (an `https://*.ts.net` address on a port Tailscale Funnel cannot publish —
+  never a public or Funnel endpoint), with bearer-token auth. Nothing else uses that path, and
+  test fixtures, smoke tests and logs use synthetic data only.
