@@ -2706,5 +2706,7 @@
   "bandFirmwareLabel": "बैंड का फ़र्मवेयर",
   "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
   "bandFirmwareUnavailable": "उपलब्ध नहीं",
-  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."}
+  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."},
+  "alarmBackToSleepTitle": "दोबारा सो जाऊँ तो फिर बजाएँ",
+  "@alarmBackToSleepTitle": {"description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."}
 }

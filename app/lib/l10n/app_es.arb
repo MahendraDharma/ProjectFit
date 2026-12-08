@@ -2735,5 +2735,7 @@
   "bandFirmwareLabel": "Firmware de la banda",
   "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
   "bandFirmwareUnavailable": "No disponible",
-  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."}
+  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."},
+  "alarmBackToSleepTitle": "Vibrar de nuevo si me vuelvo a dormir",
+  "@alarmBackToSleepTitle": {"description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."}
 }

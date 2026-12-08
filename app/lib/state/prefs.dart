@@ -115,6 +115,10 @@ class Prefs {
   /// personalise it from.
   static const String zoneAlertTargetZone = 'workout.zone_alert_target_zone';
 
+  /// After the band alarm fires, buzz again if the heart rate settles back to
+  /// a sleeping level. Off by default; the row sits on the alarm screen.
+  static const String backToSleepEnabled = 'alarm.back_to_sleep_enabled';
+
   /// How a non-WHOOP wearable's numbers are drawn: one number per metric
   /// (default) or ours beside the device's own. A UX choice, not a fact.
   static const String wearableSideBySide = 'ui.wearable_side_by_side';

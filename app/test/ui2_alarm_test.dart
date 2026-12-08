@@ -12,6 +12,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:projectfit/state/alarm_schedule.dart';
 import 'package:projectfit/state/clock_format.dart';
 import 'package:projectfit/ui2/profile/alarm.dart';
 
@@ -135,6 +136,34 @@ void main() {
       await t.pump(const Duration(minutes: 6));
       expect(find.textContaining('Confirmed'), findsNothing);
       expect(find.text('Fired or missed'), findsOneWidget);
+    });
+  });
+  group('back to sleep', () {
+    testWidgets('the fall-back-asleep row shows only with an alarm on',
+        (t) async {
+      await t.binding.setSurfaceSize(const Size(800, 3000));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      var taps = 0;
+      Future<void> pump(List<AlarmScheduleEntry> schedule) => t.pumpWidget(
+          MaterialApp(
+              home: AlarmScreenView(
+                  connected: true,
+                  schedule: schedule,
+                  onToggleBackToSleep: () async => taps++)));
+      const row = 'Buzz again if I fall back asleep';
+      await pump([
+        for (var d = 0; d < 7; d++)
+          AlarmScheduleEntry(
+              weekday: d, hour: 6, minute: 30, enabled: false),
+      ]);
+      expect(find.text(row), findsNothing);
+      await pump([
+        for (var d = 0; d < 7; d++)
+          AlarmScheduleEntry(weekday: d, hour: 6, minute: 30),
+      ]);
+      await t.tap(find.text(row));
+      await t.pump();
+      expect(taps, 1);
     });
   });
 }

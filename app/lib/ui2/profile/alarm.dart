@@ -216,6 +216,9 @@ class AlarmScreen extends StatelessWidget {
       vibrationStrong: app.alarmVibrationStrong,
       onVibrationStrong: app.setAlarmVibrationStrong,
       onPreviewSound: app.previewAlarmSound,
+      backToSleep: app.backToSleepEnabled,
+      onToggleBackToSleep: () async =>
+          app.setBackToSleepEnabled(!app.backToSleepEnabled),
     );
   }
 }
@@ -271,6 +274,10 @@ class AlarmScreenView extends StatelessWidget {
   /// Play the phone's tone now, no band needed; false when it may not ring.
   final Future<bool> Function()? onPreviewSound;
 
+  /// Re-buzz if the heart rate settles back to sleep after the alarm fired.
+  final bool backToSleep;
+  final Future<void> Function()? onToggleBackToSleep;
+
   const AlarmScreenView({
     super.key,
     this.armedAt,
@@ -284,6 +291,8 @@ class AlarmScreenView extends StatelessWidget {
     this.onSetSmartWindow,
     this.onSetSleepGoal,
     this.onTest,
+    this.backToSleep = false,
+    this.onToggleBackToSleep,
     this.onCancel,
     this.untilDoubleTap = true,
     this.onUntilDoubleTap,
@@ -414,6 +423,16 @@ class AlarmScreenView extends StatelessWidget {
                       ],
                     ],
                   ]),
+                  if (anyDayEnabled) ...[
+                    const SizedBox(height: S.x3),
+                    SetRow(LucideIcons.bellRing, C.orange,
+                        l?.alarmBackToSleepTitle ?? 'Buzz again if I fall back asleep',
+                        value: backToSleep
+                            ? (l?.stateOn ?? 'On')
+                            : (l?.stateOff ?? 'Off'),
+                        chevron: false,
+                        onTap: () => _run(c, onToggleBackToSleep, null)),
+                  ],
                   const SizedBox(height: S.x3),
                   if (at != null || anyDayEnabled)
                     BigButton(l?.alarmCancelTheAlarm ?? 'Cancel the alarm',
@@ -634,11 +653,12 @@ class AlarmScreenView extends StatelessWidget {
   }
 
   static Future<void> _run(
-      BuildContext c, Future<void> Function()? action, String ok) async {
+      BuildContext c, Future<void> Function()? action, String? ok) async {
     if (action == null) return;
     try {
       await action();
-      if (c.mounted) _say(c, ok);
+      // A toggle row says nothing: its value already changed on screen.
+      if (c.mounted && ok != null) _say(c, ok);
     } catch (e) {
       if (c.mounted) _say(c, '$e'.replaceFirst('Exception: ', ''));
     }
