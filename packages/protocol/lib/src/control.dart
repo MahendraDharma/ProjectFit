@@ -165,6 +165,17 @@ class R10Lite {
 
 R10Lite? parseR10Lite(Uint8List inner) {
   if (inner.length < 18) return null;
+  // Same gate as every other R10 path: a live raw (0x2B) frame at any length,
+  // or a historical (0x2F) frame of at least [kR10MinLength]. 10 is not a
+  // known historical layout version, so a short 0x2F record whose layout byte
+  // happens to be 10 would otherwise have unrelated bytes read as HR@17 and
+  // R-R@19 — and on the historical ingest path that commits as decoded, skips
+  // the undecodable archive, and gets acked for trim.
+  final pkt = inner[0];
+  if (pkt != PacketType.realtimeRawData &&
+      !(pkt == PacketType.historicalData && inner.length >= kR10MinLength)) {
+    return null;
+  }
   return R10Lite(u32(inner, 7), inner[17], u32(inner, 3),
       rrIntervalsMs: _r10Rr(inner));
 }
@@ -508,7 +519,22 @@ HelloInfo parseHello(Uint8List payload) {
   // right before the battery u32 at [3]. Starting at 2 read 0x04 | lo << 8,
   // which for a battery low byte of 1..3 lands in range (26.0/51.6/77.2%) and
   // stopped the scan before the real field.
-  for (int off = 3; off < 10; off++) {
+  //
+  // When the 0x04 marker is there the layout is known, so the u32 at [3] is
+  // read directly and 0..9 (0.0-0.9%) is a real reading. The scan rejects
+  // anything below 10, walks over the u32's zero high bytes and lands on the
+  // next header field (payload[8..11] is a changing counter), so a band that
+  // is nearly flat could report 25.6% or 30.0%. A marked body whose u32 is
+  // out of range leaves batteryPct null rather than falling back to a scan
+  // over those same counter bytes.
+  if (payload[2] == 0x04) {
+    final v = u32(payload, 3);
+    if (v <= 1000) {
+      final pct = _round(v / 10.0, 1);
+      if (_validBatteryPct(pct)) info.batteryPct = pct;
+    }
+  }
+  for (int off = 3; payload[2] != 0x04 && off < 10; off++) {
     if (off + 2 <= payload.length) {
       final v = u16(payload, off);
       if (v >= 10 && v <= 1000) {
@@ -618,11 +644,11 @@ Uint8List _envelopeBody(Uint8List inner) {
 }
 
 /// Event ids whose names and body decodes are pinned on gen5 hardware only.
-/// On a gen4 link the same id number may mean something else entirely (gen4's
-/// neighbouring 26/27/28 are known, 29 is not), so a gen4 parse keeps these
-/// numeric and un-decoded rather than confidently mislabeled.
+/// On a gen4 link the same id number may mean something else entirely, so a
+/// gen4 parse keeps these numeric and un-decoded rather than confidently
+/// mislabeled. (Event 29 used to be here; it is decoded on both generations
+/// now, see the strapConditionReport case.)
 const Set<int> _kGen5ScopedEventIds = {
-  EventId.strapConditionReport,
   EventId.hapticsTerminated,
   EventId.batteryPackInfo,
   EventId.genericFirmwareEvent,
@@ -659,10 +685,10 @@ EventInfo? parseEvent(
       dec['double_tap'] = true; // no payload beyond event+timestamp, confirmed
       break;
     case EventId.batteryLevel:
-      // Byte-verified on a real BATTERY_LEVEL fixture: soc @ body[1] (u16,
+      // Byte-verified on a real BATTERY_LEVEL fixture: soc @ body[1] (u32,
       // DECI-percent — divide by 10; this is a DIFFERENT convention from
       // COMMAND_RESPONSE's GET_BATTERY_LEVEL, which is direct-percent on
-      // gen5. Don't conflate the two.), battery_mV @ body[5] (u16),
+      // gen5. Don't conflate the two.), battery_mV @ body[5] (u32),
       // charging @ body[9]. Shared across gen4/gen5 — these are
       // inner-relative offsets, identical across generations.
       //
@@ -671,24 +697,34 @@ EventInfo? parseEvent(
       // packed pairs at [11:15] and [15:19]. `charging` used to be read from
       // [10], the byte that is always zero, so it was permanently false.
       if (body.length >= 12) {
-        final soc = _round(u16(body, 1) / 10.0, 1);
+        // Read as the u32s they are: a nonzero high half is a different
+        // layout, and reading only the low half let it pass the range gates.
+        final soc = _round(u32(body, 1) / 10.0, 1);
+        // An out-of-range SoC means this body is not the layout being read,
+        // so the other fields from it are not trusted either. A millivolt
+        // reading outside a Li-ion cell's range is dropped on its own: hosts
+        // bank it, and one garbage value can pin a lifetime MAX.
         if (soc.isFinite && soc >= 0.0 && soc <= 100.0) {
           dec['battery_pct'] = soc;
+          final mv = u32(body, 5);
+          if (mv >= 2500 && mv <= 4500) dec['battery_mv'] = mv;
+          dec['charging'] = body[9] != 0;
         }
-        dec['battery_mv'] = u16(body, 5);
-        dec['charging'] = body[9] != 0;
       }
       break;
     case EventId.strapConditionReport:
-      if (gen5ScopedOut) break;
-      // Body: page backlog u32 @0; backlog tenths u16/10 @4; state-of-charge
-      // tenths u16/10 @6; then three single bytes — flash @8, charging @9,
-      // wrist tri-state @10.
+      // Same body on gen4 (WHOOP 4.0, 41.17.6.0) and gen5. Body: page backlog
+      // u32 @0; backlog u16/10 @4; state-of-charge u16/10 @6; then three
+      // single bytes: flash @8, charging @9, wrist tri-state @10.
       //
       // `condition_pages_behind` is the SAME quantity GET_DATA_RANGE reports
-      // as `pages_behind`: a modular PAGE span from trim to write (~15
-      // records/page nominal), never a packet or record count. This event
-      // volunteers it live, so a host can watch the backlog without polling.
+      // as `pages_behind`: a modular PAGE span from trim to write, never a
+      // packet or record count. This event volunteers it live, so a host can
+      // watch the backlog without polling.
+      //
+      // `condition_backlog` is that page count as a percent of a 131,072-page
+      // flash: u16@4 == floor(u32@0 * 1000 / 131072) on every gen4 report
+      // checked. It is a fill level, not a record count.
       //
       // Every field is length-gated on its own so a short frame yields the
       // prefix it really carried rather than nothing (or garbage).
@@ -926,7 +962,16 @@ CmdResponse? parseCommandResponse(Uint8List inner,
     // The revision byte at body 0 is read but NOT gated on: it reads 3 for
     // SET and 2 for RUN, and a strap answering with a revision we do not
     // recognise still put a status byte where the status byte goes.
-    if (payload.length >= 4) {
+    //
+    // gen4's real SET reply is `[rev=1][u32 epoch LE][u16]` from body 0: the
+    // byte at payload[3] is the epoch's low byte, not a status, so no status
+    // is emitted for that layout.
+    final echoLayout = op == Cmd.setAlarmTime &&
+        !profile.isGen5 &&
+        payload.length >= 7 &&
+        payload[2] == 1 &&
+        u32(payload, 3) >= 1500000000; // plausible unix time (2017+)
+    if (payload.length >= 4 && !echoLayout) {
       final code = payload[3];
       dec['alarm_status'] = code;
       dec['alarm_status_name'] = AlarmStatus.name(code);
@@ -985,6 +1030,9 @@ CmdResponse? parseCommandResponse(Uint8List inner,
     //   body[0]                        revision = 1
     //   body[1][5][9][13][17][21][25][29]  u32 RawOldPage, ReadPage,
     //     WritePage, TrimPage, WrapCount, TotalPages, UsedRecords, FreeRecords
+    //   FreeRecords = 10 * (TotalPages - ((WritePage - TrimPage) mod
+    //   TotalPages)): 10 records per free page in this count, so the pending
+    //   page count is derivable without a second read.
     //   body[33],[37] (sec, subsec) oldest   body[41],[45] trim
     //   body[49],[53] current read           body[57],[61] newest
     // The old code walked a 4-byte grid from payload[0] looking for plausible
@@ -1532,7 +1580,10 @@ Decoded _decodeDataRecord(Uint8List inner,
     }
   }
   // Compact realtime stream (small packet).
-  if (inner.length < 64 && !historical) {
+  // only a real 0x28 packet has this layout; a short 0x2B (e.g. R17) is not hr
+  if (inner.length < 64 &&
+      !historical &&
+      inner[0] == PacketType.realtimeData) {
     if (recType == 2) {
       final v2 = parseRealtimeHrV2(inner);
       // rev 2 is every real 0x28 packet, and it keeps the compact layout's

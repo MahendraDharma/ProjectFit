@@ -405,8 +405,9 @@ class EventId {
   /// Live strap-condition telemetry the band volunteers: how far the host is
   /// behind flash, plus charge/wear condition.
   /// The page backlog it reports is the same quantity as GET_DATA_RANGE's
-  /// `pages_behind` — a modular PAGE span (~15 records/page nominal),
-  /// never a packet count.
+  /// `pages_behind` — a modular PAGE span (the GET_DATA_RANGE FreeRecords
+  /// count uses 10 records per page), never a packet count. Decoded on
+  /// both gen4 and gen5.
   static const int strapConditionReport = 29;
   // Optical / accel front-end saturation warnings.
   //
@@ -565,6 +566,9 @@ class HapticsTermination {
 /// must check both. A response can carry SUCCESS as its outer result and still
 /// report here that the alarm was refused, which is the whole reason the byte
 /// exists: it is the only place the strap says *why*.
+///
+/// Exception: a gen4 SET reply that echoes the stored epoch (rev 1, plausible
+/// u32 at payload[3]) has no status byte; `alarm_status` is then absent.
 class AlarmStatus {
   static const int unknown = 0;
   static const int validInputPattern = 1;

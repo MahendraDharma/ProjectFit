@@ -263,6 +263,33 @@ void main() {
       expect(r['alarm_status_name'], 'invalid_alarm_id');
     });
 
+    test('gen4 SET reply echoing the epoch has no status byte', () {
+      // epoch low byte 0x0a would otherwise read as invalid_alarm_time
+      final r = parseCommandResponse(cmdResponse(
+          Cmd.setAlarmTime, [1, 0x0a, 0x00, 0x00, 0x66, 0x00, 0x00]))!;
+      expect(r.decoded.containsKey('alarm_status'), isFalse);
+      // status-shaped body with trailing bytes but no epoch keeps its status
+      final s = parseCommandResponse(
+          cmdResponse(Cmd.setAlarmTime, [1, 10, 0, 0, 0, 0, 0]))!;
+      expect(s.decoded['alarm_status'], 10);
+    });
+
+    test('echo guard: gen5 keeps status, threshold boundary is inclusive', () {
+      // same echo-shaped bytes on gen5 are a real status layout
+      final g5 = parseCommandResponse(
+          cmdResponse(
+              Cmd.setAlarmTime, [1, 0x0a, 0x00, 0x00, 0x66, 0x00, 0x00]),
+          profile: BandProfile.gen5)!;
+      expect(g5.decoded['alarm_status'], 10);
+      // 1500000000 = 0x59682F00 -> echo; one below -> status kept
+      final at = parseCommandResponse(
+          cmdResponse(Cmd.setAlarmTime, [1, 0x00, 0x2f, 0x68, 0x59, 0, 0]))!;
+      expect(at.decoded.containsKey('alarm_status'), isFalse);
+      final below = parseCommandResponse(
+          cmdResponse(Cmd.setAlarmTime, [1, 0xff, 0x2e, 0x68, 0x59, 0, 0]))!;
+      expect(below.decoded['alarm_status'], 0xff);
+    });
+
     test('an unrecognised response revision does not suppress the status', () {
       // The SET reply's revision byte reads 3, but it is not a gate: a strap
       // answering with another revision still put the status where it goes.
@@ -302,7 +329,8 @@ void main() {
       Map<String, dynamic> get4(int activeFlag) => parseCommandResponse(
             cmdResponse(Cmd.getAlarmTime,
                 [0x04, activeFlag, ...le32(1786000000), ...le16(0)]),
-          )!.decoded;
+          )!
+              .decoded;
       expect(get4(1)['alarm_active'], isTrue);
       expect(get4(1)['alarm_epoch'], 1786000000);
       expect(get4(0)['alarm_active'], isFalse);
@@ -341,8 +369,8 @@ void main() {
       // semantics are unconfirmed on gen4, so gating it would silently drop
       // valid alarm reads rather than risk a stale one.
       final body = [0x04, 1, ...le32(1786000000), ...le16(0)];
-      final r = parseCommandResponse(
-          cmdResponse(Cmd.getAlarmTime, body, status: 0))!;
+      final r =
+          parseCommandResponse(cmdResponse(Cmd.getAlarmTime, body, status: 0))!;
       expect(r.decoded['alarm_epoch'], 1786000000);
       expect(r.decoded['alarm_active'], isTrue);
     });
@@ -362,7 +390,8 @@ void main() {
       }
     });
 
-    test('GET_BODY_LOCATION_AND_STATUS: gen5 a success outer status still '
+    test(
+        'GET_BODY_LOCATION_AND_STATUS: gen5 a success outer status still '
         'decodes normally', () {
       final body = [0x01, 0x00, 0xFF, 0x07];
       final r = parseCommandResponse(
@@ -429,8 +458,8 @@ void main() {
     });
 
     test('a declared length longer than the frame is clamped, not thrown', () {
-      final e = parseEvent(envelopePacket(0x30, EventId.setRtc, [0xAA],
-          declaredLen: 64))!;
+      final e = parseEvent(
+          envelopePacket(0x30, EventId.setRtc, [0xAA], declaredLen: 64))!;
       expect(e.body, [0xAA]);
     });
 
@@ -453,6 +482,41 @@ void main() {
       final off = parseEvent(
           envelopePacket(0x30, EventId.batteryLevel, batteryBody(0)))!;
       expect(off.decoded['charging'], isFalse);
+    });
+
+    test('BATTERY_LEVEL with a garbage body emits no millivolts or charging',
+        () {
+      List<int> body({required int soc, required int mv}) => [
+            9, // not the documented revision
+            ...le32(soc),
+            ...le32(mv),
+            1, // [9]
+            0,
+            ...List<int>.filled(8, 0),
+          ];
+      // SoC rejected: nothing else from the same body is trusted either.
+      final junk = parseEvent(envelopePacket(
+          0x30, EventId.batteryLevel, body(soc: 0xFFFF, mv: 60000)))!;
+      expect(junk.decoded.containsKey('battery_pct'), isFalse);
+      expect(junk.decoded.containsKey('battery_mv'), isFalse);
+      expect(junk.decoded.containsKey('charging'), isFalse);
+
+      // Plausible SoC but a voltage no Li-ion cell reports: drop only mV.
+      final badMv = parseEvent(envelopePacket(
+          0x30, EventId.batteryLevel, body(soc: 855, mv: 60000)))!;
+      expect(badMv.decoded['battery_pct'], closeTo(85.5, 1e-9));
+      expect(badMv.decoded.containsKey('battery_mv'), isFalse);
+      expect(badMv.decoded['charging'], isTrue);
+
+      // The fields are u32s: a nonzero high half is out of range even when the
+      // low half alone would pass.
+      final highSoc = parseEvent(envelopePacket(
+          0x30, EventId.batteryLevel, body(soc: 0x10000 + 855, mv: 3900)))!;
+      expect(highSoc.decoded.containsKey('battery_pct'), isFalse);
+      final highMv = parseEvent(envelopePacket(
+          0x30, EventId.batteryLevel, body(soc: 855, mv: 0x10000 + 3900)))!;
+      expect(highMv.decoded['battery_pct'], closeTo(85.5, 1e-9));
+      expect(highMv.decoded.containsKey('battery_mv'), isFalse);
     });
   });
 
@@ -516,10 +580,10 @@ void main() {
     });
 
     test('HAPTICS_TERMINATED(100) separates expiry, error and dismissal', () {
-      Map<String, dynamic> terminated(int code) => parseEvent(
-              envelopePacket(0x30, EventId.hapticsTerminated, [1, code]),
-              profile: BandProfile.gen5)!
-          .decoded;
+      Map<String, dynamic> terminated(int code) =>
+          parseEvent(envelopePacket(0x30, EventId.hapticsTerminated, [1, code]),
+                  profile: BandProfile.gen5)!
+              .decoded;
 
       expect(terminated(0)['haptics_termination'], 'expired');
       expect(terminated(1)['haptics_termination'], 'error');
@@ -579,16 +643,26 @@ void main() {
       expect(other.decoded['fw_event'], 'FIRMWARE_EVENT_300');
     });
 
-    test('the gen5-scoped ids stay numeric and un-decoded on a gen4 parse', () {
-      // A gen4 event 29 is not a known vocabulary entry — decoding it with
-      // the gen5 body map would turn an unknown byte into a confident wrong
-      // number (a fabricated state of charge, above all).
-      final e = parseEvent(
-          envelopePacket(0x30, EventId.strapConditionReport, conditionBody()))!;
-      expect(e.name, 'EVENT_${EventId.strapConditionReport}');
-      expect(e.decoded, isEmpty);
-      final h = parseEvent(
-          envelopePacket(0x30, EventId.hapticsTerminated, [1, 2]))!;
+    test('STRAP_CONDITION_REPORT(29) decodes the same way on gen4', () {
+      // 50,000 pages behind of a 131,072-page flash: 38.1 %.
+      final pages = 50000;
+      final tenths = pages * 1000 ~/ 131072;
+      final e = parseEvent(envelopePacket(
+          0x30,
+          EventId.strapConditionReport,
+          conditionBody(
+              pagesBehind: pages, backlogTenths: tenths, socTenths: 640)))!;
+      expect(e.name, 'STRAP_CONDITION_REPORT');
+      expect(e.decoded['condition_pages_behind'], pages);
+      expect(e.decoded['condition_backlog'], closeTo(38.1, 1e-9));
+      expect(e.decoded['condition_soc_pct'], closeTo(64.0, 1e-9));
+      expect(e.decoded['condition_charging'], isTrue);
+      expect(e.decoded['condition_wrist_state'], 2);
+    });
+
+    test('the other gen5-scoped ids stay numeric and un-decoded on gen4', () {
+      final h =
+          parseEvent(envelopePacket(0x30, EventId.hapticsTerminated, [1, 2]))!;
       expect(h.name, 'EVENT_${EventId.hapticsTerminated}');
       expect(h.decoded, isEmpty);
     });
@@ -662,8 +736,7 @@ void main() {
 
     test(
         'a caller that only flushes on hasCompletedRun keeps a 4-chunk line '
-        'whole, even though every add() returns false on a fresh instance',
-        () {
+        'whole, even though every add() returns false on a fresh instance', () {
       // add() returning false on the very first chunk into a fresh instance
       // used to be indistinguishable from a real gap. A caller that flushed
       // on every `false` (the old documented contract) reset _lastIndex each
