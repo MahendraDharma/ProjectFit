@@ -902,19 +902,27 @@ class MyDayCard extends StatelessWidget {
   final VoidCallback? onAdd, onStart, onSleep;
   const MyDayCard(this.v, {super.key, this.onAdd, this.onStart, this.onSleep});
 
-  /// Pill, name, times across; at large text the pill takes its own line.
-  static Widget _sleepRow(BuildContext c, Widget pill, Widget name, Widget times) => bigText(c)
-      ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          pill,
-          const SizedBox(height: S.x2),
-          Row(children: [Expanded(child: name), const SizedBox(width: S.x2), Flexible(child: times)]),
-        ])
-      : Row(children: [
-          Flexible(child: pill),
-          const SizedBox(width: S.x3),
-          Expanded(child: name),
-          times,
-        ]);
+  /// Pill, name, times across; at large text, or on a row too narrow for the
+  /// pill's whole figure, the pill takes its own line.
+  ///
+  /// The pill is laid out at its own width. It used to be `Flexible` beside an
+  /// `Expanded` name, which split the free space half and half, so on a
+  /// 390 pt phone "8h 20m" was cut to "8h …" while the word "Sleep" sat in
+  /// half the row.
+  static const double _sleepRowMinWidth = 280;
+  static Widget _sleepRow(BuildContext c, Widget pill, Widget name, Widget times) =>
+      LayoutBuilder(builder: (c, box) => bigText(c) || box.maxWidth < _sleepRowMinWidth
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              pill,
+              const SizedBox(height: S.x2),
+              Row(children: [Expanded(child: name), const SizedBox(width: S.x2), Flexible(child: times)]),
+            ])
+          : Row(children: [
+              pill,
+              const SizedBox(width: S.x3),
+              Expanded(child: name),
+              times,
+            ]));
 
   @override
   Widget build(BuildContext c) {
