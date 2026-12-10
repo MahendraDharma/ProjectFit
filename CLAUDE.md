@@ -50,3 +50,10 @@ What these do not change:
   `https://victus.tail05ccdb.ts.net/pfs`, reachable from the internet), always over TLS with
   bearer-token auth on every request but `/v1/health`. No other host can be configured. Nothing else uses that path, and
   test fixtures, smoke tests and logs use synthetic data only.
+  Since 2026-12-10 (owner decision: move processing to the server, hybrid) the same mode may
+  also send each derived day's **processing inputs** (`app/lib/sync/server_compute.dart`,
+  phase 1: the workout-detection input — HR, gravity, pedometer seconds, RHR/HRmax) to the
+  owner's compute service at `<base>/v1/compute` (`server/` in this repository, victus
+  `projectfit-compute`, loopback :8772), same host, TLS and token rules. The app shows the
+  server's result and falls back to computing on the phone whenever the server is off or
+  unreachable. Plan and phases: `docs/SERVER_MIGRATION.md`.

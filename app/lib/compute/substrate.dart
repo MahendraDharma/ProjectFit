@@ -976,6 +976,40 @@ CounterDeltas? counterDeltasFromSubstrate(
   );
 }
 
+/// Per-second step increments from the band's own pedometer, for the workout
+/// sport classifier's cadence feature: one `(ts, ticks)` per record whose
+/// delta against the PREVIOUS record was credited and covered exactly one
+/// second. A wider record gap, a dropped reset or the first record yields no
+/// point — the classifier measures coverage and abstains on a thin counter,
+/// so an uncovered second must be absent, not a zero. Ticks are raw (the
+/// caller applies a learned calibration factor if it has one). Null when the
+/// family has no counter.
+List<({int ts, int ticks})>? counterStepsPerSecond(
+  Substrate sub, {
+  required int? cumulativeCounterModulus,
+  int maxStepsPerSecond = 5,
+}) {
+  final wrap = cumulativeCounterModulus;
+  if (wrap == null || wrap <= 0) return null;
+  final out = <({int ts, int ticks})>[];
+  int? prev;
+  int? prevTs;
+  for (var i = 0; i < sub.length; i++) {
+    final c = sub.stepCounterAt(i);
+    if (c == null) continue;
+    final ts = sub.tsSec[i];
+    if (prev != null && prevTs != null && ts - prevTs == 1) {
+      final d = _creditedCounterDelta(prev, c, 1, wrap, maxStepsPerSecond);
+      // The shared budget floors a gap at 60 s; one second can never hold
+      // more than [maxStepsPerSecond] real steps, so more is a glitch.
+      if (d != null && d <= maxStepsPerSecond) out.add((ts: ts, ticks: d));
+    }
+    prev = c;
+    prevTs = ts;
+  }
+  return out;
+}
+
 /// One record-to-record counter delta: credited in full, 0 for none, or null
 /// for a reset (over the `clamp(gap, 60 s, 3600 s) x maxStepsPerSecond`
 /// budget) that is dropped.

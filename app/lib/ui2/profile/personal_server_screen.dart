@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/clock_format.dart' show formatClockOf;
 import '../../sync/personal_server.dart';
+import '../../sync/server_compute.dart';
 import '../ui2.dart';
 import 'profile.dart';
 
@@ -29,6 +30,9 @@ class _PersonalServerScreenState extends State<PersonalServerScreen> {
   final _token = TextEditingController();
   PersonalServerStatus? _status;
   bool _busy = false;
+
+  /// Hybrid server compute (sync/server_compute.dart); null until read.
+  bool? _compute;
   String? _note;
   bool _noteFailed = false;
 
@@ -51,9 +55,11 @@ class _PersonalServerScreenState extends State<PersonalServerScreen> {
 
   Future<void> _reload({bool seedFields = false}) async {
     final s = await _sync.status();
+    final compute = await ServerCompute.isEnabled();
     if (!mounted) return;
     setState(() {
       _status = s;
+      _compute = compute;
       if (seedFields) _url.text = s.config.baseUrl;
     });
   }
@@ -230,6 +236,28 @@ class _PersonalServerScreenState extends State<PersonalServerScreen> {
                           ? null
                           : (v) => _run(() => _toggle(l, v)),
                     ),
+                  ),
+                  SetRow(
+                    LucideIcons.cpu,
+                    C.purple,
+                    l?.pserverCompute ?? 'Process my data on this server',
+                    chevron: false,
+                    trailing: Switch(
+                      value: _compute ?? false,
+                      onChanged: _compute == null
+                          ? null
+                          : (v) async {
+                              await ServerCompute.setEnabled(v);
+                              if (mounted) setState(() => _compute = v);
+                            },
+                    ),
+                  ),
+                  Text(
+                    l?.pserverComputeNote ??
+                        'Workout detection runs on your server and the app '
+                            'shows its result. If the server cannot be '
+                            'reached, this phone works it out itself.',
+                    style: F.cap.copyWith(color: p.ink3),
                   ),
                   const SizedBox(height: S.x2),
                   FieldText(

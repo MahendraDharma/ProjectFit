@@ -73,10 +73,22 @@
   "pairSensorExplainerWearable": "Catatannya sendiri disimpan dan diberi label sebagai miliknya. Menghitung angka kami darinya (tidur, detak jantung istirahat, strain) masih eksperimental dan nonaktif untuk sementara.",
   "phoneImportOtherDevices": "Dari perangkat Anda yang lain",
   "phoneImportOtherDevicesBody": "Garmin, jam tangan atau timbangan yang menulis ke {store}. Datanya mengisi hari dan angka yang tidak diukur band, dengan nama perangkatnya di setiap angka.",
-  "@phoneImportOtherDevicesBody": {"placeholders": {"store": {"type": "String"}}},
+  "@phoneImportOtherDevicesBody": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
   "phoneImportOtherDevicesLimit": "Hanya ditampilkan. Tidak pernah dipakai untuk recovery, strain, tidur, atau rentang normal Anda.",
   "phoneImportReadAll": "Ambil semua dari {store}",
-  "@phoneImportReadAll": {"placeholders": {"store": {"type": "String"}}},
+  "@phoneImportReadAll": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
   "readingVo2": "VO₂ max",
   "readingSpo2": "Oksigen darah",
   "readingHrvSdnn": "HRV (metode perangkat lain)",
@@ -87,7 +99,13 @@
   "readingSleepRem": "Tidur REM",
   "readingSteps": "Langkah",
   "dataFrom": "Data dari {source}",
-  "@dataFrom": {"placeholders": {"source": {"type": "String"}}},
+  "@dataFrom": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "detailCalibratingNights": "malam kalibrasi",
   "detailOfNeed": "dari kebutuhan",
   "detailNoStrain": "Belum ada strain",
@@ -99,23 +117,89 @@
   "detailTotalEnergy": "Energi total",
   "detailCoaching": "Coaching",
   "detailCoachRecovery": "{band}. Detak istirahat semalam {rhr} bpm.",
-  "@detailCoachRecovery": {"placeholders": {"band": {"type": "String"}, "rhr": {"type": "String"}}},
+  "@detailCoachRecovery": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      },
+      "rhr": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachCalibrating": "Skor recovery muncul setelah aplikasi mengenal kondisi normal Anda: {left} malam lagi.",
-  "@detailCoachCalibrating": {"placeholders": {"left": {"type": "int"}}},
+  "@detailCoachCalibrating": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
   "detailCoachCalibratingHrv": "Skor recovery muncul setelah aplikasi mengenal kondisi normal Anda: {left} malam lagi. HRV semalam {hrv} ms.",
-  "@detailCoachCalibratingHrv": {"placeholders": {"left": {"type": "int"}, "hrv": {"type": "String"}}},
+  "@detailCoachCalibratingHrv": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "hrv": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachSlept": "Anda tidur {slept}.",
-  "@detailCoachSlept": {"placeholders": {"slept": {"type": "String"}}},
+  "@detailCoachSlept": {
+    "placeholders": {
+      "slept": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachSleptOfNeed": "Anda tidur {slept} dari kebutuhan {need}.",
-  "@detailCoachSleptOfNeed": {"placeholders": {"slept": {"type": "String"}, "need": {"type": "String"}}},
+  "@detailCoachSleptOfNeed": {
+    "placeholders": {
+      "slept": {
+        "type": "String"
+      },
+      "need": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachDebt": "Utang tidur: {debt}.",
-  "@detailCoachDebt": {"placeholders": {"debt": {"type": "String"}}},
+  "@detailCoachDebt": {
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachBedtime": "Usahakan berbaring sekitar pukul {time} malam ini.",
-  "@detailCoachBedtime": {"placeholders": {"time": {"type": "String"}}},
+  "@detailCoachBedtime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachStrain": "Strain hari ini {strain} dari 21.",
-  "@detailCoachStrain": {"placeholders": {"strain": {"type": "String"}}},
+  "@detailCoachStrain": {
+    "placeholders": {
+      "strain": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachStrainZones": "Strain hari ini {strain} dari 21, dengan {min} menit di zona 4–5.",
-  "@detailCoachStrainZones": {"placeholders": {"strain": {"type": "String"}, "min": {"type": "int"}}},
+  "@detailCoachStrainZones": {
+    "placeholders": {
+      "strain": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
   "detailTrends": "Tren",
   "detailFromOtherDevice": "Dari perangkat lain",
   "detailCalibrating": "Kalibrasi",
@@ -140,32 +224,95 @@
   "vo2NoProfileTitle": "Kategori butuh umur dan jenis kelamin",
   "vo2NoProfileBody": "Kategorinya berbeda menurut umur dan jenis kelamin. Isi keduanya di Edit profil untuk melihat posisi Anda.",
   "vo2CohortFemale": "Standar untuk perempuan usia {lo}–{hi}",
-  "@vo2CohortFemale": {"placeholders": {"lo": {"type": "int"}, "hi": {"type": "int"}}},
+  "@vo2CohortFemale": {
+    "placeholders": {
+      "lo": {
+        "type": "int"
+      },
+      "hi": {
+        "type": "int"
+      }
+    }
+  },
   "vo2CohortMale": "Standar untuk laki-laki usia {lo}–{hi}",
-  "@vo2CohortMale": {"placeholders": {"lo": {"type": "int"}, "hi": {"type": "int"}}},
+  "@vo2CohortMale": {
+    "placeholders": {
+      "lo": {
+        "type": "int"
+      },
+      "hi": {
+        "type": "int"
+      }
+    }
+  },
   "calendarPrevMonth": "Bulan sebelumnya",
   "calendarNextMonth": "Bulan berikutnya",
   "calendarEmptyNote": "Lingkaran kosong berarti hari tanpa data, bukan nol.",
   "bbTitle": "Body Battery",
   "bbNote": "Angka milik {source} sendiri, dibaca dari jam. Metodenya tidak dipublikasikan, dan ProjectFit tidak menghitungnya sendiri.",
-  "@bbNote": {"placeholders": {"source": {"type": "String"}}},
+  "@bbNote": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "bbNoneTitle": "Belum ada Body Battery untuk hari ini",
   "bbNoneBody": "Datanya dari jam Garmin yang dipasangkan di Perangkat: jam menyimpannya di filenya sendiri, dan file itu dibaca lewat Bluetooth saat sinkron.",
   "bbPeak": "Tertinggi hari ini: {value}% pukul {time}",
-  "@bbPeak": {"placeholders": {"value": {"type": "int"}, "time": {"type": "String"}}},
+  "@bbPeak": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "bbCharged": "Terisi",
   "bbDrained": "Terkuras",
   "bbLevel": "Level sepanjang hari",
   "bbUsualSame": "Kurang lebih seperti biasanya pada pukul {at}.",
-  "@bbUsualSame": {"placeholders": {"at": {"type": "String"}}},
+  "@bbUsualSame": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
   "bbUsualHigher": "{n} poin lebih tinggi dari biasanya pada pukul {at}.",
-  "@bbUsualHigher": {"placeholders": {"n": {"type": "int"}, "at": {"type": "String"}}},
+  "@bbUsualHigher": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "at": {
+        "type": "String"
+      }
+    }
+  },
   "bbUsualLower": "{n} poin lebih rendah dari biasanya pada pukul {at}.",
-  "@bbUsualLower": {"placeholders": {"n": {"type": "int"}, "at": {"type": "String"}}},
+  "@bbUsualLower": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "at": {
+        "type": "String"
+      }
+    }
+  },
   "gsTitle": "Stres",
   "gsTitleGarmin": "Stres (Garmin)",
   "gsNote": "Level stres sepanjang hari milik {source} sendiri, dibaca dari jam. ProjectFit tidak membuat skor stres siang hari sendiri.",
-  "@gsNote": {"placeholders": {"source": {"type": "String"}}},
+  "@gsNote": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "gsNoneTitle": "Belum ada level stres untuk hari ini",
   "gsRest": "Istirahat",
   "gsLow": "Rendah",
@@ -175,11 +322,29 @@
   "gsDailyAverage": "Rata-rata harian (Garmin)",
   "gsUsualSame": "Level stres Anda hari ini kurang lebih seperti biasanya.",
   "gsUsualLower": "Level stres Anda hari ini {n} poin lebih rendah dari biasanya.",
-  "@gsUsualLower": {"placeholders": {"n": {"type": "int"}}},
+  "@gsUsualLower": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "gsUsualHigher": "Level stres Anda hari ini {n} poin lebih tinggi dari biasanya.",
-  "@gsUsualHigher": {"placeholders": {"n": {"type": "int"}}},
+  "@gsUsualHigher": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "streakChip": "Streak {n} hari",
-  "@streakChip": {"placeholders": {"n": {"type": "int"}}},
+  "@streakChip": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "streakTitle": "Hari beruntun",
   "streakHow": "Pakai band Anda minimal 4 jam sehari",
   "streakStarted": "Streak dimulai",
@@ -187,14 +352,29 @@
   "streakThisWeek": "Minggu ini",
   "streakAllMilestones": "Semua pencapaian tercapai",
   "streakToNext": "{n} hari lagi menuju pencapaian berikutnya",
-  "@streakToNext": {"placeholders": {"n": {"type": "int"}}},
+  "@streakToNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fitCardio": "Kardio",
   "fitMuscular": "Otot",
   "fitBelow": "Di bawah biasa",
   "fitOptimal": "Optimal",
   "fitAbove": "Di atas biasa",
   "fitOptimalRange": "Optimal: {lo}–{hi}",
-  "@fitOptimalRange": {"placeholders": {"lo": {"type": "String"}, "hi": {"type": "String"}}},
+  "@fitOptimalRange": {
+    "placeholders": {
+      "lo": {
+        "type": "String"
+      },
+      "hi": {
+        "type": "String"
+      }
+    }
+  },
   "fitActiveDuration": "Durasi aktif",
   "fitActiveEnergy": "Energi aktif",
   "fitThisWeek": "Minggu ini",
@@ -202,7 +382,13 @@
   "fitHrrSub": "Penurunan di menit pertama setelah latihan terakhir",
   "fitZones": "Zona detak minggu ini",
   "fitZoneN": "Zona {n}",
-  "@fitZoneN": {"placeholders": {"n": {"type": "int"}}},
+  "@fitZoneN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fitStrength": "Kekuatan",
   "fitTotalSets": "Total set",
   "fitTotalVolume": "Total volume",
@@ -210,11 +396,23 @@
   "fitMusclesNote": "Kapan tiap otot terakhir dilatih. 48 jam adalah patokan umum sebelum melatih otot yang sama lagi.",
   "fitToday": "Hari ini",
   "fitDaysAgo": "{n} hari lalu",
-  "@fitDaysAgo": {"placeholders": {"n": {"type": "int"}}},
+  "@fitDaysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fitReady": "Siap",
   "fitRecovering": "Pemulihan",
   "fitSets": "{n} set",
-  "@fitSets": {"placeholders": {"n": {"type": "String"}}},
+  "@fitSets": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fitRecovered": "Pulih",
   "fitFatigued": "Lelah",
   "fitDepleted": "Terkuras",
@@ -229,12 +427,33 @@
   "hrDayNoneBody": "Band tidak merekam apa pun pada hari ini.",
   "syncPillIdle": "Sinkron",
   "syncPillRunning": "Sinkron… {pct}%",
-  "@syncPillRunning": {"placeholders": {"pct": {"type": "int"}}},
+  "@syncPillRunning": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "syncPillDone": "Sinkron selesai",
   "garminLastSession": "Sinkron terakhir: {when}",
-  "@garminLastSession": {"placeholders": {"when": {"type": "String"}}},
+  "@garminLastSession": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "garminFilesRead": "{read} dari {listed} file kesehatan baru terbaca",
-  "@garminFilesRead": {"placeholders": {"read": {"type": "int"}, "listed": {"type": "int"}}},
+  "@garminFilesRead": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "listed": {
+        "type": "int"
+      }
+    }
+  },
   "garminNoFileList": "Jam tidak mengirim daftar filenya, jadi belum ada yang terbaca.",
   "garminSessionDetails": "Detail sinkron",
   "garminCopyDetails": "Salin detail",
@@ -247,31 +466,79 @@
   "ciqConnected": "Tersambung",
   "ciqNotConnected": "Sedang tidak tersambung",
   "ciqAppInstalled": "ProjectFit sudah ada di jam (versi {version})",
-  "@ciqAppInstalled": {"placeholders": {"version": {"type": "int"}}},
+  "@ciqAppInstalled": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
   "ciqAppMissing": "ProjectFit belum ada di jam",
   "ciqAppUnknown": "Jam tidak menjawab",
   "ciqSyncNow": "Sinkron sekarang",
   "ciqLastSyncOk": "Sinkron terakhir {when}: {count} data",
-  "@ciqLastSyncOk": {"placeholders": {"when": {"type": "String"}, "count": {"type": "int"}}},
+  "@ciqLastSyncOk": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ciqLastSyncFailed": "Sinkron {when} tidak selesai: {reason}",
-  "@ciqLastSyncFailed": {"placeholders": {"when": {"type": "String"}, "reason": {"type": "String"}}},
+  "@ciqLastSyncFailed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "ciqReasonNotAvailable": "jam tidak terjangkau",
   "ciqReasonAppMissing": "ProjectFit belum ada di jam",
   "ciqReasonNoAnswer": "jam tidak mengirim datanya tepat waktu",
   "ciqReasonOther": "jam menolak ({code})",
-  "@ciqReasonOther": {"placeholders": {"code": {"type": "String"}}},
+  "@ciqReasonOther": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "ciqOpenOnWatch": "Buka ProjectFit di jam",
   "rawTitle": "Rekam data mentah",
   "rawRowSub": "Untuk riset: frame optik, gerak dan detak dari band, disimpan ke file",
   "rawIntro": "Merekam setiap frame live yang dikirim band — optik, gerak dan detak jantung — apa adanya, beserta pengaturan optik dari band, lalu menyimpannya sebagai file yang bisa dibagikan. Pakai band di pergelangan dan biarkan layar ini terbuka sampai selesai. Tidak ada angka di aplikasi yang dihitung dari rekaman ini.",
   "rawMinutes": "{n} menit",
-  "@rawMinutes": {"placeholders": {"n": {"type": "int"}}},
+  "@rawMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "rawStart": "Mulai rekam",
   "rawStopSave": "Berhenti dan simpan",
   "rawRecording": "Merekam… sisa {left}",
-  "@rawRecording": {"placeholders": {"left": {"type": "String"}}},
+  "@rawRecording": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "rawFrames": "{n} frame",
-  "@rawFrames": {"placeholders": {"n": {"type": "int"}}},
+  "@rawFrames": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "rawNotConnected": "Sambungkan band dulu, lalu mulai.",
   "rawDone": "Rekaman tersimpan",
   "rawShare": "Bagikan file",
@@ -281,43 +548,118 @@
   "nightSpo2Intro": "Setiap malam pukul 21:00–09:00, cahaya merah dan inframerah band dinilai tiap 30 detik selama Anda berbaring diam. Aplikasi membandingkannya dengan SpO2 dari jam Garmin di malam yang sama, dan baru menampilkan persen setelah cukup banyak malam yang cocok.",
   "nightSpo2Auto": "Rekam otomatis tiap malam",
   "nightSpo2Recording": "Sedang merekam · {good} dari {all} jendela terpakai",
-  "@nightSpo2Recording": {"placeholders": {"good": {"type": "int"}, "all": {"type": "int"}}},
+  "@nightSpo2Recording": {
+    "placeholders": {
+      "good": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2Waiting": "Mulai sendiri setelah 21:00 selama band tersambung",
   "nightSpo2Nights": "Malam",
   "nightSpo2Usable": "{good} dari {all} terpakai",
-  "@nightSpo2Usable": {"placeholders": {"good": {"type": "int"}, "all": {"type": "int"}}},
+  "@nightSpo2Usable": {
+    "placeholders": {
+      "good": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2Share": "Bagikan data",
   "nightSpo2Tip": "Di jam Garmin, nyalakan Pulse Ox saat tidur, lalu sinkronkan jam di pagi hari. Pakai WHOOP agak kencang.",
   "nightSpo2Calibration": "Kalibrasi dengan Garmin",
   "nightSpo2PendingPairs": "Baru {pairs} dari {need} bacaan yang berpasangan.",
-  "@nightSpo2PendingPairs": {"placeholders": {"pairs": {"type": "int"}, "need": {"type": "int"}}},
+  "@nightSpo2PendingPairs": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2PendingSpread": "{pairs} pasangan, tapi bacaan Garmin belum banyak bervariasi. Perlu lebih banyak malam.",
-  "@nightSpo2PendingSpread": {"placeholders": {"pairs": {"type": "int"}}},
+  "@nightSpo2PendingSpread": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2PendingFit": "{pairs} pasangan, tapi band belum cukup mengikuti bacaan Garmin.",
-  "@nightSpo2PendingFit": {"placeholders": {"pairs": {"type": "int"}}},
+  "@nightSpo2PendingFit": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2Ready": "Terkalibrasi dari {pairs} bacaan (kecocokan {fit}%).",
-  "@nightSpo2Ready": {"placeholders": {"pairs": {"type": "int"}, "fit": {"type": "int"}}},
+  "@nightSpo2Ready": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      },
+      "fit": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2LastNight": "Semalam ≈ {median}% (terendah ≈ {low}%)",
-  "@nightSpo2LastNight": {"placeholders": {"median": {"type": "int"}, "low": {"type": "int"}}},
+  "@nightSpo2LastNight": {
+    "placeholders": {
+      "median": {
+        "type": "int"
+      },
+      "low": {
+        "type": "int"
+      }
+    }
+  },
   "stressDayTitle": "Stres",
   "stressBandRest": "Istirahat",
   "stressBandLow": "Rendah",
   "stressBandMedium": "Sedang",
   "stressBandHigh": "Tinggi",
   "stressDayAverage": "rata-rata · tertinggi {high}",
-  "@stressDayAverage": {"placeholders": {"high": {"type": "String"}}},
+  "@stressDayAverage": {
+    "placeholders": {
+      "high": {
+        "type": "String"
+      }
+    }
+  },
   "stressDayFootnote": "Hanya dihitung saat Anda diam, dibandingkan dengan variasi jantung Anda saat malam: setenang malam Anda bernilai 0. Ini skala ProjectFit sendiri, bukan Garmin, jadi bandingkan hanya dengan dirinya sendiri. Waktu bergerak dibiarkan kosong, tidak dinilai.",
   "stressDayLearningTitle": "Stres masih belajar",
   "stressDayLearningBody": "Butuh seminggu data malam dan minimal setengah jam waktu diam hari ini.",
   "batteryTitle": "Body Battery",
   "batteryAt": "pukul {time}",
-  "@batteryAt": {"placeholders": {"time": {"type": "String"}}},
+  "@batteryAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "batteryFootnote": "Estimasi ProjectFit, meniru cara Garmin menjelaskan Body Battery: tidur dan waktu diam yang tenang mengisinya, aktivitas dan stres mengurasnya. Lajunya pilihan kami dan tercatat di catatan riset; ini bukan angka Garmin.",
   "batteryLearningTitle": "Body Battery butuh satu malam dulu",
   "batteryLearningBody": "Hitungan dimulai dari malam yang direkam band, dan butuh satu jam pemakaian hari ini.",
   "fitnessTitle": "Usia kebugaran",
   "fitnessYourAge": "usia Anda {age}",
-  "@fitnessYourAge": {"placeholders": {"age": {"type": "String"}}},
+  "@fitnessYourAge": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
   "fitnessFootnote": "Diperkirakan tanpa tes latihan, dengan model studi HUNT: usia, lingkar pinggang, denyut istirahat, dan rutinitas Anda. Selisihnya sering sekitar 5 mL/kg/mnt ke atas atau ke bawah. Denyut istirahat di sini adalah denyut malam, sedikit lebih rendah daripada denyut duduk yang dipakai model, jadi hasilnya bisa sedikit terlalu tinggi.",
   "fitnessNeedProfileTitle": "Tambahkan lingkar pinggang dan usia",
   "fitnessNeedProfileBody": "Profil › Edit profil. Usia kebugaran dihitung dari usia, lingkar pinggang, denyut istirahat, dan rutinitas Anda.",
@@ -339,7 +681,13 @@
   "settingsWaistIn": "Lingkar pinggang (in)",
   "intensityTitle": "Menit intensitas",
   "intensityOfTarget": "dari {target} minggu ini",
-  "@intensityOfTarget": {"placeholders": {"target": {"type": "String"}}},
+  "@intensityOfTarget": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "intensityFootnote": "Menit di dalam rentang minimal 10 menit dengan usaha sedang (40% cadangan denyut jantung) atau berat (60%), mengikuti pedoman WHO dan ACSM 150 menit per minggu. Senin sampai hari ini, dari denyut jantung band.",
   "intensityLearningTitle": "Menit intensitas butuh denyut jantung",
   "intensityLearningBody": "Pakai band dan isi usia Anda: batas usaha dihitung dari denyut istirahat dan denyut maksimum.",
@@ -348,7 +696,13 @@
   "focusHigh": "Aerobik tinggi",
   "focusAnaerobic": "Anaerobik",
   "focusSessions": "{count} sesi dalam 4 minggu terakhir",
-  "@focusSessions": {"placeholders": {"count": {"type": "int"}}},
+  "@focusSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "focusFootnote": "Waktu sesi di tiap zona denyut jantung, zona yang lebih berat diberi bobot lebih besar: zona 1–3 aerobik rendah, zona 4 aerobik tinggi, zona 5 anaerobik. Sebagai rujukan, atlet ketahanan menjaga sekitar 80% latihannya ringan; itu gambaran mereka, bukan target untuk Anda.",
   "focusLearningTitle": "Tidak ada sesi dalam 4 minggu terakhir",
   "focusLearningBody": "Fokus beban latihan dibangun dari workout yang Anda rekam.",
@@ -360,7 +714,13 @@
   "snapshotReading": "Membaca…",
   "snapshotStayStill": "Tetap diam dan bernapas seperti biasa.",
   "snapshotLiveHr": "{hr} bpm · tetap diam dan bernapas seperti biasa.",
-  "@snapshotLiveHr": {"placeholders": {"hr": {"type": "String"}}},
+  "@snapshotLiveHr": {
+    "placeholders": {
+      "hr": {
+        "type": "String"
+      }
+    }
+  },
   "snapshotCancel": "Batal",
   "snapshotNotConnected": "Sambungkan band Anda dulu.",
   "snapshotBusy": "Band sedang dipakai sesi napas. Coba lagi setelahnya.",
@@ -384,7 +744,13 @@
   "healthGroupFitness": "Kebugaran & latihan",
   "todaysStress": "Stres hari ini",
   "lastUpdatedAt": "Terakhir diperbarui pukul {time}",
-  "@lastUpdatedAt": {"placeholders": {"time": {"type": "String"}}},
+  "@lastUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "statHighest": "Tertinggi",
   "statLowest": "Terendah",
   "statAverage": "Rata-rata",
@@ -400,18 +766,48 @@
   "homeGreetingAfternoon": "Selamat siang",
   "homeGreetingEvening": "Selamat malam",
   "nudgeBattery": "Baterai band tinggal {pct}%. Isi dayanya sebelum tidur ya.",
-  "@nudgeBattery": {"placeholders": {"pct": {"type": "String"}}},
+  "@nudgeBattery": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeAlarm": "Alarm-mu untuk besok pagi belum menyala.",
   "nudgeAlarmAction": "Nyalakan",
   "nudgeStale": "Band belum tersinkron sejak kemarin. Dekatkan ke HP supaya datanya masuk.",
   "nudgeBedtime": "Supaya tidurmu cukup, berbaring sebelum {time} malam ini ya.",
-  "@nudgeBedtime": {"placeholders": {"time": {"type": "String"}}},
+  "@nudgeBedtime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeRecoveryHigh": "Recovery {pct}%! Badanmu siap untuk hari yang lebih berat.",
-  "@nudgeRecoveryHigh": {"placeholders": {"pct": {"type": "String"}}},
+  "@nudgeRecoveryHigh": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeRecoveryMid": "Recovery {pct}%. Hari dengan aktivitas sedang paling pas.",
-  "@nudgeRecoveryMid": {"placeholders": {"pct": {"type": "String"}}},
+  "@nudgeRecoveryMid": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeRecoveryLow": "Recovery {pct}%. Santai dulu hari ini, istirahat juga bagian dari latihan.",
-  "@nudgeRecoveryLow": {"placeholders": {"pct": {"type": "String"}}},
+  "@nudgeRecoveryLow": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeClose": "Tutup",
   "mochiOpenCoach": "Buka coach",
   "quickTitle": "Jawaban cepat",
@@ -425,48 +821,189 @@
   "quickNoData": "Datanya belum cukup. Pakai band beberapa hari dan malam lagi, lalu tanya lagi ya.",
   "quickRecoveryNone": "Skor recovery hari ini belum ada. Skornya muncul setelah semalam tidur memakai band.",
   "quickRecoveryToday": "Recovery hari ini {pct}%.",
-  "@quickRecoveryToday": {"placeholders": {"pct": {"type": "String"}}},
+  "@quickRecoveryToday": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "quickVsUsualUp": "Itu {n} poin di atas biasanya ({avg}).",
-  "@quickVsUsualUp": {"placeholders": {"n": {"type": "String"}, "avg": {"type": "String"}}},
+  "@quickVsUsualUp": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
   "quickVsUsualDown": "Itu {n} poin di bawah biasanya ({avg}).",
-  "@quickVsUsualDown": {"placeholders": {"n": {"type": "String"}, "avg": {"type": "String"}}},
+  "@quickVsUsualDown": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
   "quickVsUsualSame": "Itu mirip dengan biasanya ({avg}).",
-  "@quickVsUsualSame": {"placeholders": {"avg": {"type": "String"}}},
+  "@quickVsUsualSame": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
   "quickRecoveryHigh": "Hari yang pas untuk latihan lebih berat.",
   "quickRecoveryMid": "Hari dengan aktivitas sedang paling pas.",
   "quickRecoveryLow": "Santai dulu hari ini: jalan kaki, peregangan, lalu tidur lebih awal.",
   "quickSleepAvg": "Rata-rata kamu tidur {dur} per malam dalam {n} malam terakhir.",
-  "@quickSleepAvg": {"placeholders": {"dur": {"type": "String"}, "n": {"type": "String"}}},
+  "@quickSleepAvg": {
+    "placeholders": {
+      "dur": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepShort": "Itu sekitar {dur} kurang dari {need} yang dibutuhkan tubuhmu.",
-  "@quickSleepShort": {"placeholders": {"dur": {"type": "String"}, "need": {"type": "String"}}},
+  "@quickSleepShort": {
+    "placeholders": {
+      "dur": {
+        "type": "String"
+      },
+      "need": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepEnough": "Itu sudah cukup untuk {need} yang dibutuhkan tubuhmu.",
-  "@quickSleepEnough": {"placeholders": {"need": {"type": "String"}}},
+  "@quickSleepEnough": {
+    "placeholders": {
+      "need": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepMoreThanLast": "{dur} lebih lama dari minggu sebelumnya.",
-  "@quickSleepMoreThanLast": {"placeholders": {"dur": {"type": "String"}}},
+  "@quickSleepMoreThanLast": {
+    "placeholders": {
+      "dur": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepLessThanLast": "{dur} lebih sedikit dari minggu sebelumnya.",
-  "@quickSleepLessThanLast": {"placeholders": {"dur": {"type": "String"}}},
+  "@quickSleepLessThanLast": {
+    "placeholders": {
+      "dur": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepBestWorst": "Malam terpanjang: {best} ({bestDay}). Terpendek: {worst} ({worstDay}).",
-  "@quickSleepBestWorst": {"placeholders": {"best": {"type": "String"}, "bestDay": {"type": "String"}, "worst": {"type": "String"}, "worstDay": {"type": "String"}}},
+  "@quickSleepBestWorst": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "bestDay": {
+        "type": "String"
+      },
+      "worst": {
+        "type": "String"
+      },
+      "worstDay": {
+        "type": "String"
+      }
+    }
+  },
   "quickBedtimeNone": "Aku butuh data beberapa malam lagi untuk menghitung jam tidurmu.",
   "quickBedtimeNeed": "Supaya dapat {need} tidur yang kamu butuhkan, berbaring sebelum {time} malam ini ya.",
-  "@quickBedtimeNeed": {"placeholders": {"need": {"type": "String"}, "time": {"type": "String"}}},
+  "@quickBedtimeNeed": {
+    "placeholders": {
+      "need": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "quickBedtime": "Usahakan berbaring sebelum {time} malam ini.",
-  "@quickBedtime": {"placeholders": {"time": {"type": "String"}}},
+  "@quickBedtime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "quickHrvRecent": "HRV-mu seminggu terakhir rata-rata {now} ms, dibanding {before} ms di minggu-minggu sebelumnya.",
-  "@quickHrvRecent": {"placeholders": {"now": {"type": "String"}, "before": {"type": "String"}}},
+  "@quickHrvRecent": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
   "quickHrvUp": "Sedang naik, tanda tubuhmu menangani beban dengan baik.",
   "quickHrvDown": "Sedang turun. Stres, latihan berat, kurang tidur, alkohol atau mau flu bisa menyebabkannya, jadi kurangi bebanmu sedikit.",
   "quickSteady": "Stabil.",
   "quickRhrRecent": "Detak jantung istirahatmu seminggu terakhir rata-rata {now} bpm, dibanding {before} bpm sebelumnya.",
-  "@quickRhrRecent": {"placeholders": {"now": {"type": "String"}, "before": {"type": "String"}}},
+  "@quickRhrRecent": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
   "quickRhrUp": "Lebih tinggi dari biasanya. Bisa karena capek, stres, cuaca panas atau mau flu.",
   "quickRhrDown": "Lebih rendah dari biasanya, biasanya tanda pemulihan yang baik atau kebugaran yang meningkat.",
   "quickStepsAvg": "Minggu ini rata-rata kamu berjalan {avg} langkah per hari.",
-  "@quickStepsAvg": {"placeholders": {"avg": {"type": "String"}}},
+  "@quickStepsAvg": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
   "quickStepsGoal": "Target {goal} langkah tercapai di {hit} dari {days} hari.",
-  "@quickStepsGoal": {"placeholders": {"goal": {"type": "String"}, "hit": {"type": "String"}, "days": {"type": "String"}}},
+  "@quickStepsGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "hit": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "quickStepsBest": "Hari terbaikmu {day}, dengan {steps} langkah.",
-  "@quickStepsBest": {"placeholders": {"day": {"type": "String"}, "steps": {"type": "String"}}},
+  "@quickStepsBest": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
   "quickChartRecovery": "Recovery, 14 hari terakhir",
   "quickChartRecoveryName": "Recovery",
   "quickChartSleep": "Lama tidur, 7 malam terakhir",
@@ -494,9 +1031,24 @@
   "alarmSoundTitle": "Waktunya bangun",
   "alarmSoundBody": "Alarm band-mu sedang berbunyi.",
   "nudgeRedeploy": "Aplikasi ini berhenti bisa dibuka {when}. Sambungkan iPhone ke Mac dan jalankan ulang aplikasinya dari sana untuk memperpanjang.",
-  "@nudgeRedeploy": {"placeholders": {"when": {"type": "String"}}},
+  "@nudgeRedeploy": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "installEndsAt": "hari {day} jam {time}",
-  "@installEndsAt": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "@installEndsAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "redeployTitle": "Deploy ulang ProjectFit dari Mac",
   "alarmTryNow": "Coba alarm sekarang",
   "alarmTryNowStarted": "Alarm sedang berbunyi. Double-tap band untuk mematikannya.",
@@ -513,7 +1065,13 @@
   "alarmPreviewSoundSub": "Memutar nada sekarang. Besarkan volume HP, karena volume HP yang menentukan kerasnya.",
   "alarmNavTitle": "Alarm",
   "alarmFiredAt": "Berbunyi jam {time}",
-  "@alarmFiredAt": {"placeholders": {"time": {"type": "String"}}},
+  "@alarmFiredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "alarmNavSub": "Membangunkanmu lewat band, bukan HP",
   "alarmArmedFor": "Dipasang untuk",
   "alarmNextLabel": "Berikutnya",
@@ -535,7 +1093,13 @@
   "alarmLaterToday": "Nanti hari ini",
   "alarmTomorrow": "Besok",
   "alarmInDays": "{days} hari lagi",
-  "@alarmInDays": {"placeholders": {"days": {"type": "int"}}},
+  "@alarmInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "alarmStateConfirmed": "Terkonfirmasi",
   "alarmStateWaiting": "Menunggu",
   "alarmStateNotConfirmed": "Belum terkonfirmasi",
@@ -553,16 +1117,58 @@
   "fitPlanTitle": "Program fit",
   "fitPlanCardNone": "Jadwal latihan harian untuk 30, 60 atau 90 hari, disesuaikan dengan alat yang kamu punya.",
   "fitPlanStarts": "Mulai {date}",
-  "@fitPlanStarts": {"placeholders": {"date": {"type": "String"}}},
+  "@fitPlanStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanFinished": "Program selesai. Mantap!",
   "fitPlanDayOf": "Hari {n} dari {total}",
-  "@fitPlanDayOf": {"placeholders": {"n": {"type": "String"}, "total": {"type": "String"}}},
+  "@fitPlanDayOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDoneOf": "{n} dari {total} latihan selesai",
-  "@fitPlanDoneOf": {"placeholders": {"n": {"type": "String"}, "total": {"type": "String"}}},
+  "@fitPlanDoneOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDayStrength": "{session}, {n} gerakan",
-  "@fitPlanDayStrength": {"placeholders": {"session": {"type": "String"}, "n": {"type": "String"}}},
+  "@fitPlanDayStrength": {
+    "placeholders": {
+      "session": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDayCardio": "{activity}, {min} menit",
-  "@fitPlanDayCardio": {"placeholders": {"activity": {"type": "String"}, "min": {"type": "String"}}},
+  "@fitPlanDayCardio": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDayRest": "Hari istirahat",
   "fitPlanSessionFullA": "Seluruh tubuh A",
   "fitPlanSessionFullB": "Seluruh tubuh B",
@@ -571,7 +1177,13 @@
   "fitPlanSetupTitle": "Program baru",
   "fitPlanLength": "Berapa lama",
   "fitPlanDaysN": "{n} hari",
-  "@fitPlanDaysN": {"placeholders": {"n": {"type": "String"}}},
+  "@fitPlanDaysN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanGoal": "Tujuan",
   "fitPlanGoalGeneral": "Lebih bugar",
   "fitPlanGoalStrength": "Lebih kuat",
@@ -601,22 +1213,76 @@
   "fitPlanBuild": "Buat jadwalku",
   "fitPlanSources": "Disusun berdasarkan pedoman WHO 2020 dan ACSM: kardio minimal 150 menit per minggu, dan latihan kekuatan minimal dua hari.",
   "fitPlanWeekN": "Minggu {n}",
-  "@fitPlanWeekN": {"placeholders": {"n": {"type": "String"}}},
+  "@fitPlanWeekN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDeload": "Minggu ringan: set dikurangi supaya tubuh pulih dan blok berikutnya bisa lebih maju.",
   "fitPlanDeloadPill": "Minggu ringan",
   "fitPlanWarmup": "Pemanasan 5 menit dulu: kardio ringan dan satu set ringan.",
   "fitPlanSetsReps": "{sets} × {reps}",
-  "@fitPlanSetsReps": {"placeholders": {"sets": {"type": "String"}, "reps": {"type": "String"}}},
+  "@fitPlanSetsReps": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanSetsSeconds": "{sets} × {sec} dtk",
-  "@fitPlanSetsSeconds": {"placeholders": {"sets": {"type": "String"}, "sec": {"type": "String"}}},
+  "@fitPlanSetsSeconds": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      },
+      "sec": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanRestBetween": "Istirahat {sec} detik antar set",
-  "@fitPlanRestBetween": {"placeholders": {"sec": {"type": "String"}}},
+  "@fitPlanRestBetween": {
+    "placeholders": {
+      "sec": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanCardioSteady": "{activity}, {min} menit dengan tempo santai dan stabil: masih bisa sambil ngobrol",
-  "@fitPlanCardioSteady": {"placeholders": {"activity": {"type": "String"}, "min": {"type": "String"}}},
+  "@fitPlanCardioSteady": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanCardioIntervals": "Interval {activity}, {min} menit: 1 menit cepat, 1 menit santai",
-  "@fitPlanCardioIntervals": {"placeholders": {"activity": {"type": "String"}, "min": {"type": "String"}}},
+  "@fitPlanCardioIntervals": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanFinisher": "Lalu: {cardio}",
-  "@fitPlanFinisher": {"placeholders": {"cardio": {"type": "String"}}},
+  "@fitPlanFinisher": {
+    "placeholders": {
+      "cardio": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanRestBody": "Istirahat. Jalan santai atau peregangan sudah cukup.",
   "fitPlanStart": "Mulai latihan ini",
   "fitPlanMarkDone": "Tandai selesai",
@@ -626,7 +1292,16 @@
   "fitPlanDeleteBody": "Jadwal dan tanda selesaimu akan dihapus.",
   "fitPlanDeleteYes": "Akhiri",
   "activityCatalogueName": "{key, select, krunning{Lari} ktrailrunning{Lari trail} kwalking{Jalan kaki} khiking{Mendaki} kcycling{Bersepeda} kindoorbike{Sepeda statis} krowing{Mendayung} kswimming{Berenang} kelliptical{Elliptical} kstairclimber{Naik tangga} ktreadmill{Treadmill} kjumprope{Lompat tali} kweighttraining{Latihan beban} kpowerlifting{Powerlifting} kbodyweight{Beban tubuh} kcalisthenics{Kalistenik} kkettlebell{Kettlebell} kcrossfit{CrossFit} khiit{HIIT} kcircuittraining{Latihan sirkuit} kfunctional{Latihan fungsional} other{{name}}}",
-  "@activityCatalogueName": {"placeholders": {"key": {"type": "String"}, "name": {"type": "String"}}},
+  "@activityCatalogueName": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "activityShareSticker": "Stiker",
   "activityShareStickerHint": "Angka latihan dengan latar transparan, untuk ditempel di atas foto atau videomu sendiri di story Instagram",
   "activityShareInstagramStory": "Story Instagram",
@@ -640,11 +1315,29 @@
   "strengthShareRepsLabel": "Repetisi",
   "strengthShareHeartRate": "BPM",
   "strengthShareRepsCount": "{n} rep",
-  "@strengthShareRepsCount": {"placeholders": {"n": {"type": "int"}}},
+  "@strengthShareRepsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "strengthShareMore": "+{n} lagi",
-  "@strengthShareMore": {"placeholders": {"n": {"type": "int"}}},
+  "@strengthShareMore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "strengthShareSetsCount": "{n} set",
-  "@strengthShareSetsCount": {"placeholders": {"n": {"type": "String"}}},
+  "@strengthShareSetsCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "strengthShareHeaviest": "Set terberat",
   "strengthShareOneRm": "Perkiraan 1RM",
   "strengthShareMostReps": "Rep terbanyak",
@@ -656,7 +1349,13 @@
   "strengthShareInkLight": "Putih",
   "strengthShareInkDark": "Gelap",
   "muscleName": "{muscle, select, Abs{Perut} Biceps{Bisep} Brachialis{Brakialis} Calves{Betis} Soleus{Soleus} Chest{Dada} Glutes{Bokong} Hamstrings{Paha belakang} Lats{Punggung (lats)} Lower_back{Punggung bawah} Obliquus_externus_abdominis{Perut samping} Serratus_anterior{Serratus} Quads{Paha depan} Shoulders{Bahu} Trapezius{Trapezius} Triceps{Trisep} other{{muscle}}}",
-  "@muscleName": {"placeholders": {"muscle": {"type": "String"}}},
+  "@muscleName": {
+    "placeholders": {
+      "muscle": {
+        "type": "String"
+      }
+    }
+  },
   "strengthShareAvgReps": "Rep per set",
   "activityPosterFormatPost": "Post",
   "activityPosterFormatStory": "Story",
@@ -840,45 +1539,131 @@
   "primarySourceGarminSub": "Dihitung dari detak jantung jam, atau angka jam sendiri bila kami tidak punya. Angka WHOOP bila Garmin tidak punya, dan diberi label",
   "primarySourceAverage": "Rata-rata",
   "primarySourceAverageSub": "Rata-rata WHOOP dan Garmin, termasuk skor. Satu sisi saja bila sisi lain tidak punya, dan diberi label",
-  "@pserverIntro": {"placeholders": {"days": {"type": "int"}}},
-  "@pserverError": {"placeholders": {"code": {"type": "String"}}},
-  "@pserverPassDone": {"placeholders": {"uploaded": {"type": "int"}, "pruned": {"type": "int"}}},
-  "@pserverOffNote": {"placeholders": {"count": {"type": "int"}}},
-  "@sourceChartCaption": {"placeholders": {"garmin": {"type": "int"}, "average": {"type": "int"}, "whoop": {"type": "int"}}},
+  "@pserverIntro": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@pserverError": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "@pserverPassDone": {
+    "placeholders": {
+      "uploaded": {
+        "type": "int"
+      },
+      "pruned": {
+        "type": "int"
+      }
+    }
+  },
+  "@pserverOffNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sourceChartCaption": {
+    "placeholders": {
+      "garmin": {
+        "type": "int"
+      },
+      "average": {
+        "type": "int"
+      },
+      "whoop": {
+        "type": "int"
+      }
+    }
+  },
   "sourceTagNoCounterpart": "WHOOP · tidak ada padanan Garmin",
   "sourceChartBandEstimate": "Grafik dan angka di bawah: perkiraan ProjectFit dari WHOOP",
   "pserverRestore": "Pulihkan dari server",
   "pserverRestoreNote": "Data HP ini hilang, atau kamu memulihkan cadangan lama? Pulihkan dari server mencari hari-hari yang disimpan servermu supaya aplikasi bisa mengambilnya kembali saat dibutuhkan. Tidak ada yang diunduh sebelum itu.",
   "pserverRestoreDone": "{listed} di server: {restored} ditambahkan kembali, {known} sudah dikenal, {skipped} dilewati",
-  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@pserverRestoreDone": {
+    "placeholders": {
+      "listed": {
+        "type": "int"
+      },
+      "restored": {
+        "type": "int"
+      },
+      "known": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "investigateCvhrNoComparisonYet": "Belum ada cukup malam lama di belakang malam-malam terakhirmu untuk mengatakan apakah siklus detak jantung yang dihitung layar ini lebih tinggi dari biasanya.",
-  "@investigateCvhrNoComparisonYet": {"description": "Sentence: too few older nights exist yet to compare the recent heart-rate cycling against"},
+  "@investigateCvhrNoComparisonYet": {
+    "description": "Sentence: too few older nights exist yet to compare the recent heart-rate cycling against"
+  },
   "bandFirmwareLabel": "Firmware gelang",
-  "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
+  "@bandFirmwareLabel": {
+    "description": "Label for the band's running firmware version on the device details screen."
+  },
   "bandFirmwareUnavailable": "Tidak tersedia",
-  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."},
+  "@bandFirmwareUnavailable": {
+    "description": "Value when the band has not reported a firmware version on this connection."
+  },
   "alarmBackToSleepTitle": "Bergetar lagi jika saya tertidur kembali",
-  "@alarmBackToSleepTitle": {"description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."},
+  "@alarmBackToSleepTitle": {
+    "description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."
+  },
   "homeTodayInDetail": "Hari ini secara rinci",
-  "@homeTodayInDetail": {"description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."},
+  "@homeTodayInDetail": {
+    "description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."
+  },
   "homeDayInDetail": "Hari itu secara rinci",
-  "@homeDayInDetail": {"description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."},
+  "@homeDayInDetail": {
+    "description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."
+  },
   "metricDetailRangeShortDay": "H",
-  "@metricDetailRangeShortDay": {"description": "Metric detail: range chip, abbreviation of 'Today' (one day). Keep to 1-2 characters; the full word is spoken by the screen reader."},
+  "@metricDetailRangeShortDay": {
+    "description": "Metric detail: range chip, abbreviation of 'Today' (one day). Keep to 1-2 characters; the full word is spoken by the screen reader."
+  },
   "metricDetailRangeShortWeek": "M",
-  "@metricDetailRangeShortWeek": {"description": "Metric detail: range chip, abbreviation of '7 days' (week). Keep to 1-2 characters."},
+  "@metricDetailRangeShortWeek": {
+    "description": "Metric detail: range chip, abbreviation of '7 days' (week). Keep to 1-2 characters."
+  },
   "metricDetailRangeShortMonth": "B",
-  "@metricDetailRangeShortMonth": {"description": "Metric detail: range chip, abbreviation of '30 days' (month). Keep to 1-2 characters."},
+  "@metricDetailRangeShortMonth": {
+    "description": "Metric detail: range chip, abbreviation of '30 days' (month). Keep to 1-2 characters."
+  },
   "metricDetailRangeShort6Months": "6B",
-  "@metricDetailRangeShort6Months": {"description": "Metric detail: range chip, abbreviation of '6 months'. Keep to 2-3 characters."},
+  "@metricDetailRangeShort6Months": {
+    "description": "Metric detail: range chip, abbreviation of '6 months'. Keep to 2-3 characters."
+  },
   "metricDetailRangeShortYear": "T",
-  "@metricDetailRangeShortYear": {"description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."},
+  "@metricDetailRangeShortYear": {
+    "description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."
+  },
   "skeletonLoading": "Memuat",
-  "@skeletonLoading": {"description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."},
+  "@skeletonLoading": {
+    "description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."
+  },
   "fieldTextShow": "Tampilkan",
-  "@fieldTextShow": {"description": "Button on a hidden text field (an access token) that shows what was typed."},
+  "@fieldTextShow": {
+    "description": "Button on a hidden text field (an access token) that shows what was typed."
+  },
   "fieldTextHide": "Sembunyikan",
-  "@fieldTextHide": {"description": "Button on a shown text field (an access token) that hides what was typed again."},
+  "@fieldTextHide": {
+    "description": "Button on a shown text field (an access token) that hides what was typed again."
+  },
   "devicesCouldNotRenameBand": "Gelang tidak dapat diganti namanya. Dekatkan dan coba lagi.",
-  "@devicesCouldNotRenameBand": {"description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."}
+  "@devicesCouldNotRenameBand": {
+    "description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."
+  },
+  "pserverCompute": "Olah data saya di server ini",
+  "pserverComputeNote": "Deteksi olahraga dijalankan di server Anda dan aplikasi menampilkan hasilnya. Bila server tidak terjangkau, HP ini menghitungnya sendiri."
 }

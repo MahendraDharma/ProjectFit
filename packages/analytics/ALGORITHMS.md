@@ -112,7 +112,8 @@ Grouped by family (subdirectory under `lib/src/onehz/`). File paths are relative
 ### `workout/`
 | Function | File | Method | Citation |
 |---|---|---|---|
-| `autoDetectWorkouts` | `workout/auto_detect.dart` | automatic workout detection | — |
+| `autoDetectWorkouts` | `workout/auto_detect.dart` | automatic workout detection: primary pass (sustained ≥ 12 min above max(RHR+40, RHR+0.45·HRR), motion-confirmed or HR-onset bypass) + moderate pass (≥ 20 min above RHR+0.30·HRR with wrist motion AND band-pedometer cadence ≥ 70 spm); moving warm-up back-dating; motion-confirmed sessions up to 300 min; `DetectionFunnel` counts | Whipp & Wasserman 1972 (onset); Tudor-Locke et al. 2018 (cadence) |
+| `CoarseSportClassifier` | `workout/sport_classifier.dart` | coarse sport typing (running / walking / cycling / weight_training, else generic) from pedometer cadence, %HRR, HR CV and 1 Hz motion level/CV; transparent ramps, not a trained model | Tudor-Locke et al. 2018 (cadence bands) |
 | `hrRecovery` | `workout/hr_recovery.dart` | HRR — HR drop N seconds post-peak | Cole/Lauer 1999-style HRR |
 | `Calories.dailyEnergy` / `estimateBoutCalories` | `workout/calories.dart` | Keytel HR→kcal regression + Harris-Benedict/Mifflin BMR | Keytel et al. 2005 |
 | `Calories.metFromCadenceSpm` | `workout/calories.dart` | walking METs from measured cadence, for sub-flex-gate minutes (100/110/120/130 spm ↔ 3/4/5/6 METs, linear between, clamped) | Tudor-Locke et al. 2019 (CADENCE-Adults) |

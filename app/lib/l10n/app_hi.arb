@@ -2648,7 +2648,13 @@
   "pserverRowTitle": "निजी सर्वर",
   "pserverRowSub": "सिर्फ़ मालिक के लिए, डिफ़ॉल्ट रूप से बंद: पुराने आर्काइव दिन अपने tailnet सर्वर पर रखें",
   "pserverIntro": "यह चालू होने पर, {days} दिन से पुराने आर्काइव दिन आपके अपने tailnet पर चलने वाले सर्वर पर अपलोड होते हैं, वहाँ जाँचे जाते हैं, और उसके बाद ही इस फ़ोन से हटाए जाते हैं। ऐप को ज़रूरत होने पर वे वापस लाए जाते हैं और फिर से जाँचे जाते हैं। कुछ भी कहीं और नहीं भेजा जाता, और यह बंद रहने तक कुछ भी नहीं भेजा जाता।",
-  "@pserverIntro": {"placeholders": {"days": {"type": "int"}}},
+  "@pserverIntro": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "pserverEnable": "मेरा निजी सर्वर इस्तेमाल करें",
   "pserverSetupGroup": "सर्वर",
   "pserverUrl": "सर्वर का पता",
@@ -2668,12 +2674,33 @@
   "pserverLastError": "पिछली त्रुटि",
   "pserverNoError": "कोई नहीं",
   "pserverError": "विफल: {code}",
-  "@pserverError": {"placeholders": {"code": {"type": "String"}}},
+  "@pserverError": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "pserverPassDone": "{uploaded} अपलोड हुए, {pruned} इस फ़ोन से हटाए गए",
-  "@pserverPassDone": {"placeholders": {"uploaded": {"type": "int"}, "pruned": {"type": "int"}}},
+  "@pserverPassDone": {
+    "placeholders": {
+      "uploaded": {
+        "type": "int"
+      },
+      "pruned": {
+        "type": "int"
+      }
+    }
+  },
   "pserverNeedsSetup": "पहले सर्वर का पता और टोकन सहेजें",
   "pserverOffNote": "{count} आर्काइव दिन सिर्फ़ आपके सर्वर पर हैं। यह बंद रहने तक ऐप उन्हें गायब मानता है।",
-  "@pserverOffNote": {"placeholders": {"count": {"type": "int"}}},
+  "@pserverOffNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pserverUrlEmpty": "सर्वर का पता लिखें",
   "pserverUrlNotHttps": "पता https:// से शुरू होना चाहिए",
   "pserverUrlNotTailnet": "अपना tailnet नाम इस्तेमाल करें, जो .ts.net पर ख़त्म होता है",
@@ -2687,7 +2714,19 @@
   "sourceTagWatchNoWhoop": "Garmin घड़ी · WHOOP मान नहीं",
   "sourceTagNotAveraged": "WHOOP · औसत नहीं लिया",
   "sourceChartCaption": "Garmin से दिन: {garmin} · औसत: {average} · सिर्फ़ WHOOP: {whoop}",
-  "@sourceChartCaption": {"placeholders": {"garmin": {"type": "int"}, "average": {"type": "int"}, "whoop": {"type": "int"}}},
+  "@sourceChartCaption": {
+    "placeholders": {
+      "garmin": {
+        "type": "int"
+      },
+      "average": {
+        "type": "int"
+      },
+      "whoop": {
+        "type": "int"
+      }
+    }
+  },
   "primarySourceTitle": "संख्याएँ यहाँ से दिखाएँ",
   "primarySourceIntro": "उन दिनों के लिए जिन्हें WHOOP और Garmin घड़ी दोनों ने देखा। हर संख्या बताती है कि वह कहाँ से आई। बदलने से सहेजा हुआ कुछ नहीं बदलता।",
   "primarySourceWhoop": "WHOOP",
@@ -2701,33 +2740,78 @@
   "pserverRestore": "सर्वर से बहाल करें",
   "pserverRestoreNote": "इस फ़ोन का डेटा खो गया, या कोई पुराना बैकअप बहाल किया? सर्वर से बहाल करें आपके सर्वर पर रखे दिन ढूँढता है ताकि ज़रूरत पड़ने पर ऐप उन्हें वापस ला सके। तब तक कुछ भी डाउनलोड नहीं होता।",
   "pserverRestoreDone": "सर्वर पर {listed}: {restored} वापस जोड़े गए, {known} पहले से ज्ञात, {skipped} छोड़े गए",
-  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@pserverRestoreDone": {
+    "placeholders": {
+      "listed": {
+        "type": "int"
+      },
+      "restored": {
+        "type": "int"
+      },
+      "known": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "bandFirmwareLabel": "बैंड का फ़र्मवेयर",
-  "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
+  "@bandFirmwareLabel": {
+    "description": "Label for the band's running firmware version on the device details screen."
+  },
   "bandFirmwareUnavailable": "उपलब्ध नहीं",
-  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."},
+  "@bandFirmwareUnavailable": {
+    "description": "Value when the band has not reported a firmware version on this connection."
+  },
   "alarmBackToSleepTitle": "दोबारा सो जाऊँ तो फिर बजाएँ",
-  "@alarmBackToSleepTitle": {"description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."},
+  "@alarmBackToSleepTitle": {
+    "description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."
+  },
   "homeTodayInDetail": "आज का विवरण",
-  "@homeTodayInDetail": {"description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."},
+  "@homeTodayInDetail": {
+    "description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."
+  },
   "homeDayInDetail": "इस दिन का विवरण",
-  "@homeDayInDetail": {"description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."},
+  "@homeDayInDetail": {
+    "description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."
+  },
   "metricDetailRangeShortDay": "दि",
-  "@metricDetailRangeShortDay": {"description": "Metric detail: range chip, abbreviation of 'Today' (one day). Keep to 1-2 characters; the full word is spoken by the screen reader."},
+  "@metricDetailRangeShortDay": {
+    "description": "Metric detail: range chip, abbreviation of 'Today' (one day). Keep to 1-2 characters; the full word is spoken by the screen reader."
+  },
   "metricDetailRangeShortWeek": "स",
-  "@metricDetailRangeShortWeek": {"description": "Metric detail: range chip, abbreviation of '7 days' (week). Keep to 1-2 characters."},
+  "@metricDetailRangeShortWeek": {
+    "description": "Metric detail: range chip, abbreviation of '7 days' (week). Keep to 1-2 characters."
+  },
   "metricDetailRangeShortMonth": "मा",
-  "@metricDetailRangeShortMonth": {"description": "Metric detail: range chip, abbreviation of '30 days' (month). Keep to 1-2 characters."},
+  "@metricDetailRangeShortMonth": {
+    "description": "Metric detail: range chip, abbreviation of '30 days' (month). Keep to 1-2 characters."
+  },
   "metricDetailRangeShort6Months": "6मा",
-  "@metricDetailRangeShort6Months": {"description": "Metric detail: range chip, abbreviation of '6 months'. Keep to 2-3 characters."},
+  "@metricDetailRangeShort6Months": {
+    "description": "Metric detail: range chip, abbreviation of '6 months'. Keep to 2-3 characters."
+  },
   "metricDetailRangeShortYear": "व",
-  "@metricDetailRangeShortYear": {"description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."},
+  "@metricDetailRangeShortYear": {
+    "description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."
+  },
   "skeletonLoading": "लोड हो रहा है",
-  "@skeletonLoading": {"description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."},
+  "@skeletonLoading": {
+    "description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."
+  },
   "fieldTextShow": "दिखाएँ",
-  "@fieldTextShow": {"description": "Button on a hidden text field (an access token) that shows what was typed."},
+  "@fieldTextShow": {
+    "description": "Button on a hidden text field (an access token) that shows what was typed."
+  },
   "fieldTextHide": "छिपाएँ",
-  "@fieldTextHide": {"description": "Button on a shown text field (an access token) that hides what was typed again."},
+  "@fieldTextHide": {
+    "description": "Button on a shown text field (an access token) that hides what was typed again."
+  },
   "devicesCouldNotRenameBand": "बैंड का नाम नहीं बदला जा सका। इसे पास रखें और फिर से कोशिश करें।",
-  "@devicesCouldNotRenameBand": {"description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."}
+  "@devicesCouldNotRenameBand": {
+    "description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."
+  },
+  "pserverCompute": "मेरा डेटा इसी सर्वर पर प्रोसेस करें",
+  "pserverComputeNote": "वर्कआउट की पहचान आपके सर्वर पर चलती है और ऐप उसका नतीजा दिखाता है। सर्वर तक न पहुँच पाने पर यह फ़ोन खुद गणना करता है।"
 }

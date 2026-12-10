@@ -2648,7 +2648,13 @@
   "pserverRowTitle": "Serveur personnel",
   "pserverRowSub": "Propriétaire uniquement, désactivé par défaut : gardez les anciens jours d’archive sur votre propre serveur tailnet",
   "pserverIntro": "Lorsque cette option est activée, les jours d’archive de plus de {days} jours sont envoyés sur un serveur que vous gérez sur votre propre tailnet, vérifiés là-bas, puis seulement retirés de ce téléphone. Ils sont récupérés et vérifiés à nouveau quand l’app en a besoin. Rien n’est envoyé ailleurs, et rien n’est envoyé tant que cette option est désactivée.",
-  "@pserverIntro": {"placeholders": {"days": {"type": "int"}}},
+  "@pserverIntro": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "pserverEnable": "Utiliser mon serveur personnel",
   "pserverSetupGroup": "Serveur",
   "pserverUrl": "Adresse du serveur",
@@ -2668,12 +2674,33 @@
   "pserverLastError": "Dernière erreur",
   "pserverNoError": "Aucune",
   "pserverError": "Échec : {code}",
-  "@pserverError": {"placeholders": {"code": {"type": "String"}}},
+  "@pserverError": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "pserverPassDone": "{uploaded} envoyés, {pruned} retirés de ce téléphone",
-  "@pserverPassDone": {"placeholders": {"uploaded": {"type": "int"}, "pruned": {"type": "int"}}},
+  "@pserverPassDone": {
+    "placeholders": {
+      "uploaded": {
+        "type": "int"
+      },
+      "pruned": {
+        "type": "int"
+      }
+    }
+  },
   "pserverNeedsSetup": "Enregistrez d’abord une adresse de serveur et un jeton",
   "pserverOffNote": "{count} jours d’archive ne sont que sur votre serveur. Tant que cette option est désactivée, l’app les considère comme manquants.",
-  "@pserverOffNote": {"placeholders": {"count": {"type": "int"}}},
+  "@pserverOffNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pserverUrlEmpty": "Saisissez l’adresse du serveur",
   "pserverUrlNotHttps": "L’adresse doit commencer par https://",
   "pserverUrlNotTailnet": "Utilisez le nom de votre tailnet, qui se termine par .ts.net",
@@ -2687,7 +2714,19 @@
   "sourceTagWatchNoWhoop": "Montre Garmin · pas de valeur WHOOP",
   "sourceTagNotAveraged": "WHOOP · non moyenné",
   "sourceChartCaption": "Jours de Garmin : {garmin} · moyennés : {average} · WHOOP seul : {whoop}",
-  "@sourceChartCaption": {"placeholders": {"garmin": {"type": "int"}, "average": {"type": "int"}, "whoop": {"type": "int"}}},
+  "@sourceChartCaption": {
+    "placeholders": {
+      "garmin": {
+        "type": "int"
+      },
+      "average": {
+        "type": "int"
+      },
+      "whoop": {
+        "type": "int"
+      }
+    }
+  },
   "primarySourceTitle": "Afficher les chiffres de",
   "primarySourceIntro": "Pour les jours vus à la fois par WHOOP et par la montre Garmin. Chaque chiffre indique sa provenance. Changer ne modifie rien de ce qui est enregistré.",
   "primarySourceWhoop": "WHOOP",
@@ -2701,33 +2740,78 @@
   "pserverRestore": "Restaurer depuis le serveur",
   "pserverRestoreNote": "Les données de ce téléphone sont perdues, ou vous avez restauré une ancienne sauvegarde ? « Restaurer depuis le serveur » retrouve les jours que garde votre serveur pour que l’app puisse les récupérer quand elle en a besoin. Rien n’est téléchargé avant cela.",
   "pserverRestoreDone": "{listed} sur le serveur : {restored} rajoutés, {known} déjà connus, {skipped} ignorés",
-  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@pserverRestoreDone": {
+    "placeholders": {
+      "listed": {
+        "type": "int"
+      },
+      "restored": {
+        "type": "int"
+      },
+      "known": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "bandFirmwareLabel": "Micrologiciel du bracelet",
-  "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
+  "@bandFirmwareLabel": {
+    "description": "Label for the band's running firmware version on the device details screen."
+  },
   "bandFirmwareUnavailable": "Indisponible",
-  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."},
+  "@bandFirmwareUnavailable": {
+    "description": "Value when the band has not reported a firmware version on this connection."
+  },
   "alarmBackToSleepTitle": "Vibrer à nouveau si je me rendors",
-  "@alarmBackToSleepTitle": {"description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."},
+  "@alarmBackToSleepTitle": {
+    "description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."
+  },
   "homeTodayInDetail": "Aujourd'hui en détail",
-  "@homeTodayInDetail": {"description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."},
+  "@homeTodayInDetail": {
+    "description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."
+  },
   "homeDayInDetail": "Ce jour en détail",
-  "@homeDayInDetail": {"description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."},
+  "@homeDayInDetail": {
+    "description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."
+  },
   "metricDetailRangeShortDay": "J",
-  "@metricDetailRangeShortDay": {"description": "Metric detail: range chip, abbreviation of 'Today' (one day). Keep to 1-2 characters; the full word is spoken by the screen reader."},
+  "@metricDetailRangeShortDay": {
+    "description": "Metric detail: range chip, abbreviation of 'Today' (one day). Keep to 1-2 characters; the full word is spoken by the screen reader."
+  },
   "metricDetailRangeShortWeek": "S",
-  "@metricDetailRangeShortWeek": {"description": "Metric detail: range chip, abbreviation of '7 days' (week). Keep to 1-2 characters."},
+  "@metricDetailRangeShortWeek": {
+    "description": "Metric detail: range chip, abbreviation of '7 days' (week). Keep to 1-2 characters."
+  },
   "metricDetailRangeShortMonth": "M",
-  "@metricDetailRangeShortMonth": {"description": "Metric detail: range chip, abbreviation of '30 days' (month). Keep to 1-2 characters."},
+  "@metricDetailRangeShortMonth": {
+    "description": "Metric detail: range chip, abbreviation of '30 days' (month). Keep to 1-2 characters."
+  },
   "metricDetailRangeShort6Months": "6M",
-  "@metricDetailRangeShort6Months": {"description": "Metric detail: range chip, abbreviation of '6 months'. Keep to 2-3 characters."},
+  "@metricDetailRangeShort6Months": {
+    "description": "Metric detail: range chip, abbreviation of '6 months'. Keep to 2-3 characters."
+  },
   "metricDetailRangeShortYear": "A",
-  "@metricDetailRangeShortYear": {"description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."},
+  "@metricDetailRangeShortYear": {
+    "description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."
+  },
   "skeletonLoading": "Chargement",
-  "@skeletonLoading": {"description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."},
+  "@skeletonLoading": {
+    "description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."
+  },
   "fieldTextShow": "Afficher",
-  "@fieldTextShow": {"description": "Button on a hidden text field (an access token) that shows what was typed."},
+  "@fieldTextShow": {
+    "description": "Button on a hidden text field (an access token) that shows what was typed."
+  },
   "fieldTextHide": "Masquer",
-  "@fieldTextHide": {"description": "Button on a shown text field (an access token) that hides what was typed again."},
+  "@fieldTextHide": {
+    "description": "Button on a shown text field (an access token) that hides what was typed again."
+  },
   "devicesCouldNotRenameBand": "Impossible de renommer le bracelet. Gardez-le à proximité et réessayez.",
-  "@devicesCouldNotRenameBand": {"description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."}
+  "@devicesCouldNotRenameBand": {
+    "description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."
+  },
+  "pserverCompute": "Traiter mes données sur ce serveur",
+  "pserverComputeNote": "La détection des entraînements s'exécute sur ton serveur et l'app affiche le résultat. Si le serveur est injoignable, ce téléphone fait le calcul lui-même."
 }

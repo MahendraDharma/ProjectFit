@@ -2648,7 +2648,13 @@
   "pserverRowTitle": "个人服务器",
   "pserverRowSub": "仅限所有者，默认关闭：将旧的归档天数保存在你自己的 tailnet 服务器上",
   "pserverIntro": "开启后，超过 {days} 天的归档天数会上传到你在自己的 tailnet 上运行的服务器，在那里校验后才会从这部手机上移除。应用需要时会取回并再次校验。不会发送到其他任何地方，关闭期间也不会发送任何内容。",
-  "@pserverIntro": {"placeholders": {"days": {"type": "int"}}},
+  "@pserverIntro": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "pserverEnable": "使用我的个人服务器",
   "pserverSetupGroup": "服务器",
   "pserverUrl": "服务器地址",
@@ -2668,12 +2674,33 @@
   "pserverLastError": "上次错误",
   "pserverNoError": "无",
   "pserverError": "失败：{code}",
-  "@pserverError": {"placeholders": {"code": {"type": "String"}}},
+  "@pserverError": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "pserverPassDone": "已上传 {uploaded}，已从这部手机移除 {pruned}",
-  "@pserverPassDone": {"placeholders": {"uploaded": {"type": "int"}, "pruned": {"type": "int"}}},
+  "@pserverPassDone": {
+    "placeholders": {
+      "uploaded": {
+        "type": "int"
+      },
+      "pruned": {
+        "type": "int"
+      }
+    }
+  },
   "pserverNeedsSetup": "请先保存服务器地址和令牌",
   "pserverOffNote": "有 {count} 天的归档只在你的服务器上。关闭期间，应用会将其视为缺失。",
-  "@pserverOffNote": {"placeholders": {"count": {"type": "int"}}},
+  "@pserverOffNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pserverUrlEmpty": "请输入服务器地址",
   "pserverUrlNotHttps": "地址必须以 https:// 开头",
   "pserverUrlNotTailnet": "请使用以 .ts.net 结尾的 tailnet 名称",
@@ -2687,7 +2714,19 @@
   "sourceTagWatchNoWhoop": "Garmin 手表 · 无 WHOOP 数值",
   "sourceTagNotAveraged": "WHOOP · 未取平均",
   "sourceChartCaption": "来自 Garmin 的天数：{garmin} · 取平均：{average} · 仅 WHOOP：{whoop}",
-  "@sourceChartCaption": {"placeholders": {"garmin": {"type": "int"}, "average": {"type": "int"}, "whoop": {"type": "int"}}},
+  "@sourceChartCaption": {
+    "placeholders": {
+      "garmin": {
+        "type": "int"
+      },
+      "average": {
+        "type": "int"
+      },
+      "whoop": {
+        "type": "int"
+      }
+    }
+  },
   "primarySourceTitle": "数值来源",
   "primarySourceIntro": "适用于 WHOOP 和 Garmin 手表都记录到的日子。每个数值都会标明来源。切换不会改变任何已存储的内容。",
   "primarySourceWhoop": "WHOOP",
@@ -2701,33 +2740,78 @@
   "pserverRestore": "从服务器恢复",
   "pserverRestoreNote": "这部手机的数据丢失了，或恢复了较旧的备份？“从服务器恢复”会找出你的服务器保存的天数，以便应用在需要时取回。在此之前不会下载任何内容。",
   "pserverRestoreDone": "服务器上 {listed} 个：已添加回 {restored} 个，已知 {known} 个，跳过 {skipped} 个",
-  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@pserverRestoreDone": {
+    "placeholders": {
+      "listed": {
+        "type": "int"
+      },
+      "restored": {
+        "type": "int"
+      },
+      "known": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "bandFirmwareLabel": "手环固件",
-  "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
+  "@bandFirmwareLabel": {
+    "description": "Label for the band's running firmware version on the device details screen."
+  },
   "bandFirmwareUnavailable": "不可用",
-  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."},
+  "@bandFirmwareUnavailable": {
+    "description": "Value when the band has not reported a firmware version on this connection."
+  },
   "alarmBackToSleepTitle": "如果我又睡着了，再震动一次",
-  "@alarmBackToSleepTitle": {"description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."},
+  "@alarmBackToSleepTitle": {
+    "description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."
+  },
   "homeTodayInDetail": "今日详情",
-  "@homeTodayInDetail": {"description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."},
+  "@homeTodayInDetail": {
+    "description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."
+  },
   "homeDayInDetail": "当日详情",
-  "@homeDayInDetail": {"description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."},
+  "@homeDayInDetail": {
+    "description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."
+  },
   "metricDetailRangeShortDay": "日",
-  "@metricDetailRangeShortDay": {"description": "Metric detail: range chip, abbreviation of 'Today' (one day). Keep to 1-2 characters; the full word is spoken by the screen reader."},
+  "@metricDetailRangeShortDay": {
+    "description": "Metric detail: range chip, abbreviation of 'Today' (one day). Keep to 1-2 characters; the full word is spoken by the screen reader."
+  },
   "metricDetailRangeShortWeek": "周",
-  "@metricDetailRangeShortWeek": {"description": "Metric detail: range chip, abbreviation of '7 days' (week). Keep to 1-2 characters."},
+  "@metricDetailRangeShortWeek": {
+    "description": "Metric detail: range chip, abbreviation of '7 days' (week). Keep to 1-2 characters."
+  },
   "metricDetailRangeShortMonth": "月",
-  "@metricDetailRangeShortMonth": {"description": "Metric detail: range chip, abbreviation of '30 days' (month). Keep to 1-2 characters."},
+  "@metricDetailRangeShortMonth": {
+    "description": "Metric detail: range chip, abbreviation of '30 days' (month). Keep to 1-2 characters."
+  },
   "metricDetailRangeShort6Months": "6月",
-  "@metricDetailRangeShort6Months": {"description": "Metric detail: range chip, abbreviation of '6 months'. Keep to 2-3 characters."},
+  "@metricDetailRangeShort6Months": {
+    "description": "Metric detail: range chip, abbreviation of '6 months'. Keep to 2-3 characters."
+  },
   "metricDetailRangeShortYear": "年",
-  "@metricDetailRangeShortYear": {"description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."},
+  "@metricDetailRangeShortYear": {
+    "description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."
+  },
   "skeletonLoading": "正在加载",
-  "@skeletonLoading": {"description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."},
+  "@skeletonLoading": {
+    "description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."
+  },
   "fieldTextShow": "显示",
-  "@fieldTextShow": {"description": "Button on a hidden text field (an access token) that shows what was typed."},
+  "@fieldTextShow": {
+    "description": "Button on a hidden text field (an access token) that shows what was typed."
+  },
   "fieldTextHide": "隐藏",
-  "@fieldTextHide": {"description": "Button on a shown text field (an access token) that hides what was typed again."},
+  "@fieldTextHide": {
+    "description": "Button on a shown text field (an access token) that hides what was typed again."
+  },
   "devicesCouldNotRenameBand": "无法重命名腕带。请将其放在附近后重试。",
-  "@devicesCouldNotRenameBand": {"description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."}
+  "@devicesCouldNotRenameBand": {
+    "description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."
+  },
+  "pserverCompute": "在此服务器上处理我的数据",
+  "pserverComputeNote": "运动检测在你的服务器上运行，应用显示其结果。服务器无法访问时，由这部手机自行计算。"
 }

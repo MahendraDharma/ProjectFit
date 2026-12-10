@@ -24,6 +24,7 @@
 library onehz_workout;
 
 export 'sport.dart';
+export 'sport_classifier.dart';
 export 'calories.dart';
 export 'auto_detect.dart';
 export 'hr_zones.dart';

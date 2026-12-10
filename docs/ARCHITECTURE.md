@@ -344,6 +344,23 @@ kehilangan apa pun.
   substrate yang diunggah sebelum `X-Meta` tidak bisa dipulihkan. Kode server tidak ada di
   repositori ini (hanya di victus).
 
+### 7.2 Pengolahan di server (hybrid, pemilik saja)
+
+Keputusan pemilik 2026-12-10: pengolahan data dipindah ke server pribadi, app cukup menampilkan,
+dengan cadangan di HP (hybrid). Rencana bertahap: `docs/SERVER_MIGRATION.md`.
+
+- **Server:** `server/` di repositori ini (Dart murni, memakai `packages/analytics` yang sama
+  persis dengan app, jadi hasilnya identik). Di victus: layanan user `projectfit-compute`,
+  127.0.0.1:8772, dipasang di `<base>/v1/compute` — Funnel `/pfs/v1/compute` dan tailnet
+  `:8771/v1/compute` (jalur ditambahkan, tidak mengganti). Token: berkas token server arsip
+  (hanya hash SHA-256). Data: `~/projectfit-server/data/compute` (0700).
+- **App:** `app/lib/sync/server_compute.dart`. Aktif hanya bila Personal Server Mode aktif (URL +
+  token) dan sakelar *Olah data saya di server* menyala (bawaan menyala). Saat derive, input hari
+  itu dikirim (gzip JSON v1, `server/WIRE.md`); jawaban server yang disimpan dan ditampilkan.
+  Gagal, timeout 20 detik, atau mati → hasil hitungan HP dipakai; setelah gagal jaringan, jeda
+  10 menit.
+- **Fase 1 (sekarang):** deteksi workout + jenis olahraga. Fase berikutnya: lihat rencana.
+
 ---
 
 ## 8. Batasan legal & etika

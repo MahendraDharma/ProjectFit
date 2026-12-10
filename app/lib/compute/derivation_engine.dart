@@ -52,6 +52,8 @@ import '../notify/notification_event.dart';
 import '../notify/tap_router.dart' show activitySuggestionRoute;
 import '../telemetry/firebase_bridge.dart';
 import '../telemetry/telemetry_service.dart';
+import '../sync/personal_server.dart' show personalServerWireDevice;
+import '../sync/server_compute.dart';
 import 'crossday_pipeline.dart';
 import 'derive_pacing.dart';
 import 'inputs/canonical.dart';
@@ -1860,7 +1862,19 @@ import 'vendor_sleep.dart';
 // the breathing exemption see a low-heart-rate night; the multivariate anomaly
 // persistence run carries across short unscored gaps but not long ones; and a
 // closed cycle over 60 days (a missed log) gives no luteal flag.
-const int kAlgoVersion = 115;
+// 115 → 116: automatic workout detection, step by step. (1) Sport typing: each
+// suggested bout is typed running / walking / cycling / weight_training (the
+// catalogue keys) by ana.CoarseSportClassifier from the band's own pedometer
+// cadence (gen5, scaled by the learned step factor), mean %HRR, HR variation
+// and the 1 Hz wrist-motion level and variation; generic "detected" when the
+// evidence does not clearly pick one. (2) A second, moderate pass suggests
+// sustained (≥ 20 min) effort above RHR + 0.30·HRR only with the wrist moving
+// AND a walking cadence (≥ 70 spm) — walks and hikes, never a seated
+// elevation. (3) A suggestion's start moves back over a moving warm-up above
+// RHR + 0.30·HRR (≤ 10 min). (4) A window over 120 min is kept, up to 300,
+// when the wrist moved throughout. (5) `workout_detect_funnel` records, as
+// counts, where the day's candidates were dropped.
+const int kAlgoVersion = 116;
 
 /// First algo version whose gen4 skin temp comes from u16@72. Older gen4 (or
 /// unstamped) days hold u16@68 counts and stay out of baselines and records.
@@ -6006,8 +6020,13 @@ class DerivationEngine {
         await LocalDb.setSessionHrr(w.$1, w.$2);
       }
       final activityStore = ActivityStore(await LocalDb.instance);
+      // HYBRID server compute (sync/server_compute.dart): when the owner's
+      // server answers, its bouts are what gets persisted and shown; any
+      // failure leaves the phone's own bouts, computed above, in place.
+      final workoutRows =
+          await _serverWorkoutRows(daySub, blocksInput) ?? blocks.suggestionsToPersist;
       final newSuggestions = [
-        ...await activityStore.reconcile(ActivityKind.workout, blocks.suggestionsToPersist),
+        ...await activityStore.reconcile(ActivityKind.workout, workoutRows),
         ...await activityStore.reconcile(ActivityKind.nap, blocks.napSuggestions),
       ];
       for (final suggestion in newSuggestions) {
@@ -9893,8 +9912,10 @@ class DerivationEngine {
       date: inp.date,
       dayEndSec: inp.dayEndSec,
       dataNowSec: inp.dataNowSec,
+      stepFactor: inp.counterProfile?.factor,
     );
     bundlePatch['workout_suggestions'] = wc.boutJson;
+    if (wc.funnel != null) bundlePatch['workout_detect_funnel'] = wc.funnel;
     if (wc.hrrBpm != null) scMap['hrr_bpm'] = wc.hrrBpm;
     if (wc.hrrTauS != null) scMap['hrr_tau_s'] = wc.hrrTauS;
     final ceiling = _dayHrCeiling(daySub, inp.savedSessions);
@@ -9964,6 +9985,41 @@ class DerivationEngine {
     );
   }
 
+  /// The owner's compute server's workout rows for this day, or null (server
+  /// compute off, not configured, unreachable, or the day lacks the inputs
+  /// the phone's own pass would need — same gates as [_computeWorkouts]).
+  static Future<List<Map<String, dynamic>>?> _serverWorkoutRows(
+      Substrate s, _DayBlocksInput inp) async {
+    final sc = ServerCompute.instance;
+    final rhr = inp.rhr?.round();
+    final maxHr = inp.maxHrUsed;
+    if (sc == null || rhr == null || maxHr == null || s.length < 60) return null;
+    return sc.workoutRows(
+      wireDevice: personalServerWireDevice(s.deviceFamily ?? 'band'),
+      date: inp.date,
+      build: () => encodeWorkoutRequest(
+        s: s,
+        rhr: rhr,
+        hrMax: maxHr,
+        stepFactor: inp.counterProfile?.factor,
+        saved: [
+          for (final r in inp.savedSessions)
+            if (r['start_ts'] is int)
+              (
+                r['start_ts'] as int,
+                r['end_ts'] is int ? r['end_ts'] as int : inp.dataNowSec,
+              ),
+        ],
+        pedometer: counterStepsPerSecond(
+              s,
+              cumulativeCounterModulus:
+                  ana.calibrationFor(_stepCounterModulus, s.deviceFamily),
+            ) ??
+            const [],
+      ),
+    );
+  }
+
   /// PURE compute half of workout SUGGESTIONS (`autoDetectWorkouts`) + HRR.
   ///
   /// Runs inside the day-blocks isolate: one detector pass over the day's 1 Hz HR
@@ -9981,6 +10037,7 @@ class DerivationEngine {
     required String date,
     required int dayEndSec,
     required int dataNowSec,
+    double? stepFactor,
   }) {
     try {
       final n = s.length;
@@ -10006,6 +10063,19 @@ class DerivationEngine {
         mAz.add(s.az[i]);
       }
       final motion = ana.AutoWorkoutDetector.motionPoints(mTs, mAx, mAy, mAz);
+      // The band's own pedometer (gen5), per second, for the sport classifier's
+      // cadence. Scaled by the learned ticks→steps factor when there is one, so
+      // an over-counting strap does not read a walk as a run.
+      final factor = stepFactor ?? 1.0;
+      final steps = [
+        for (final p in counterStepsPerSecond(
+              s,
+              cumulativeCounterModulus:
+                  ana.calibrationFor(_stepCounterModulus, s.deviceFamily),
+            ) ??
+            const <({int ts, int ticks})>[])
+          ana.StepPoint(p.ts, p.ticks * factor),
+      ];
       // Exclude windows the user has already logged (manual/live wins).
       // A still-running session (status='live') has a null end_ts — treat it
       // as open through "now" rather than dropping it, or its own live
@@ -10019,6 +10089,7 @@ class DerivationEngine {
             ),
       ];
       final rhr = rhrScalar?.round();
+      final funnel = ana.DetectionFunnel();
       // Auto-detection needs a real resting-HR baseline. Without one the detector
       // can't compute a trustworthy %HRR floor and ordinary daytime HR reads as a
       // workout. If we don't have a nightly RHR for this day yet, skip detection
@@ -10031,7 +10102,10 @@ class DerivationEngine {
                 restingBpm: rhr,
                 maxBpm: maxHr,
                 motion: motion,
+                steps: steps,
                 savedSpans: savedSpans,
+                classify: ana.coarseSportClassifier,
+                funnel: funnel,
               ).value ??
               const <ana.DetectedWorkout>[]);
 
@@ -10111,6 +10185,7 @@ class DerivationEngine {
         hrrTauS: hrrTauS,
         sessionHrrWrites: sessionHrr,
         suggestionsToPersist: toPersist,
+        funnel: rhr == null ? null : funnel.toJson(),
       );
     } catch (e) {
       if (kDebugMode) debugPrint('[derive] auto-workout/HRR FAILED/skipped: $e');
@@ -10685,19 +10760,25 @@ class _WorkoutCompute {
   final double? hrrTauS;
   final List<(String, double)> sessionHrrWrites;
   final List<Map<String, dynamic>> suggestionsToPersist;
+
+  /// Where the detector lost the day's candidates (counts only), or null when
+  /// the detector did not run. See ana.DetectionFunnel.
+  final Map<String, int>? funnel;
   const _WorkoutCompute({
     required this.boutJson,
     required this.hrrBpm,
     required this.hrrTauS,
     required this.sessionHrrWrites,
     required this.suggestionsToPersist,
+    this.funnel,
   });
   const _WorkoutCompute.empty()
       : boutJson = const [],
         hrrBpm = null,
       hrrTauS = null,
         sessionHrrWrites = const [],
-        suggestionsToPersist = const [];
+        suggestionsToPersist = const [],
+        funnel = null;
 }
 
 double? _median(List<double> xs) {

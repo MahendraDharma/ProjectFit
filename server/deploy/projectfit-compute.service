@@ -1,0 +1,15 @@
+[Unit]
+Description=ProjectFit compute server (loopback; reached via tailscale serve/Funnel <base>/v1/compute)
+After=network-online.target
+
+[Service]
+Environment=PFC_HOST=127.0.0.1
+Environment=PFC_PORT=8772
+WorkingDirectory=%h/projectfit-server
+ExecStart=%h/projectfit-server/compute/projectfit-compute
+Restart=always
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target

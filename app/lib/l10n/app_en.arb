@@ -1713,9 +1713,30 @@
   "monthlyReportFootnote": "A change is named only when it is bigger than 0.2 of your usual day-to-day spread in the earlier month (Hopkins). Smaller differences are day-to-day noise and read as steady.",
   "monthlyReportNotEnough": "Not enough days yet",
   "monthlyReportNotEnoughDetail": "{have} of {need} measured days in the thinner month",
-  "@monthlyReportNotEnoughDetail": {"placeholders": {"have": {"type": "int"}, "need": {"type": "int"}}},
+  "@monthlyReportNotEnoughDetail": {
+    "placeholders": {
+      "have": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
   "monthlyReportWas": "was {previous} · {currentDays} and {previousDays} days measured",
-  "@monthlyReportWas": {"placeholders": {"previous": {"type": "String"}, "currentDays": {"type": "int"}, "previousDays": {"type": "int"}}},
+  "@monthlyReportWas": {
+    "placeholders": {
+      "previous": {
+        "type": "String"
+      },
+      "currentDays": {
+        "type": "int"
+      },
+      "previousDays": {
+        "type": "int"
+      }
+    }
+  },
   "@whatChangedTitle": {
     "description": "What Changed screen: nav bar title."
   },
@@ -8957,7 +8978,19 @@
   "hrvStatusAbove": "Above your range",
   "hrvStatusBelow": "Below your range",
   "hrvStatusWeek": "7-night average {week} ms · your usual range {low}–{high} ms",
-  "@hrvStatusWeek": {"placeholders": {"week": {"type": "String"}, "low": {"type": "String"}, "high": {"type": "String"}}},
+  "@hrvStatusWeek": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      },
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
   "hrvStatusFootnote": "This week’s overnight HRV against the 60 nights before it. Training, illness, alcohol and travel can all move it, and this cannot tell them apart.",
   "hrvStatusLearningTitle": "HRV status is still learning",
   "hrvStatusLearningBody": "It needs four nights this week and two weeks of nights before them.",
@@ -15641,7 +15674,7 @@
   "@reportDatabaseCovered": {
     "description": "Issue report: line under the 2-week switch while the full database switch is on."
   },
-  "reportStageSlice": "Preparing last 2 weeks\u2026",
+  "reportStageSlice": "Preparing last 2 weeks…",
   "@reportStageSlice": {
     "description": "Report screen: progress text inside the busy button while the 2-week database is built."
   },
@@ -15791,100 +15824,223 @@
     }
   },
   "homeVitalsStress": "stress",
-  "@homeVitalsStress": {"description": "Unit caption under the resting stress score chip on Home."},
+  "@homeVitalsStress": {
+    "description": "Unit caption under the resting stress score chip on Home."
+  },
   "homeHeartTitle": "Today's heart rate",
-  "@homeHeartTitle": {"description": "Heading of the Home card charting the day's heart rate."},
+  "@homeHeartTitle": {
+    "description": "Heading of the Home card charting the day's heart rate."
+  },
   "homeHeartAvg": "bpm average",
-  "@homeHeartAvg": {"description": "Caption beside the day's average heart rate."},
+  "@homeHeartAvg": {
+    "description": "Caption beside the day's average heart rate."
+  },
   "homeHeartZones": "Heart rate zones",
-  "@homeHeartZones": {"description": "Title above the minutes-per-zone rows on Home."},
+  "@homeHeartZones": {
+    "description": "Title above the minutes-per-zone rows on Home."
+  },
   "homeNightTitle": "Last night",
-  "@homeNightTitle": {"description": "Heading of the Home card summarising last night's sleep."},
+  "@homeNightTitle": {
+    "description": "Heading of the Home card summarising last night's sleep."
+  },
   "homeNightAsleep": "Asleep",
-  "@homeNightAsleep": {"description": "Stat label: time asleep."},
+  "@homeNightAsleep": {
+    "description": "Stat label: time asleep."
+  },
   "homeNightEfficiency": "Efficiency",
-  "@homeNightEfficiency": {"description": "Stat label: sleep efficiency."},
+  "@homeNightEfficiency": {
+    "description": "Stat label: sleep efficiency."
+  },
   "homeNightDeep": "Deep",
-  "@homeNightDeep": {"description": "Stat label: deep sleep time."},
+  "@homeNightDeep": {
+    "description": "Stat label: deep sleep time."
+  },
   "homeNightRem": "REM",
-  "@homeNightRem": {"description": "Stat label: REM sleep time."},
+  "@homeNightRem": {
+    "description": "Stat label: REM sleep time."
+  },
   "homeNightConsistency": "Consistency",
-  "@homeNightConsistency": {"description": "Stat label: sleep regularity index."},
+  "@homeNightConsistency": {
+    "description": "Stat label: sleep regularity index."
+  },
   "homeNightDebt": "Sleep debt",
-  "@homeNightDebt": {"description": "Stat label: accumulated sleep debt."},
+  "@homeNightDebt": {
+    "description": "Stat label: accumulated sleep debt."
+  },
   "homeNightNeed": "Need",
-  "@homeNightNeed": {"description": "Stat label: tonight's sleep need."},
+  "@homeNightNeed": {
+    "description": "Stat label: tonight's sleep need."
+  },
   "homeNightCycles": "Cycles",
-  "@homeNightCycles": {"description": "Stat label: number of sleep cycles."},
+  "@homeNightCycles": {
+    "description": "Stat label: number of sleep cycles."
+  },
   "homeMonitorTitle": "Health monitor",
-  "@homeMonitorTitle": {"description": "Heading of the Home card with the overnight vital signs."},
+  "@homeMonitorTitle": {
+    "description": "Heading of the Home card with the overnight vital signs."
+  },
   "homeMonitorResp": "Resp",
-  "@homeMonitorResp": {"description": "Short column label: breathing rate."},
+  "@homeMonitorResp": {
+    "description": "Short column label: breathing rate."
+  },
   "homeMonitorSpo2": "SpO₂",
-  "@homeMonitorSpo2": {"description": "Short column label: blood oxygen."},
+  "@homeMonitorSpo2": {
+    "description": "Short column label: blood oxygen."
+  },
   "homeMonitorRhr": "RHR",
-  "@homeMonitorRhr": {"description": "Short column label: resting heart rate."},
+  "@homeMonitorRhr": {
+    "description": "Short column label: resting heart rate."
+  },
   "homeMonitorHrv": "HRV",
-  "@homeMonitorHrv": {"description": "Short column label: heart rate variability."},
+  "@homeMonitorHrv": {
+    "description": "Short column label: heart rate variability."
+  },
   "homeMonitorTemp": "Temp",
-  "@homeMonitorTemp": {"description": "Short column label: skin temperature deviation."},
+  "@homeMonitorTemp": {
+    "description": "Short column label: skin temperature deviation."
+  },
   "homeMonitorGreen": "Nothing unusual in your overnight signs.",
-  "@homeMonitorGreen": {"description": "Health monitor status when the illness watch is green."},
+  "@homeMonitorGreen": {
+    "description": "Health monitor status when the illness watch is green."
+  },
   "homeMonitorAmber": "Something in your overnight signs looks off. See Health.",
-  "@homeMonitorAmber": {"description": "Health monitor status when the illness watch is amber."},
+  "@homeMonitorAmber": {
+    "description": "Health monitor status when the illness watch is amber."
+  },
   "homeMonitorRed": "Several overnight signs are off. See Health.",
-  "@homeMonitorRed": {"description": "Health monitor status when the illness watch is red."},
+  "@homeMonitorRed": {
+    "description": "Health monitor status when the illness watch is red."
+  },
   "homeMonitorUnknown": "Not checked against your usual ranges yet.",
-  "@homeMonitorUnknown": {"description": "Health monitor status when the illness watch has no state."},
+  "@homeMonitorUnknown": {
+    "description": "Health monitor status when the illness watch has no state."
+  },
   "homeMonitorNoSpo2": "SpO₂ is not read from this strap.",
-  "@homeMonitorNoSpo2": {"description": "Footnote: blood oxygen is not available from the strap."},
+  "@homeMonitorNoSpo2": {
+    "description": "Footnote: blood oxygen is not available from the strap."
+  },
   "homeDashboardTitle": "My dashboard",
-  "@homeDashboardTitle": {"description": "Section heading for the dashboard rows on Home."},
+  "@homeDashboardTitle": {
+    "description": "Section heading for the dashboard rows on Home."
+  },
   "homeMonitorCalibrating": "Calibrating · {have} of {need} nights before your usual ranges are set.",
-  "@homeMonitorCalibrating": {"description": "Health monitor status while the illness watch baseline fills.", "placeholders": {"have": {"type": "int"}, "need": {"type": "int"}}},
+  "@homeMonitorCalibrating": {
+    "description": "Health monitor status while the illness watch baseline fills.",
+    "placeholders": {
+      "have": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
   "homeRecoveryCalTitle": "Recovery is calibrating",
-  "@homeRecoveryCalTitle": {"description": "Title of the Home card shown while recovery's baseline fills."},
+  "@homeRecoveryCalTitle": {
+    "description": "Title of the Home card shown while recovery's baseline fills."
+  },
   "homeRecoveryCalBody": "{nights} nights of sleep recorded. A recovery score appears after {need} nights with complete overnight data.",
-  "@homeRecoveryCalBody": {"description": "Body of the recovery calibration card.", "placeholders": {"nights": {"type": "int"}, "need": {"type": "int"}}},
+  "@homeRecoveryCalBody": {
+    "description": "Body of the recovery calibration card.",
+    "placeholders": {
+      "nights": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
   "homeRecoveryCalNights": "nights",
-  "@homeRecoveryCalNights": {"description": "Caption under the count of recorded nights."},
+  "@homeRecoveryCalNights": {
+    "description": "Caption under the count of recorded nights."
+  },
   "homeRecoveryCalLink": "See HRV",
-  "@homeRecoveryCalLink": {"description": "Link from the calibration card to the HRV screen."},
+  "@homeRecoveryCalLink": {
+    "description": "Link from the calibration card to the HRV screen."
+  },
   "homeMyDay": "My day",
-  "@homeMyDay": {"description": "Section heading on Home for today's activities and tonight's plan."},
+  "@homeMyDay": {
+    "description": "Section heading on Home for today's activities and tonight's plan."
+  },
   "homeActivitiesTitle": "Today's activities",
-  "@homeActivitiesTitle": {"description": "Heading of the Home card listing today's activities."},
+  "@homeActivitiesTitle": {
+    "description": "Heading of the Home card listing today's activities."
+  },
   "homeActivitySleep": "Sleep",
-  "@homeActivitySleep": {"description": "Name of the sleep entry in today's activities."},
+  "@homeActivitySleep": {
+    "description": "Name of the sleep entry in today's activities."
+  },
   "homeActivityAdd": "Add",
-  "@homeActivityAdd": {"description": "Button: log an activity that already happened."},
+  "@homeActivityAdd": {
+    "description": "Button: log an activity that already happened."
+  },
   "homeActivityStart": "Start",
-  "@homeActivityStart": {"description": "Button: start an activity now."},
+  "@homeActivityStart": {
+    "description": "Button: start an activity now."
+  },
   "homeTonightTitle": "Tonight's sleep",
-  "@homeTonightTitle": {"description": "Heading of the Home card with tonight's bedtime and wake time."},
+  "@homeTonightTitle": {
+    "description": "Heading of the Home card with tonight's bedtime and wake time."
+  },
   "homeTonightBedtime": "Recommended bedtime",
-  "@homeTonightBedtime": {"description": "Caption under the recommended bedtime."},
+  "@homeTonightBedtime": {
+    "description": "Caption under the recommended bedtime."
+  },
   "homeTonightWake": "Wake",
-  "@homeTonightWake": {"description": "Caption under the planned wake time."},
+  "@homeTonightWake": {
+    "description": "Caption under the planned wake time."
+  },
   "homeTonightWakeNeed": "Wake · need {need}",
-  "@homeTonightWakeNeed": {"description": "Caption under the wake time with tonight's sleep need.", "placeholders": {"need": {"type": "String"}}},
+  "@homeTonightWakeNeed": {
+    "description": "Caption under the wake time with tonight's sleep need.",
+    "placeholders": {
+      "need": {
+        "type": "String"
+      }
+    }
+  },
   "homeDashHrv": "Heart rate variability",
-  "@homeDashHrv": {"description": "Dashboard row name on Home for hrv."},
+  "@homeDashHrv": {
+    "description": "Dashboard row name on Home for hrv."
+  },
   "homeDashRestingHr": "Resting heart rate",
-  "@homeDashRestingHr": {"description": "Dashboard row name on Home for resting_hr."},
+  "@homeDashRestingHr": {
+    "description": "Dashboard row name on Home for resting_hr."
+  },
   "homeDashSteps": "Steps",
-  "@homeDashSteps": {"description": "Dashboard row name on Home for steps."},
+  "@homeDashSteps": {
+    "description": "Dashboard row name on Home for steps."
+  },
   "homeDashRespRate": "Respiratory rate",
-  "@homeDashRespRate": {"description": "Dashboard row name on Home for resp_rate."},
+  "@homeDashRespRate": {
+    "description": "Dashboard row name on Home for resp_rate."
+  },
   "homeDashCalories": "Active energy",
-  "@homeDashCalories": {"description": "Dashboard row name on Home for calories."},
+  "@homeDashCalories": {
+    "description": "Dashboard row name on Home for calories."
+  },
   "phoneImportOtherDevices": "From your other devices",
-  "@phoneImportOtherDevices": {"description": "Section title: readings other devices wrote to the health store."},
+  "@phoneImportOtherDevices": {
+    "description": "Section title: readings other devices wrote to the health store."
+  },
   "phoneImportOtherDevicesBody": "A Garmin, a watch or a scale that writes to {store}. Its readings fill the days and the numbers the band did not take, with the device named on each.",
-  "@phoneImportOtherDevicesBody": {"placeholders": {"store": {"type": "String"}}},
+  "@phoneImportOtherDevicesBody": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
   "phoneImportOtherDevicesLimit": "Display only. Never used in recovery, strain, sleep or any of your usual ranges.",
   "phoneImportReadAll": "Read all from {store}",
-  "@phoneImportReadAll": {"placeholders": {"store": {"type": "String"}}},
+  "@phoneImportReadAll": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
   "readingVo2": "VO₂ max",
   "readingSpo2": "Blood oxygen",
   "readingHrvSdnn": "HRV (another device's method)",
@@ -15895,7 +16051,13 @@
   "readingSleepRem": "REM sleep",
   "readingSteps": "Steps",
   "dataFrom": "Data from {source}",
-  "@dataFrom": {"placeholders": {"source": {"type": "String"}}},
+  "@dataFrom": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "detailCalibratingNights": "nights calibrating",
   "detailOfNeed": "of your need",
   "detailNoStrain": "No strain yet",
@@ -15907,23 +16069,89 @@
   "detailTotalEnergy": "Total energy",
   "detailCoaching": "Coaching",
   "detailCoachRecovery": "{band}. Resting heart rate {rhr} bpm last night.",
-  "@detailCoachRecovery": {"placeholders": {"band": {"type": "String"}, "rhr": {"type": "String"}}},
+  "@detailCoachRecovery": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      },
+      "rhr": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachCalibrating": "Recovery is scored once it has learned your normal: {left} more nights.",
-  "@detailCoachCalibrating": {"placeholders": {"left": {"type": "int"}}},
+  "@detailCoachCalibrating": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
   "detailCoachCalibratingHrv": "Recovery is scored once it has learned your normal: {left} more nights. Last night's HRV was {hrv} ms.",
-  "@detailCoachCalibratingHrv": {"placeholders": {"left": {"type": "int"}, "hrv": {"type": "String"}}},
+  "@detailCoachCalibratingHrv": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "hrv": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachSlept": "You slept {slept}.",
-  "@detailCoachSlept": {"placeholders": {"slept": {"type": "String"}}},
+  "@detailCoachSlept": {
+    "placeholders": {
+      "slept": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachSleptOfNeed": "You slept {slept} of the {need} you needed.",
-  "@detailCoachSleptOfNeed": {"placeholders": {"slept": {"type": "String"}, "need": {"type": "String"}}},
+  "@detailCoachSleptOfNeed": {
+    "placeholders": {
+      "slept": {
+        "type": "String"
+      },
+      "need": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachDebt": "Sleep debt: {debt}.",
-  "@detailCoachDebt": {"placeholders": {"debt": {"type": "String"}}},
+  "@detailCoachDebt": {
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachBedtime": "Aim to be in bed around {time} tonight.",
-  "@detailCoachBedtime": {"placeholders": {"time": {"type": "String"}}},
+  "@detailCoachBedtime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachStrain": "Strain {strain} of 21 today.",
-  "@detailCoachStrain": {"placeholders": {"strain": {"type": "String"}}},
+  "@detailCoachStrain": {
+    "placeholders": {
+      "strain": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachStrainZones": "Strain {strain} of 21 today, with {min} minutes in zones 4–5.",
-  "@detailCoachStrainZones": {"placeholders": {"strain": {"type": "String"}, "min": {"type": "int"}}},
+  "@detailCoachStrainZones": {
+    "placeholders": {
+      "strain": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
   "detailTrends": "Trends",
   "detailFromOtherDevice": "From another device",
   "detailCalibrating": "Calibrating",
@@ -15948,32 +16176,95 @@
   "vo2NoProfileTitle": "No rating without your age and sex",
   "vo2NoProfileBody": "The ratings differ by age and sex. Add both on Edit profile to see where this sits.",
   "vo2CohortFemale": "Standardised for women aged {lo}–{hi}",
-  "@vo2CohortFemale": {"placeholders": {"lo": {"type": "int"}, "hi": {"type": "int"}}},
+  "@vo2CohortFemale": {
+    "placeholders": {
+      "lo": {
+        "type": "int"
+      },
+      "hi": {
+        "type": "int"
+      }
+    }
+  },
   "vo2CohortMale": "Standardised for men aged {lo}–{hi}",
-  "@vo2CohortMale": {"placeholders": {"lo": {"type": "int"}, "hi": {"type": "int"}}},
+  "@vo2CohortMale": {
+    "placeholders": {
+      "lo": {
+        "type": "int"
+      },
+      "hi": {
+        "type": "int"
+      }
+    }
+  },
   "calendarPrevMonth": "Previous month",
   "calendarNextMonth": "Next month",
   "calendarEmptyNote": "An empty ring is a day with nothing stored, not a zero.",
   "bbTitle": "Body Battery",
   "bbNote": "{source}'s own number, read from the watch. Its method is not published, and ProjectFit does not compute one.",
-  "@bbNote": {"placeholders": {"source": {"type": "String"}}},
+  "@bbNote": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "bbNoneTitle": "No Body Battery for this day",
   "bbNoneBody": "It comes from a Garmin watch paired on Devices: the watch keeps it in its own files, and they are read over Bluetooth when it syncs.",
   "bbPeak": "Highest today: {value}% at {time}",
-  "@bbPeak": {"placeholders": {"value": {"type": "int"}, "time": {"type": "String"}}},
+  "@bbPeak": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "bbCharged": "Charged",
   "bbDrained": "Drained",
   "bbLevel": "Level through the day",
   "bbUsualSame": "About where it usually is at {at}.",
-  "@bbUsualSame": {"placeholders": {"at": {"type": "String"}}},
+  "@bbUsualSame": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
   "bbUsualHigher": "{n} points higher than usual at {at}.",
-  "@bbUsualHigher": {"placeholders": {"n": {"type": "int"}, "at": {"type": "String"}}},
+  "@bbUsualHigher": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "at": {
+        "type": "String"
+      }
+    }
+  },
   "bbUsualLower": "{n} points lower than usual at {at}.",
-  "@bbUsualLower": {"placeholders": {"n": {"type": "int"}, "at": {"type": "String"}}},
+  "@bbUsualLower": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "at": {
+        "type": "String"
+      }
+    }
+  },
   "gsTitle": "Stress",
   "gsTitleGarmin": "Stress (Garmin)",
   "gsNote": "{source}'s own all-day stress level, read from the watch. ProjectFit keeps no daytime stress score of its own.",
-  "@gsNote": {"placeholders": {"source": {"type": "String"}}},
+  "@gsNote": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "gsNoneTitle": "No stress level for this day",
   "gsRest": "Rest",
   "gsLow": "Low",
@@ -15983,11 +16274,29 @@
   "gsDailyAverage": "Daily average (Garmin)",
   "gsUsualSame": "Your stress level today is about where it usually is.",
   "gsUsualLower": "Your stress level today is {n} points lower than usual.",
-  "@gsUsualLower": {"placeholders": {"n": {"type": "int"}}},
+  "@gsUsualLower": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "gsUsualHigher": "Your stress level today is {n} points higher than usual.",
-  "@gsUsualHigher": {"placeholders": {"n": {"type": "int"}}},
+  "@gsUsualHigher": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "streakChip": "{n}-day streak",
-  "@streakChip": {"placeholders": {"n": {"type": "int"}}},
+  "@streakChip": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "streakTitle": "Day streak",
   "streakHow": "Wear your band at least 4 hours a day",
   "streakStarted": "Streak started",
@@ -15995,14 +16304,29 @@
   "streakThisWeek": "This week",
   "streakAllMilestones": "Every milestone reached",
   "streakToNext": "{n} more days to the next milestone",
-  "@streakToNext": {"placeholders": {"n": {"type": "int"}}},
+  "@streakToNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fitCardio": "Cardio",
   "fitMuscular": "Muscular",
   "fitBelow": "Below usual",
   "fitOptimal": "Optimal",
   "fitAbove": "Above usual",
   "fitOptimalRange": "Optimal: {lo}–{hi}",
-  "@fitOptimalRange": {"placeholders": {"lo": {"type": "String"}, "hi": {"type": "String"}}},
+  "@fitOptimalRange": {
+    "placeholders": {
+      "lo": {
+        "type": "String"
+      },
+      "hi": {
+        "type": "String"
+      }
+    }
+  },
   "fitActiveDuration": "Active duration",
   "fitActiveEnergy": "Active energy",
   "fitThisWeek": "This week",
@@ -16010,7 +16334,13 @@
   "fitHrrSub": "Drop in the first minute after your last workout",
   "fitZones": "Heart rate zones this week",
   "fitZoneN": "Zone {n}",
-  "@fitZoneN": {"placeholders": {"n": {"type": "int"}}},
+  "@fitZoneN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fitStrength": "Strength",
   "fitTotalSets": "Total sets",
   "fitTotalVolume": "Total volume",
@@ -16018,11 +16348,23 @@
   "fitMusclesNote": "When each was last trained. 48 hours is the usual guide for the same muscle again.",
   "fitToday": "Today",
   "fitDaysAgo": "{n} d ago",
-  "@fitDaysAgo": {"placeholders": {"n": {"type": "int"}}},
+  "@fitDaysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fitReady": "Ready",
   "fitRecovering": "Recovering",
   "fitSets": "{n} sets",
-  "@fitSets": {"placeholders": {"n": {"type": "String"}}},
+  "@fitSets": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fitRecovered": "Recovered",
   "fitFatigued": "Fatigued",
   "fitDepleted": "Depleted",
@@ -16037,12 +16379,33 @@
   "hrDayNoneBody": "Nothing was recorded from the band on this day.",
   "syncPillIdle": "Sync",
   "syncPillRunning": "Syncing… {pct}%",
-  "@syncPillRunning": {"placeholders": {"pct": {"type": "int"}}},
+  "@syncPillRunning": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "syncPillDone": "Sync complete",
   "garminLastSession": "Last sync: {when}",
-  "@garminLastSession": {"placeholders": {"when": {"type": "String"}}},
+  "@garminLastSession": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "garminFilesRead": "{read} of {listed} new health files read",
-  "@garminFilesRead": {"placeholders": {"read": {"type": "int"}, "listed": {"type": "int"}}},
+  "@garminFilesRead": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "listed": {
+        "type": "int"
+      }
+    }
+  },
   "garminNoFileList": "The watch did not send its file list, so nothing was read.",
   "garminSessionDetails": "Sync details",
   "garminCopyDetails": "Copy details",
@@ -16055,31 +16418,79 @@
   "ciqConnected": "Connected",
   "ciqNotConnected": "Not connected right now",
   "ciqAppInstalled": "ProjectFit is on the watch (version {version})",
-  "@ciqAppInstalled": {"placeholders": {"version": {"type": "int"}}},
+  "@ciqAppInstalled": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
   "ciqAppMissing": "ProjectFit is not on the watch yet",
   "ciqAppUnknown": "The watch did not answer",
   "ciqSyncNow": "Sync now",
   "ciqLastSyncOk": "Last sync {when}: {count} readings",
-  "@ciqLastSyncOk": {"placeholders": {"when": {"type": "String"}, "count": {"type": "int"}}},
+  "@ciqLastSyncOk": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ciqLastSyncFailed": "Last sync {when} did not finish: {reason}",
-  "@ciqLastSyncFailed": {"placeholders": {"when": {"type": "String"}, "reason": {"type": "String"}}},
+  "@ciqLastSyncFailed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "ciqReasonNotAvailable": "the watch is out of reach",
   "ciqReasonAppMissing": "ProjectFit is not on the watch",
   "ciqReasonNoAnswer": "the watch did not send its data back in time",
   "ciqReasonOther": "the watch refused ({code})",
-  "@ciqReasonOther": {"placeholders": {"code": {"type": "String"}}},
+  "@ciqReasonOther": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "ciqOpenOnWatch": "Open ProjectFit on the watch",
   "rawTitle": "Record raw data",
   "rawRowSub": "For research: the band's optical, motion and heart-rate frames, saved to a file",
   "rawIntro": "Records every live frame the band sends — optical, motion and heart rate — exactly as it arrives, plus the optical settings the band reports, and saves it as a file you can share. Keep the band on your wrist and this screen open until it finishes. Nothing in the app is scored from it.",
   "rawMinutes": "{n} min",
-  "@rawMinutes": {"placeholders": {"n": {"type": "int"}}},
+  "@rawMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "rawStart": "Start recording",
   "rawStopSave": "Stop and save",
   "rawRecording": "Recording… {left} left",
-  "@rawRecording": {"placeholders": {"left": {"type": "String"}}},
+  "@rawRecording": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "rawFrames": "{n} frames",
-  "@rawFrames": {"placeholders": {"n": {"type": "int"}}},
+  "@rawFrames": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "rawNotConnected": "Connect the band first, then start.",
   "rawDone": "Recording saved",
   "rawShare": "Share the file",
@@ -16089,43 +16500,118 @@
   "nightSpo2Intro": "Every night from 21:00 to 09:00 the band's red and infrared light is scored every 30 seconds while you lie still. The app compares it with the SpO2 your Garmin watch measures the same night, and shows a percentage only once enough nights agree.",
   "nightSpo2Auto": "Record automatically every night",
   "nightSpo2Recording": "Recording now · {good} of {all} windows usable",
-  "@nightSpo2Recording": {"placeholders": {"good": {"type": "int"}, "all": {"type": "int"}}},
+  "@nightSpo2Recording": {
+    "placeholders": {
+      "good": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2Waiting": "Starts by itself after 21:00 while the band is connected",
   "nightSpo2Nights": "Nights",
   "nightSpo2Usable": "{good} of {all} usable",
-  "@nightSpo2Usable": {"placeholders": {"good": {"type": "int"}, "all": {"type": "int"}}},
+  "@nightSpo2Usable": {
+    "placeholders": {
+      "good": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2Share": "Share the data",
   "nightSpo2Tip": "On the Garmin watch, turn Pulse Ox on during sleep, and sync the watch in the morning. Wear the WHOOP snug.",
   "nightSpo2Calibration": "Calibration with Garmin",
   "nightSpo2PendingPairs": "{pairs} of {need} readings paired so far.",
-  "@nightSpo2PendingPairs": {"placeholders": {"pairs": {"type": "int"}, "need": {"type": "int"}}},
+  "@nightSpo2PendingPairs": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2PendingSpread": "{pairs} pairs, but the Garmin readings barely vary yet. More nights are needed.",
-  "@nightSpo2PendingSpread": {"placeholders": {"pairs": {"type": "int"}}},
+  "@nightSpo2PendingSpread": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2PendingFit": "{pairs} pairs, but the band does not follow the Garmin readings closely enough yet.",
-  "@nightSpo2PendingFit": {"placeholders": {"pairs": {"type": "int"}}},
+  "@nightSpo2PendingFit": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2Ready": "Calibrated from {pairs} readings (fit {fit}%).",
-  "@nightSpo2Ready": {"placeholders": {"pairs": {"type": "int"}, "fit": {"type": "int"}}},
+  "@nightSpo2Ready": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      },
+      "fit": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2LastNight": "Last night ≈ {median}% (lowest ≈ {low}%)",
-  "@nightSpo2LastNight": {"placeholders": {"median": {"type": "int"}, "low": {"type": "int"}}},
+  "@nightSpo2LastNight": {
+    "placeholders": {
+      "median": {
+        "type": "int"
+      },
+      "low": {
+        "type": "int"
+      }
+    }
+  },
   "stressDayTitle": "Stress",
   "stressBandRest": "Rest",
   "stressBandLow": "Low",
   "stressBandMedium": "Medium",
   "stressBandHigh": "High",
   "stressDayAverage": "average · highest {high}",
-  "@stressDayAverage": {"placeholders": {"high": {"type": "String"}}},
+  "@stressDayAverage": {
+    "placeholders": {
+      "high": {
+        "type": "String"
+      }
+    }
+  },
   "stressDayFootnote": "Scored only while you were still, against how variable your heart is at night: as calm as your nights reads 0. ProjectFit’s own scale, not Garmin’s, so compare it only with itself. Moving time is left blank, not scored.",
   "stressDayLearningTitle": "Stress is still learning",
   "stressDayLearningBody": "It needs a week of nights and at least half an hour of still time today.",
   "batteryTitle": "Body Battery",
   "batteryAt": "at {time}",
-  "@batteryAt": {"placeholders": {"time": {"type": "String"}}},
+  "@batteryAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "batteryFootnote": "ProjectFit’s estimate, modelled on how Garmin describes Body Battery: sleep and calm still time charge it, activity and stress drain it. The rates are ours and written down in the research notes; this is not Garmin’s number.",
   "batteryLearningTitle": "Body Battery needs a night first",
   "batteryLearningBody": "It starts counting from a night the band recorded, and needs an hour of wear today.",
   "fitnessTitle": "Fitness age",
   "fitnessYourAge": "your age {age}",
-  "@fitnessYourAge": {"placeholders": {"age": {"type": "String"}}},
+  "@fitnessYourAge": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
   "fitnessFootnote": "Estimated without an exercise test, with the HUNT Study model: age, waist, resting heart rate and your routine. It is often 5 mL/kg/min off either way. Your resting heart rate here is the overnight one, a little lower than the seated one the model was built on, so it may read slightly high.",
   "fitnessNeedProfileTitle": "Add your waist and age",
   "fitnessNeedProfileBody": "Profile › Edit profile. Fitness age is worked out from your age, waist, resting heart rate and routine.",
@@ -16147,7 +16633,13 @@
   "settingsWaistIn": "Waist (in)",
   "intensityTitle": "Intensity minutes",
   "intensityOfTarget": "of {target} this week",
-  "@intensityOfTarget": {"placeholders": {"target": {"type": "String"}}},
+  "@intensityOfTarget": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "intensityFootnote": "Minutes inside a bout of 10 or more at moderate (40 % of your heart-rate reserve) or vigorous (60 %) effort, against the WHO and ACSM guideline of 150 a week. Monday to today, from the band’s heart rate.",
   "intensityLearningTitle": "Intensity minutes need heart rate",
   "intensityLearningBody": "Wear the band and set your age: the effort bands are worked out from your resting and maximum heart rate.",
@@ -16156,7 +16648,13 @@
   "focusHigh": "High aerobic",
   "focusAnaerobic": "Anaerobic",
   "focusSessions": "{count} sessions in the last 4 weeks",
-  "@focusSessions": {"placeholders": {"count": {"type": "int"}}},
+  "@focusSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "focusFootnote": "Session time in each heart-rate zone, harder zones weighted more: zones 1–3 low aerobic, zone 4 high aerobic, zone 5 anaerobic. For reference, endurance athletes keep about 80 % of their training easy; that describes them, it is not a target for you.",
   "focusLearningTitle": "No sessions in the last 4 weeks",
   "focusLearningBody": "Training load focus is built from your recorded workouts.",
@@ -16168,7 +16666,13 @@
   "snapshotReading": "Reading…",
   "snapshotStayStill": "Stay still and breathe normally.",
   "snapshotLiveHr": "{hr} bpm · stay still and breathe normally.",
-  "@snapshotLiveHr": {"placeholders": {"hr": {"type": "String"}}},
+  "@snapshotLiveHr": {
+    "placeholders": {
+      "hr": {
+        "type": "String"
+      }
+    }
+  },
   "snapshotCancel": "Cancel",
   "snapshotNotConnected": "Connect your band first.",
   "snapshotBusy": "The band is busy with a breathing session. Try again after it.",
@@ -16192,7 +16696,13 @@
   "healthGroupFitness": "Fitness & training",
   "todaysStress": "Today's stress",
   "lastUpdatedAt": "Last updated at {time}",
-  "@lastUpdatedAt": {"placeholders": {"time": {"type": "String"}}},
+  "@lastUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "statHighest": "Highest",
   "statLowest": "Lowest",
   "statAverage": "Average",
@@ -16204,18 +16714,48 @@
   "quickLogFood": "Log food",
   "quickJournal": "Write in your journal",
   "nudgeBattery": "Your band is at {pct}%. Charge it before bed.",
-  "@nudgeBattery": {"placeholders": {"pct": {"type": "String"}}},
+  "@nudgeBattery": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeAlarm": "Your alarm for tomorrow morning is not on.",
   "nudgeAlarmAction": "Turn it on",
   "nudgeStale": "Your band has not synced for a day. Keep it near your phone to catch up.",
   "nudgeBedtime": "To get the sleep you need, be in bed by {time} tonight.",
-  "@nudgeBedtime": {"placeholders": {"time": {"type": "String"}}},
+  "@nudgeBedtime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeRecoveryHigh": "Recovery {pct}%. Your body is ready for a harder day.",
-  "@nudgeRecoveryHigh": {"placeholders": {"pct": {"type": "String"}}},
+  "@nudgeRecoveryHigh": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeRecoveryMid": "Recovery {pct}%. A steady, moderate day suits you.",
-  "@nudgeRecoveryMid": {"placeholders": {"pct": {"type": "String"}}},
+  "@nudgeRecoveryMid": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeRecoveryLow": "Recovery {pct}%. Take it easy today; rest counts too.",
-  "@nudgeRecoveryLow": {"placeholders": {"pct": {"type": "String"}}},
+  "@nudgeRecoveryLow": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeClose": "Close",
   "mochiOpenCoach": "Open the coach",
   "quickTitle": "Quick answers",
@@ -16229,48 +16769,189 @@
   "quickNoData": "There is not enough data for this yet. Wear the band for a few more days and nights, then ask again.",
   "quickRecoveryNone": "No recovery score yet today. It appears after a night with the band on.",
   "quickRecoveryToday": "Recovery today is {pct}%.",
-  "@quickRecoveryToday": {"placeholders": {"pct": {"type": "String"}}},
+  "@quickRecoveryToday": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "quickVsUsualUp": "That is {n} points above your usual {avg}.",
-  "@quickVsUsualUp": {"placeholders": {"n": {"type": "String"}, "avg": {"type": "String"}}},
+  "@quickVsUsualUp": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
   "quickVsUsualDown": "That is {n} points below your usual {avg}.",
-  "@quickVsUsualDown": {"placeholders": {"n": {"type": "String"}, "avg": {"type": "String"}}},
+  "@quickVsUsualDown": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
   "quickVsUsualSame": "That is close to your usual {avg}.",
-  "@quickVsUsualSame": {"placeholders": {"avg": {"type": "String"}}},
+  "@quickVsUsualSame": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
   "quickRecoveryHigh": "A good day for a harder workout.",
   "quickRecoveryMid": "A steady, moderate day suits you.",
   "quickRecoveryLow": "Keep today easy: a walk, some stretching and an early night.",
   "quickSleepAvg": "You slept {dur} a night on average over your last {n} nights.",
-  "@quickSleepAvg": {"placeholders": {"dur": {"type": "String"}, "n": {"type": "String"}}},
+  "@quickSleepAvg": {
+    "placeholders": {
+      "dur": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepShort": "That is about {dur} less than the {need} your body needs.",
-  "@quickSleepShort": {"placeholders": {"dur": {"type": "String"}, "need": {"type": "String"}}},
+  "@quickSleepShort": {
+    "placeholders": {
+      "dur": {
+        "type": "String"
+      },
+      "need": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepEnough": "That covers the {need} your body needs.",
-  "@quickSleepEnough": {"placeholders": {"need": {"type": "String"}}},
+  "@quickSleepEnough": {
+    "placeholders": {
+      "need": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepMoreThanLast": "{dur} more than the week before.",
-  "@quickSleepMoreThanLast": {"placeholders": {"dur": {"type": "String"}}},
+  "@quickSleepMoreThanLast": {
+    "placeholders": {
+      "dur": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepLessThanLast": "{dur} less than the week before.",
-  "@quickSleepLessThanLast": {"placeholders": {"dur": {"type": "String"}}},
+  "@quickSleepLessThanLast": {
+    "placeholders": {
+      "dur": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepBestWorst": "Longest night: {best} ({bestDay}). Shortest: {worst} ({worstDay}).",
-  "@quickSleepBestWorst": {"placeholders": {"best": {"type": "String"}, "bestDay": {"type": "String"}, "worst": {"type": "String"}, "worstDay": {"type": "String"}}},
+  "@quickSleepBestWorst": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "bestDay": {
+        "type": "String"
+      },
+      "worst": {
+        "type": "String"
+      },
+      "worstDay": {
+        "type": "String"
+      }
+    }
+  },
   "quickBedtimeNone": "I need a few more nights of sleep before I can work out your bedtime.",
   "quickBedtimeNeed": "To get the {need} of sleep you need, be in bed by {time} tonight.",
-  "@quickBedtimeNeed": {"placeholders": {"need": {"type": "String"}, "time": {"type": "String"}}},
+  "@quickBedtimeNeed": {
+    "placeholders": {
+      "need": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "quickBedtime": "Aim to be in bed by {time} tonight.",
-  "@quickBedtime": {"placeholders": {"time": {"type": "String"}}},
+  "@quickBedtime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "quickHrvRecent": "Your HRV over the last week averages {now} ms, against {before} ms in the weeks before.",
-  "@quickHrvRecent": {"placeholders": {"now": {"type": "String"}, "before": {"type": "String"}}},
+  "@quickHrvRecent": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
   "quickHrvUp": "It is going up, a sign your body is handling the load well.",
   "quickHrvDown": "It is going down. Stress, hard training, short sleep, alcohol or a cold coming on can all do this, so go a little easier.",
   "quickSteady": "It is steady.",
   "quickRhrRecent": "Your resting heart rate over the last week averages {now} bpm, against {before} bpm before.",
-  "@quickRhrRecent": {"placeholders": {"now": {"type": "String"}, "before": {"type": "String"}}},
+  "@quickRhrRecent": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
   "quickRhrUp": "It is higher than usual. Tiredness, stress, heat or a cold coming on can do this.",
   "quickRhrDown": "It is lower than usual, usually a sign of good recovery or better fitness.",
   "quickStepsAvg": "You walked {avg} steps a day on average this week.",
-  "@quickStepsAvg": {"placeholders": {"avg": {"type": "String"}}},
+  "@quickStepsAvg": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
   "quickStepsGoal": "You reached your goal of {goal} on {hit} of {days} days.",
-  "@quickStepsGoal": {"placeholders": {"goal": {"type": "String"}, "hit": {"type": "String"}, "days": {"type": "String"}}},
+  "@quickStepsGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "hit": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "quickStepsBest": "Your best day was {day}, with {steps} steps.",
-  "@quickStepsBest": {"placeholders": {"day": {"type": "String"}, "steps": {"type": "String"}}},
+  "@quickStepsBest": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
   "quickChartRecovery": "Recovery, last 14 days",
   "quickChartRecoveryName": "Recovery",
   "quickChartSleep": "Time asleep, last 7 nights",
@@ -16298,9 +16979,24 @@
   "alarmSoundTitle": "Wake up",
   "alarmSoundBody": "Your band alarm is going.",
   "nudgeRedeploy": "This install stops opening {when}. Connect the iPhone to your Mac and run the app again from there to renew it.",
-  "@nudgeRedeploy": {"placeholders": {"when": {"type": "String"}}},
+  "@nudgeRedeploy": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "installEndsAt": "on {day} at {time}",
-  "@installEndsAt": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "@installEndsAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "redeployTitle": "Re-install ProjectFit from your Mac",
   "alarmTryNow": "Try the alarm now",
   "alarmTryNowStarted": "The alarm is going. Double-tap the band to stop it.",
@@ -16321,16 +17017,58 @@
   "fitPlanTitle": "Fit program",
   "fitPlanCardNone": "A day-by-day plan for 30, 60 or 90 days, built around your equipment.",
   "fitPlanStarts": "Starts {date}",
-  "@fitPlanStarts": {"placeholders": {"date": {"type": "String"}}},
+  "@fitPlanStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanFinished": "Program complete. Well done!",
   "fitPlanDayOf": "Day {n} of {total}",
-  "@fitPlanDayOf": {"placeholders": {"n": {"type": "String"}, "total": {"type": "String"}}},
+  "@fitPlanDayOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDoneOf": "{n} of {total} workouts done",
-  "@fitPlanDoneOf": {"placeholders": {"n": {"type": "String"}, "total": {"type": "String"}}},
+  "@fitPlanDoneOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDayStrength": "{session}, {n} exercises",
-  "@fitPlanDayStrength": {"placeholders": {"session": {"type": "String"}, "n": {"type": "String"}}},
+  "@fitPlanDayStrength": {
+    "placeholders": {
+      "session": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDayCardio": "{activity}, {min} min",
-  "@fitPlanDayCardio": {"placeholders": {"activity": {"type": "String"}, "min": {"type": "String"}}},
+  "@fitPlanDayCardio": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDayRest": "Rest day",
   "fitPlanSessionFullA": "Full body A",
   "fitPlanSessionFullB": "Full body B",
@@ -16339,7 +17077,13 @@
   "fitPlanSetupTitle": "New program",
   "fitPlanLength": "How long",
   "fitPlanDaysN": "{n} days",
-  "@fitPlanDaysN": {"placeholders": {"n": {"type": "String"}}},
+  "@fitPlanDaysN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanGoal": "Goal",
   "fitPlanGoalGeneral": "Fitter overall",
   "fitPlanGoalStrength": "Stronger",
@@ -16369,22 +17113,76 @@
   "fitPlanBuild": "Make my schedule",
   "fitPlanSources": "Built on the WHO 2020 and ACSM guidelines: 150 minutes or more of cardio a week, and strength work on two or more days.",
   "fitPlanWeekN": "Week {n}",
-  "@fitPlanWeekN": {"placeholders": {"n": {"type": "String"}}},
+  "@fitPlanWeekN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDeload": "A lighter week: fewer sets, so the body catches up and the next block goes further.",
   "fitPlanDeloadPill": "Lighter week",
   "fitPlanWarmup": "Warm up for 5 minutes first: easy cardio and a light set.",
   "fitPlanSetsReps": "{sets} × {reps}",
-  "@fitPlanSetsReps": {"placeholders": {"sets": {"type": "String"}, "reps": {"type": "String"}}},
+  "@fitPlanSetsReps": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanSetsSeconds": "{sets} × {sec} s",
-  "@fitPlanSetsSeconds": {"placeholders": {"sets": {"type": "String"}, "sec": {"type": "String"}}},
+  "@fitPlanSetsSeconds": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      },
+      "sec": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanRestBetween": "Rest {sec} s between sets",
-  "@fitPlanRestBetween": {"placeholders": {"sec": {"type": "String"}}},
+  "@fitPlanRestBetween": {
+    "placeholders": {
+      "sec": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanCardioSteady": "{activity}, {min} min at an easy, steady pace: you can still talk",
-  "@fitPlanCardioSteady": {"placeholders": {"activity": {"type": "String"}, "min": {"type": "String"}}},
+  "@fitPlanCardioSteady": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanCardioIntervals": "{activity} intervals, {min} min: 1 min hard, 1 min easy",
-  "@fitPlanCardioIntervals": {"placeholders": {"activity": {"type": "String"}, "min": {"type": "String"}}},
+  "@fitPlanCardioIntervals": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanFinisher": "Then: {cardio}",
-  "@fitPlanFinisher": {"placeholders": {"cardio": {"type": "String"}}},
+  "@fitPlanFinisher": {
+    "placeholders": {
+      "cardio": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanRestBody": "Rest. A walk or some stretching is plenty.",
   "fitPlanStart": "Start this workout",
   "fitPlanMarkDone": "Mark done",
@@ -16406,11 +17204,29 @@
   "strengthShareRepsLabel": "Reps",
   "strengthShareHeartRate": "Avg HR",
   "strengthShareRepsCount": "{n} reps",
-  "@strengthShareRepsCount": {"placeholders": {"n": {"type": "int"}}},
+  "@strengthShareRepsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "strengthShareMore": "+{n} more",
-  "@strengthShareMore": {"placeholders": {"n": {"type": "int"}}},
+  "@strengthShareMore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "strengthShareSetsCount": "{n} sets",
-  "@strengthShareSetsCount": {"placeholders": {"n": {"type": "String"}}},
+  "@strengthShareSetsCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "strengthShareHeaviest": "Heaviest set",
   "strengthShareOneRm": "Est. 1RM",
   "strengthShareMostReps": "Most reps in a set",
@@ -16422,13 +17238,25 @@
   "strengthShareInkLight": "White",
   "strengthShareInkDark": "Dark",
   "muscleName": "{muscle, select, Abs{Abs} Biceps{Biceps} Brachialis{Brachialis} Calves{Calves} Soleus{Soleus} Chest{Chest} Glutes{Glutes} Hamstrings{Hamstrings} Lats{Lats} Lower_back{Lower back} Obliquus_externus_abdominis{Obliques} Serratus_anterior{Serratus} Quads{Quads} Shoulders{Shoulders} Trapezius{Traps} Triceps{Triceps} other{{muscle}}}",
-  "@muscleName": {"placeholders": {"muscle": {"type": "String"}}},
+  "@muscleName": {
+    "placeholders": {
+      "muscle": {
+        "type": "String"
+      }
+    }
+  },
   "strengthShareAvgReps": "Avg reps per set",
   "strengthShareVolume": "Volume",
   "pserverRowTitle": "Personal server",
   "pserverRowSub": "Owner only, off by default: keep old archive days on your own tailnet server",
   "pserverIntro": "When this is on, archive days older than {days} days are uploaded to a server you run on your own tailnet, checked there, and only then removed from this phone. They are fetched back and checked again when the app needs them. Nothing is sent anywhere else, and nothing is sent while this is off.",
-  "@pserverIntro": {"placeholders": {"days": {"type": "int"}}},
+  "@pserverIntro": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "pserverEnable": "Use my personal server",
   "pserverSetupGroup": "Server",
   "pserverUrl": "Server address",
@@ -16448,12 +17276,33 @@
   "pserverLastError": "Last error",
   "pserverNoError": "None",
   "pserverError": "Failed: {code}",
-  "@pserverError": {"placeholders": {"code": {"type": "String"}}},
+  "@pserverError": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "pserverPassDone": "Uploaded {uploaded}, removed {pruned} from this phone",
-  "@pserverPassDone": {"placeholders": {"uploaded": {"type": "int"}, "pruned": {"type": "int"}}},
+  "@pserverPassDone": {
+    "placeholders": {
+      "uploaded": {
+        "type": "int"
+      },
+      "pruned": {
+        "type": "int"
+      }
+    }
+  },
   "pserverNeedsSetup": "Save a server address and a token first",
   "pserverOffNote": "{count} archive days live only on your server. While this is off, the app treats them as missing.",
-  "@pserverOffNote": {"placeholders": {"count": {"type": "int"}}},
+  "@pserverOffNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pserverUrlEmpty": "Type the server address",
   "pserverUrlNotHttps": "The address must start with https://",
   "pserverUrlNotTailnet": "Use your tailnet name, ending in .ts.net",
@@ -16467,7 +17316,19 @@
   "sourceTagWatchNoWhoop": "Garmin watch · no WHOOP value",
   "sourceTagNotAveraged": "WHOOP · not averaged",
   "sourceChartCaption": "Days from Garmin: {garmin} · averaged: {average} · WHOOP only: {whoop}",
-  "@sourceChartCaption": {"placeholders": {"garmin": {"type": "int"}, "average": {"type": "int"}, "whoop": {"type": "int"}}},
+  "@sourceChartCaption": {
+    "placeholders": {
+      "garmin": {
+        "type": "int"
+      },
+      "average": {
+        "type": "int"
+      },
+      "whoop": {
+        "type": "int"
+      }
+    }
+  },
   "primarySourceTitle": "Show numbers from",
   "primarySourceIntro": "For days both WHOOP and the Garmin watch saw. Each number shows where it came from. Switching changes nothing that is stored.",
   "primarySourceWhoop": "WHOOP",
@@ -16481,33 +17342,84 @@
   "pserverRestore": "Restore from server",
   "pserverRestoreNote": "Lost this phone’s data, or restored an older backup? Restore from server finds the days your server holds so the app can fetch them back when it needs them. Nothing is downloaded until then.",
   "pserverRestoreDone": "{listed} on the server: {restored} added back, {known} already known, {skipped} skipped",
-  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@pserverRestoreDone": {
+    "placeholders": {
+      "listed": {
+        "type": "int"
+      },
+      "restored": {
+        "type": "int"
+      },
+      "known": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "bandFirmwareLabel": "Band firmware",
-  "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
+  "@bandFirmwareLabel": {
+    "description": "Label for the band's running firmware version on the device details screen."
+  },
   "bandFirmwareUnavailable": "Unavailable",
-  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."},
+  "@bandFirmwareUnavailable": {
+    "description": "Value when the band has not reported a firmware version on this connection."
+  },
   "alarmBackToSleepTitle": "Buzz again if I fall back asleep",
-  "@alarmBackToSleepTitle": {"description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."},
+  "@alarmBackToSleepTitle": {
+    "description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."
+  },
   "homeTodayInDetail": "Today in detail",
-  "@homeTodayInDetail": {"description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."},
+  "@homeTodayInDetail": {
+    "description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."
+  },
   "homeDayInDetail": "This day in detail",
-  "@homeDayInDetail": {"description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."},
+  "@homeDayInDetail": {
+    "description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."
+  },
   "metricDetailRangeShortDay": "D",
-  "@metricDetailRangeShortDay": {"description": "Metric detail: range chip, abbreviation of 'Today' (one day). Keep to 1-2 characters; the full word is spoken by the screen reader."},
+  "@metricDetailRangeShortDay": {
+    "description": "Metric detail: range chip, abbreviation of 'Today' (one day). Keep to 1-2 characters; the full word is spoken by the screen reader."
+  },
   "metricDetailRangeShortWeek": "W",
-  "@metricDetailRangeShortWeek": {"description": "Metric detail: range chip, abbreviation of '7 days' (week). Keep to 1-2 characters."},
+  "@metricDetailRangeShortWeek": {
+    "description": "Metric detail: range chip, abbreviation of '7 days' (week). Keep to 1-2 characters."
+  },
   "metricDetailRangeShortMonth": "M",
-  "@metricDetailRangeShortMonth": {"description": "Metric detail: range chip, abbreviation of '30 days' (month). Keep to 1-2 characters."},
+  "@metricDetailRangeShortMonth": {
+    "description": "Metric detail: range chip, abbreviation of '30 days' (month). Keep to 1-2 characters."
+  },
   "metricDetailRangeShort6Months": "6M",
-  "@metricDetailRangeShort6Months": {"description": "Metric detail: range chip, abbreviation of '6 months'. Keep to 2-3 characters."},
+  "@metricDetailRangeShort6Months": {
+    "description": "Metric detail: range chip, abbreviation of '6 months'. Keep to 2-3 characters."
+  },
   "metricDetailRangeShortYear": "Y",
-  "@metricDetailRangeShortYear": {"description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."},
+  "@metricDetailRangeShortYear": {
+    "description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."
+  },
   "skeletonLoading": "Loading",
-  "@skeletonLoading": {"description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."},
+  "@skeletonLoading": {
+    "description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."
+  },
   "fieldTextShow": "Show",
-  "@fieldTextShow": {"description": "Button on a hidden text field (an access token) that shows what was typed."},
+  "@fieldTextShow": {
+    "description": "Button on a hidden text field (an access token) that shows what was typed."
+  },
   "fieldTextHide": "Hide",
-  "@fieldTextHide": {"description": "Button on a shown text field (an access token) that hides what was typed again."},
+  "@fieldTextHide": {
+    "description": "Button on a shown text field (an access token) that hides what was typed again."
+  },
   "devicesCouldNotRenameBand": "Could not rename the band. Keep it close and try again.",
-  "@devicesCouldNotRenameBand": {"description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."}
+  "@devicesCouldNotRenameBand": {
+    "description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."
+  },
+  "pserverCompute": "Process my data on this server",
+  "pserverComputeNote": "Workout detection runs on your server and the app shows its result. If the server cannot be reached, this phone works it out itself.",
+  "@pserverCompute": {
+    "description": "Switch on the Personal server screen: run workout detection on the owner's server (hybrid)."
+  },
+  "@pserverComputeNote": {
+    "description": "Note under the pserverCompute switch."
+  }
 }

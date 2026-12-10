@@ -7525,9 +7525,30 @@
   "monthlyReportFootnote": "Изменение называется, только если оно больше 0,2 вашего обычного разброса от дня ко дню в предыдущем месяце (Хопкинс). Меньшие различия — обычные колебания и считаются стабильными.",
   "monthlyReportNotEnough": "Пока недостаточно дней",
   "monthlyReportNotEnoughDetail": "{have} из {need} дней с данными в менее полном месяце",
-  "@monthlyReportNotEnoughDetail": {"placeholders": {"have": {"type": "int"}, "need": {"type": "int"}}},
+  "@monthlyReportNotEnoughDetail": {
+    "placeholders": {
+      "have": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
   "monthlyReportWas": "было {previous} · {currentDays} и {previousDays} дней с данными",
-  "@monthlyReportWas": {"placeholders": {"previous": {"type": "String"}, "currentDays": {"type": "int"}, "previousDays": {"type": "int"}}},
+  "@monthlyReportWas": {
+    "placeholders": {
+      "previous": {
+        "type": "String"
+      },
+      "currentDays": {
+        "type": "int"
+      },
+      "previousDays": {
+        "type": "int"
+      }
+    }
+  },
   "workoutLoadRatioLabel": "Соотношение нагрузки",
   "workoutLoadZoneLow": "низкое",
   "workoutLoadZoneOptimal": "оптимальное",
@@ -7539,7 +7560,19 @@
   "hrvStatusAbove": "Выше вашего диапазона",
   "hrvStatusBelow": "Ниже вашего диапазона",
   "hrvStatusWeek": "Среднее за 7 ночей {week} мс · ваш обычный диапазон {low}–{high} мс",
-  "@hrvStatusWeek": {"placeholders": {"week": {"type": "String"}, "low": {"type": "String"}, "high": {"type": "String"}}},
+  "@hrvStatusWeek": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      },
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
   "hrvStatusFootnote": "ВСР этой недели во сне против 60 ночей до неё. Тренировки, болезнь, алкоголь и поездки могут её сдвигать, и здесь их не различить.",
   "hrvStatusLearningTitle": "Статус ВСР ещё обучается",
   "hrvStatusLearningBody": "Нужны четыре ночи на этой неделе и две недели ночей до неё.",
@@ -7573,10 +7606,28 @@
   "homeMonitorNoSpo2": "SpO₂ этим браслетом не считывается.",
   "homeDashboardTitle": "Моя панель",
   "homeMonitorCalibrating": "Калибровка · {have} из {need} ночей, пока не сложатся ваши обычные диапазоны.",
-  "@homeMonitorCalibrating": {"placeholders": {"have": {"type": "int"}, "need": {"type": "int"}}},
+  "@homeMonitorCalibrating": {
+    "placeholders": {
+      "have": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
   "homeRecoveryCalTitle": "Восстановление калибруется",
   "homeRecoveryCalBody": "Записано ночей сна: {nights}. Оценка восстановления появится после {need} ночей с полными ночными данными.",
-  "@homeRecoveryCalBody": {"placeholders": {"nights": {"type": "int"}, "need": {"type": "int"}}},
+  "@homeRecoveryCalBody": {
+    "placeholders": {
+      "nights": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
   "homeRecoveryCalNights": "ночей",
   "homeRecoveryCalLink": "Открыть ВСР",
   "homeMyDay": "Мой день",
@@ -7588,7 +7639,13 @@
   "homeTonightBedtime": "Рекомендуемое время сна",
   "homeTonightWake": "Подъём",
   "homeTonightWakeNeed": "Подъём · нужно {need}",
-  "@homeTonightWakeNeed": {"placeholders": {"need": {"type": "String"}}},
+  "@homeTonightWakeNeed": {
+    "placeholders": {
+      "need": {
+        "type": "String"
+      }
+    }
+  },
   "homeDashHrv": "Вариабельность пульса",
   "homeDashRestingHr": "Пульс в покое",
   "homeDashSteps": "Шаги",
@@ -7596,10 +7653,22 @@
   "homeDashCalories": "Активные калории",
   "phoneImportOtherDevices": "С других ваших устройств",
   "phoneImportOtherDevicesBody": "Garmin, часы или весы, которые пишут в {store}. Их показания заполняют дни и значения, которых нет у браслета, и на каждом указано устройство.",
-  "@phoneImportOtherDevicesBody": {"placeholders": {"store": {"type": "String"}}},
+  "@phoneImportOtherDevicesBody": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
   "phoneImportOtherDevicesLimit": "Только для показа. Никогда не используется в восстановлении, нагрузке, сне или ваших обычных диапазонах.",
   "phoneImportReadAll": "Прочитать всё из {store}",
-  "@phoneImportReadAll": {"placeholders": {"store": {"type": "String"}}},
+  "@phoneImportReadAll": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
   "readingVo2": "VO₂ max",
   "readingSpo2": "Кислород в крови",
   "readingHrvSdnn": "ВСР (метод другого устройства)",
@@ -7610,7 +7679,13 @@
   "readingSleepRem": "Фаза REM",
   "readingSteps": "Шаги",
   "dataFrom": "Данные: {source}",
-  "@dataFrom": {"placeholders": {"source": {"type": "String"}}},
+  "@dataFrom": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "detailCalibratingNights": "ночей калибровки",
   "detailOfNeed": "от потребности",
   "detailNoStrain": "Нагрузки пока нет",
@@ -7622,23 +7697,89 @@
   "detailTotalEnergy": "Всего энергии",
   "detailCoaching": "Совет",
   "detailCoachRecovery": "{band}. Пульс в покое прошлой ночью: {rhr} уд/мин.",
-  "@detailCoachRecovery": {"placeholders": {"band": {"type": "String"}, "rhr": {"type": "String"}}},
+  "@detailCoachRecovery": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      },
+      "rhr": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachCalibrating": "Восстановление появится, когда приложение узнает вашу норму: ещё {left} ночей.",
-  "@detailCoachCalibrating": {"placeholders": {"left": {"type": "int"}}},
+  "@detailCoachCalibrating": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
   "detailCoachCalibratingHrv": "Восстановление появится, когда приложение узнает вашу норму: ещё {left} ночей. ВСР прошлой ночью: {hrv} мс.",
-  "@detailCoachCalibratingHrv": {"placeholders": {"left": {"type": "int"}, "hrv": {"type": "String"}}},
+  "@detailCoachCalibratingHrv": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "hrv": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachSlept": "Вы спали {slept}.",
-  "@detailCoachSlept": {"placeholders": {"slept": {"type": "String"}}},
+  "@detailCoachSlept": {
+    "placeholders": {
+      "slept": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachSleptOfNeed": "Вы спали {slept} из нужных {need}.",
-  "@detailCoachSleptOfNeed": {"placeholders": {"slept": {"type": "String"}, "need": {"type": "String"}}},
+  "@detailCoachSleptOfNeed": {
+    "placeholders": {
+      "slept": {
+        "type": "String"
+      },
+      "need": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachDebt": "Недосып: {debt}.",
-  "@detailCoachDebt": {"placeholders": {"debt": {"type": "String"}}},
+  "@detailCoachDebt": {
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachBedtime": "Постарайтесь лечь около {time}.",
-  "@detailCoachBedtime": {"placeholders": {"time": {"type": "String"}}},
+  "@detailCoachBedtime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachStrain": "Нагрузка сегодня {strain} из 21.",
-  "@detailCoachStrain": {"placeholders": {"strain": {"type": "String"}}},
+  "@detailCoachStrain": {
+    "placeholders": {
+      "strain": {
+        "type": "String"
+      }
+    }
+  },
   "detailCoachStrainZones": "Нагрузка сегодня {strain} из 21, {min} мин в зонах 4–5.",
-  "@detailCoachStrainZones": {"placeholders": {"strain": {"type": "String"}, "min": {"type": "int"}}},
+  "@detailCoachStrainZones": {
+    "placeholders": {
+      "strain": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
   "detailTrends": "Тренды",
   "detailFromOtherDevice": "С другого устройства",
   "detailCalibrating": "Калибровка",
@@ -7663,32 +7804,95 @@
   "vo2NoProfileTitle": "Без возраста и пола нет оценки",
   "vo2NoProfileBody": "Шкала зависит от возраста и пола. Добавьте их в профиле, чтобы увидеть свой уровень.",
   "vo2CohortFemale": "Норма для женщин {lo}–{hi} лет",
-  "@vo2CohortFemale": {"placeholders": {"lo": {"type": "int"}, "hi": {"type": "int"}}},
+  "@vo2CohortFemale": {
+    "placeholders": {
+      "lo": {
+        "type": "int"
+      },
+      "hi": {
+        "type": "int"
+      }
+    }
+  },
   "vo2CohortMale": "Норма для мужчин {lo}–{hi} лет",
-  "@vo2CohortMale": {"placeholders": {"lo": {"type": "int"}, "hi": {"type": "int"}}},
+  "@vo2CohortMale": {
+    "placeholders": {
+      "lo": {
+        "type": "int"
+      },
+      "hi": {
+        "type": "int"
+      }
+    }
+  },
   "calendarPrevMonth": "Предыдущий месяц",
   "calendarNextMonth": "Следующий месяц",
   "calendarEmptyNote": "Пустое кольцо — день без данных, а не ноль.",
   "bbTitle": "Body Battery",
   "bbNote": "Собственный показатель {source}, прочитанный с часов. Метод не опубликован, и ProjectFit его не вычисляет.",
-  "@bbNote": {"placeholders": {"source": {"type": "String"}}},
+  "@bbNote": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "bbNoneTitle": "За этот день Body Battery нет",
   "bbNoneBody": "Он приходит с часов Garmin, подключённых в разделе «Устройства»: часы хранят его в своих файлах, и они читаются по Bluetooth при синхронизации.",
   "bbPeak": "Максимум сегодня: {value}% в {time}",
-  "@bbPeak": {"placeholders": {"value": {"type": "int"}, "time": {"type": "String"}}},
+  "@bbPeak": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "bbCharged": "Заряжено",
   "bbDrained": "Потрачено",
   "bbLevel": "Уровень в течение дня",
   "bbUsualSame": "Примерно как обычно в {at}.",
-  "@bbUsualSame": {"placeholders": {"at": {"type": "String"}}},
+  "@bbUsualSame": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
   "bbUsualHigher": "На {n} пунктов выше обычного в {at}.",
-  "@bbUsualHigher": {"placeholders": {"n": {"type": "int"}, "at": {"type": "String"}}},
+  "@bbUsualHigher": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "at": {
+        "type": "String"
+      }
+    }
+  },
   "bbUsualLower": "На {n} пунктов ниже обычного в {at}.",
-  "@bbUsualLower": {"placeholders": {"n": {"type": "int"}, "at": {"type": "String"}}},
+  "@bbUsualLower": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "at": {
+        "type": "String"
+      }
+    }
+  },
   "gsTitle": "Стресс",
   "gsTitleGarmin": "Стресс (Garmin)",
   "gsNote": "Собственный дневной уровень стресса {source}, прочитанный с часов. У ProjectFit нет своей дневной оценки стресса.",
-  "@gsNote": {"placeholders": {"source": {"type": "String"}}},
+  "@gsNote": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "gsNoneTitle": "За этот день уровня стресса нет",
   "gsRest": "Отдых",
   "gsLow": "Низкий",
@@ -7698,11 +7902,29 @@
   "gsDailyAverage": "Среднее за день (Garmin)",
   "gsUsualSame": "Уровень стресса сегодня примерно обычный.",
   "gsUsualLower": "Уровень стресса сегодня на {n} пунктов ниже обычного.",
-  "@gsUsualLower": {"placeholders": {"n": {"type": "int"}}},
+  "@gsUsualLower": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "gsUsualHigher": "Уровень стресса сегодня на {n} пунктов выше обычного.",
-  "@gsUsualHigher": {"placeholders": {"n": {"type": "int"}}},
+  "@gsUsualHigher": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "streakChip": "Серия {n} дн.",
-  "@streakChip": {"placeholders": {"n": {"type": "int"}}},
+  "@streakChip": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "streakTitle": "Серия дней",
   "streakHow": "Носите браслет хотя бы 4 часа в день",
   "streakStarted": "Серия началась",
@@ -7710,14 +7932,29 @@
   "streakThisWeek": "Эта неделя",
   "streakAllMilestones": "Все рубежи пройдены",
   "streakToNext": "Ещё {n} дн. до следующего рубежа",
-  "@streakToNext": {"placeholders": {"n": {"type": "int"}}},
+  "@streakToNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fitCardio": "Кардио",
   "fitMuscular": "Мышечная",
   "fitBelow": "Ниже обычного",
   "fitOptimal": "Оптимально",
   "fitAbove": "Выше обычного",
   "fitOptimalRange": "Оптимально: {lo}–{hi}",
-  "@fitOptimalRange": {"placeholders": {"lo": {"type": "String"}, "hi": {"type": "String"}}},
+  "@fitOptimalRange": {
+    "placeholders": {
+      "lo": {
+        "type": "String"
+      },
+      "hi": {
+        "type": "String"
+      }
+    }
+  },
   "fitActiveDuration": "Активное время",
   "fitActiveEnergy": "Активная энергия",
   "fitThisWeek": "Эта неделя",
@@ -7725,7 +7962,13 @@
   "fitHrrSub": "Снижение за первую минуту после последней тренировки",
   "fitZones": "Пульсовые зоны за неделю",
   "fitZoneN": "Зона {n}",
-  "@fitZoneN": {"placeholders": {"n": {"type": "int"}}},
+  "@fitZoneN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fitStrength": "Сила",
   "fitTotalSets": "Всего подходов",
   "fitTotalVolume": "Общий объём",
@@ -7733,11 +7976,23 @@
   "fitMusclesNote": "Когда каждая мышца тренировалась в последний раз. Обычный ориентир — 48 часов до повторной нагрузки.",
   "fitToday": "Сегодня",
   "fitDaysAgo": "{n} дн. назад",
-  "@fitDaysAgo": {"placeholders": {"n": {"type": "int"}}},
+  "@fitDaysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fitReady": "Готова",
   "fitRecovering": "Восстанавливается",
   "fitSets": "{n} подх.",
-  "@fitSets": {"placeholders": {"n": {"type": "String"}}},
+  "@fitSets": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fitRecovered": "Восстановлена",
   "fitFatigued": "Утомлена",
   "fitDepleted": "Истощена",
@@ -7752,12 +8007,33 @@
   "hrDayNoneBody": "В этот день браслет ничего не записал.",
   "syncPillIdle": "Синхр.",
   "syncPillRunning": "Синхронизация… {pct}%",
-  "@syncPillRunning": {"placeholders": {"pct": {"type": "int"}}},
+  "@syncPillRunning": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "syncPillDone": "Синхронизировано",
   "garminLastSession": "Последняя синхронизация: {when}",
-  "@garminLastSession": {"placeholders": {"when": {"type": "String"}}},
+  "@garminLastSession": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "garminFilesRead": "Прочитано новых файлов здоровья: {read} из {listed}",
-  "@garminFilesRead": {"placeholders": {"read": {"type": "int"}, "listed": {"type": "int"}}},
+  "@garminFilesRead": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "listed": {
+        "type": "int"
+      }
+    }
+  },
   "garminNoFileList": "Часы не прислали список файлов, поэтому ничего не прочитано.",
   "garminSessionDetails": "Подробности синхронизации",
   "garminCopyDetails": "Скопировать",
@@ -7770,31 +8046,79 @@
   "ciqConnected": "Подключены",
   "ciqNotConnected": "Сейчас не подключены",
   "ciqAppInstalled": "ProjectFit установлен на часах (версия {version})",
-  "@ciqAppInstalled": {"placeholders": {"version": {"type": "int"}}},
+  "@ciqAppInstalled": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
   "ciqAppMissing": "ProjectFit ещё не установлен на часах",
   "ciqAppUnknown": "Часы не ответили",
   "ciqSyncNow": "Синхронизировать",
   "ciqLastSyncOk": "Последняя синхронизация {when}: {count} значений",
-  "@ciqLastSyncOk": {"placeholders": {"when": {"type": "String"}, "count": {"type": "int"}}},
+  "@ciqLastSyncOk": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ciqLastSyncFailed": "Синхронизация {when} не завершилась: {reason}",
-  "@ciqLastSyncFailed": {"placeholders": {"when": {"type": "String"}, "reason": {"type": "String"}}},
+  "@ciqLastSyncFailed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "ciqReasonNotAvailable": "часы вне досягаемости",
   "ciqReasonAppMissing": "ProjectFit нет на часах",
   "ciqReasonNoAnswer": "часы не прислали данные вовремя",
   "ciqReasonOther": "часы отказали ({code})",
-  "@ciqReasonOther": {"placeholders": {"code": {"type": "String"}}},
+  "@ciqReasonOther": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "ciqOpenOnWatch": "Открыть ProjectFit на часах",
   "rawTitle": "Запись сырых данных",
   "rawRowSub": "Для исследования: оптические кадры, движение и пульс браслета в файл",
   "rawIntro": "Записывает каждый живой кадр браслета — оптику, движение и пульс — в исходном виде, а также оптические настройки, и сохраняет в файл. Держите браслет на руке и этот экран открытым до конца. Ничего в приложении не рассчитывается по этим данным.",
   "rawMinutes": "{n} мин",
-  "@rawMinutes": {"placeholders": {"n": {"type": "int"}}},
+  "@rawMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "rawStart": "Начать запись",
   "rawStopSave": "Остановить и сохранить",
   "rawRecording": "Запись… осталось {left}",
-  "@rawRecording": {"placeholders": {"left": {"type": "String"}}},
+  "@rawRecording": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "rawFrames": "Кадров: {n}",
-  "@rawFrames": {"placeholders": {"n": {"type": "int"}}},
+  "@rawFrames": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "rawNotConnected": "Сначала подключите браслет.",
   "rawDone": "Запись сохранена",
   "rawShare": "Поделиться файлом",
@@ -7804,43 +8128,118 @@
   "nightSpo2Intro": "Каждую ночь с 21:00 до 09:00 красный и инфракрасный свет браслета оценивается каждые 30 секунд, пока вы лежите спокойно. Приложение сравнивает его с SpO2 часов Garmin за ту же ночь и показывает процент, только когда накопится достаточно совпадающих ночей.",
   "nightSpo2Auto": "Записывать автоматически каждую ночь",
   "nightSpo2Recording": "Идёт запись · пригодно {good} из {all} окон",
-  "@nightSpo2Recording": {"placeholders": {"good": {"type": "int"}, "all": {"type": "int"}}},
+  "@nightSpo2Recording": {
+    "placeholders": {
+      "good": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2Waiting": "Начнётся сама после 21:00, пока браслет подключён",
   "nightSpo2Nights": "Ночи",
   "nightSpo2Usable": "пригодно {good} из {all}",
-  "@nightSpo2Usable": {"placeholders": {"good": {"type": "int"}, "all": {"type": "int"}}},
+  "@nightSpo2Usable": {
+    "placeholders": {
+      "good": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2Share": "Поделиться данными",
   "nightSpo2Tip": "На часах Garmin включите Pulse Ox во время сна и синхронизируйте часы утром. Носите WHOOP плотно.",
   "nightSpo2Calibration": "Калибровка по Garmin",
   "nightSpo2PendingPairs": "Сопоставлено {pairs} из {need} измерений.",
-  "@nightSpo2PendingPairs": {"placeholders": {"pairs": {"type": "int"}, "need": {"type": "int"}}},
+  "@nightSpo2PendingPairs": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2PendingSpread": "{pairs} пар, но показания Garmin пока почти не меняются. Нужно больше ночей.",
-  "@nightSpo2PendingSpread": {"placeholders": {"pairs": {"type": "int"}}},
+  "@nightSpo2PendingSpread": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2PendingFit": "{pairs} пар, но браслет пока недостаточно точно следует показаниям Garmin.",
-  "@nightSpo2PendingFit": {"placeholders": {"pairs": {"type": "int"}}},
+  "@nightSpo2PendingFit": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2Ready": "Откалибровано по {pairs} измерениям (совпадение {fit}%).",
-  "@nightSpo2Ready": {"placeholders": {"pairs": {"type": "int"}, "fit": {"type": "int"}}},
+  "@nightSpo2Ready": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      },
+      "fit": {
+        "type": "int"
+      }
+    }
+  },
   "nightSpo2LastNight": "Прошлой ночью ≈ {median}% (минимум ≈ {low}%)",
-  "@nightSpo2LastNight": {"placeholders": {"median": {"type": "int"}, "low": {"type": "int"}}},
+  "@nightSpo2LastNight": {
+    "placeholders": {
+      "median": {
+        "type": "int"
+      },
+      "low": {
+        "type": "int"
+      }
+    }
+  },
   "stressDayTitle": "Стресс",
   "stressBandRest": "Отдых",
   "stressBandLow": "Низкий",
   "stressBandMedium": "Средний",
   "stressBandHigh": "Высокий",
   "stressDayAverage": "в среднем · максимум {high}",
-  "@stressDayAverage": {"placeholders": {"high": {"type": "String"}}},
+  "@stressDayAverage": {
+    "placeholders": {
+      "high": {
+        "type": "String"
+      }
+    }
+  },
   "stressDayFootnote": "Считается только в минуты покоя и сравнивается с тем, как меняется ваш пульс ночью: спокойствие как во сне — это 0. Это собственная шкала ProjectFit, а не Garmin, поэтому сравнивайте её только с ней самой. Время в движении не оценивается и остаётся пустым.",
   "stressDayLearningTitle": "Стресс ещё учится",
   "stressDayLearningBody": "Нужна неделя ночей и хотя бы полчаса покоя сегодня.",
   "batteryTitle": "Body Battery",
   "batteryAt": "в {time}",
-  "@batteryAt": {"placeholders": {"time": {"type": "String"}}},
+  "@batteryAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "batteryFootnote": "Оценка ProjectFit по описанию Body Battery от Garmin: сон и спокойные минуты заряжают, активность и стресс расходуют. Скорости выбраны нами и записаны в заметках исследования; это не число Garmin.",
   "batteryLearningTitle": "Body Battery сначала нужна ночь",
   "batteryLearningBody": "Отсчёт начинается с ночи, записанной браслетом, и нужен час ношения сегодня.",
   "fitnessTitle": "Фитнес-возраст",
   "fitnessYourAge": "ваш возраст {age}",
-  "@fitnessYourAge": {"placeholders": {"age": {"type": "String"}}},
+  "@fitnessYourAge": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
   "fitnessFootnote": "Оценка без нагрузочного теста по модели исследования HUNT: возраст, талия, пульс покоя и ваш режим. Ошибка часто около 5 мл/кг/мин в любую сторону. Пульс покоя здесь ночной, чуть ниже сидячего, на котором строилась модель, поэтому значение может быть немного завышено.",
   "fitnessNeedProfileTitle": "Добавьте талию и возраст",
   "fitnessNeedProfileBody": "Профиль › Изменить профиль. Фитнес-возраст считается по возрасту, талии, пульсу покоя и режиму.",
@@ -7862,7 +8261,13 @@
   "settingsWaistIn": "Талия (дюймы)",
   "intensityTitle": "Минуты активности",
   "intensityOfTarget": "из {target} на этой неделе",
-  "@intensityOfTarget": {"placeholders": {"target": {"type": "String"}}},
+  "@intensityOfTarget": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "intensityFootnote": "Минуты внутри отрезка от 10 минут с умеренной (40 % резерва пульса) или высокой (60 %) нагрузкой, по рекомендации ВОЗ и ACSM — 150 в неделю. С понедельника по сегодня, по пульсу браслета.",
   "intensityLearningTitle": "Для минут активности нужен пульс",
   "intensityLearningBody": "Носите браслет и укажите возраст: границы нагрузки считаются по пульсу покоя и максимальному пульсу.",
@@ -7871,7 +8276,13 @@
   "focusHigh": "Высокая аэробная",
   "focusAnaerobic": "Анаэробная",
   "focusSessions": "Тренировок за последние 4 недели: {count}",
-  "@focusSessions": {"placeholders": {"count": {"type": "int"}}},
+  "@focusSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "focusFootnote": "Время тренировок в каждой зоне пульса, тяжёлые зоны весят больше: зоны 1–3 — низкая аэробная, зона 4 — высокая аэробная, зона 5 — анаэробная. Для справки: спортсмены на выносливость держат около 80 % тренировок лёгкими; это описание их, а не цель для вас.",
   "focusLearningTitle": "Нет тренировок за последние 4 недели",
   "focusLearningBody": "Фокус нагрузки строится по записанным тренировкам.",
@@ -7883,7 +8294,13 @@
   "snapshotReading": "Считываем…",
   "snapshotStayStill": "Не двигайтесь и дышите как обычно.",
   "snapshotLiveHr": "{hr} уд/мин · не двигайтесь и дышите как обычно.",
-  "@snapshotLiveHr": {"placeholders": {"hr": {"type": "String"}}},
+  "@snapshotLiveHr": {
+    "placeholders": {
+      "hr": {
+        "type": "String"
+      }
+    }
+  },
   "snapshotCancel": "Отмена",
   "snapshotNotConnected": "Сначала подключите браслет.",
   "snapshotBusy": "Браслет занят дыхательной сессией. Попробуйте после неё.",
@@ -7907,7 +8324,13 @@
   "healthGroupFitness": "Форма и тренировки",
   "todaysStress": "Стресс сегодня",
   "lastUpdatedAt": "Обновлено в {time}",
-  "@lastUpdatedAt": {"placeholders": {"time": {"type": "String"}}},
+  "@lastUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "statHighest": "Максимум",
   "statLowest": "Минимум",
   "statAverage": "Среднее",
@@ -7919,18 +8342,48 @@
   "quickLogFood": "Записать еду",
   "quickJournal": "Запись в дневник",
   "nudgeBattery": "Браслет заряжен на {pct}%. Зарядите его перед сном.",
-  "@nudgeBattery": {"placeholders": {"pct": {"type": "String"}}},
+  "@nudgeBattery": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeAlarm": "Будильник на завтрашнее утро не включён.",
   "nudgeAlarmAction": "Включить",
   "nudgeStale": "Браслет не синхронизировался сутки. Держите его рядом с телефоном.",
   "nudgeBedtime": "Чтобы выспаться, ложитесь сегодня до {time}.",
-  "@nudgeBedtime": {"placeholders": {"time": {"type": "String"}}},
+  "@nudgeBedtime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeRecoveryHigh": "Восстановление {pct}%. Тело готово к нагрузке.",
-  "@nudgeRecoveryHigh": {"placeholders": {"pct": {"type": "String"}}},
+  "@nudgeRecoveryHigh": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeRecoveryMid": "Восстановление {pct}%. Подойдёт спокойный, умеренный день.",
-  "@nudgeRecoveryMid": {"placeholders": {"pct": {"type": "String"}}},
+  "@nudgeRecoveryMid": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeRecoveryLow": "Восстановление {pct}%. Сегодня полегче: отдых тоже важен.",
-  "@nudgeRecoveryLow": {"placeholders": {"pct": {"type": "String"}}},
+  "@nudgeRecoveryLow": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "nudgeClose": "Закрыть",
   "mochiOpenCoach": "Открыть тренера",
   "quickTitle": "Быстрые ответы",
@@ -7944,48 +8397,189 @@
   "quickNoData": "Для ответа пока мало данных. Поносите браслет ещё несколько дней и ночей и спросите снова.",
   "quickRecoveryNone": "Оценки восстановления сегодня пока нет. Она появится после ночи с браслетом.",
   "quickRecoveryToday": "Восстановление сегодня: {pct}%.",
-  "@quickRecoveryToday": {"placeholders": {"pct": {"type": "String"}}},
+  "@quickRecoveryToday": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "quickVsUsualUp": "Это на {n} пунктов выше вашего обычного уровня ({avg}).",
-  "@quickVsUsualUp": {"placeholders": {"n": {"type": "String"}, "avg": {"type": "String"}}},
+  "@quickVsUsualUp": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
   "quickVsUsualDown": "Это на {n} пунктов ниже вашего обычного уровня ({avg}).",
-  "@quickVsUsualDown": {"placeholders": {"n": {"type": "String"}, "avg": {"type": "String"}}},
+  "@quickVsUsualDown": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
   "quickVsUsualSame": "Это близко к вашему обычному уровню ({avg}).",
-  "@quickVsUsualSame": {"placeholders": {"avg": {"type": "String"}}},
+  "@quickVsUsualSame": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
   "quickRecoveryHigh": "Хороший день для тяжёлой тренировки.",
   "quickRecoveryMid": "Подойдёт спокойный, умеренный день.",
   "quickRecoveryLow": "Сегодня полегче: прогулка, растяжка и ранний сон.",
   "quickSleepAvg": "За последние ночи ({n}) вы спали в среднем {dur}.",
-  "@quickSleepAvg": {"placeholders": {"dur": {"type": "String"}, "n": {"type": "String"}}},
+  "@quickSleepAvg": {
+    "placeholders": {
+      "dur": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepShort": "Это примерно на {dur} меньше нужных вам {need}.",
-  "@quickSleepShort": {"placeholders": {"dur": {"type": "String"}, "need": {"type": "String"}}},
+  "@quickSleepShort": {
+    "placeholders": {
+      "dur": {
+        "type": "String"
+      },
+      "need": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepEnough": "Этого хватает: вам нужно {need}.",
-  "@quickSleepEnough": {"placeholders": {"need": {"type": "String"}}},
+  "@quickSleepEnough": {
+    "placeholders": {
+      "need": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepMoreThanLast": "На {dur} больше, чем неделей раньше.",
-  "@quickSleepMoreThanLast": {"placeholders": {"dur": {"type": "String"}}},
+  "@quickSleepMoreThanLast": {
+    "placeholders": {
+      "dur": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepLessThanLast": "На {dur} меньше, чем неделей раньше.",
-  "@quickSleepLessThanLast": {"placeholders": {"dur": {"type": "String"}}},
+  "@quickSleepLessThanLast": {
+    "placeholders": {
+      "dur": {
+        "type": "String"
+      }
+    }
+  },
   "quickSleepBestWorst": "Самая долгая ночь: {best} ({bestDay}). Самая короткая: {worst} ({worstDay}).",
-  "@quickSleepBestWorst": {"placeholders": {"best": {"type": "String"}, "bestDay": {"type": "String"}, "worst": {"type": "String"}, "worstDay": {"type": "String"}}},
+  "@quickSleepBestWorst": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "bestDay": {
+        "type": "String"
+      },
+      "worst": {
+        "type": "String"
+      },
+      "worstDay": {
+        "type": "String"
+      }
+    }
+  },
   "quickBedtimeNone": "Нужно ещё несколько ночей, чтобы рассчитать время отхода ко сну.",
   "quickBedtimeNeed": "Чтобы поспать нужные {need}, ложитесь сегодня до {time}.",
-  "@quickBedtimeNeed": {"placeholders": {"need": {"type": "String"}, "time": {"type": "String"}}},
+  "@quickBedtimeNeed": {
+    "placeholders": {
+      "need": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "quickBedtime": "Постарайтесь лечь сегодня до {time}.",
-  "@quickBedtime": {"placeholders": {"time": {"type": "String"}}},
+  "@quickBedtime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "quickHrvRecent": "Ваша ВСР за последнюю неделю в среднем {now} мс, а в предыдущие недели была {before} мс.",
-  "@quickHrvRecent": {"placeholders": {"now": {"type": "String"}, "before": {"type": "String"}}},
+  "@quickHrvRecent": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
   "quickHrvUp": "Она растёт: тело хорошо справляется с нагрузкой.",
   "quickHrvDown": "Она снижается. Так бывает от стресса, тяжёлых тренировок, недосыпа, алкоголя или начинающейся простуды, так что немного сбавьте темп.",
   "quickSteady": "Показатель стабилен.",
   "quickRhrRecent": "Пульс в покое за последнюю неделю в среднем {now} уд/мин, а раньше был {before} уд/мин.",
-  "@quickRhrRecent": {"placeholders": {"now": {"type": "String"}, "before": {"type": "String"}}},
+  "@quickRhrRecent": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
   "quickRhrUp": "Он выше обычного. Так бывает от усталости, стресса, жары или начинающейся простуды.",
   "quickRhrDown": "Он ниже обычного: обычно это признак хорошего восстановления или лучшей формы.",
   "quickStepsAvg": "На этой неделе вы проходили в среднем {avg} шагов в день.",
-  "@quickStepsAvg": {"placeholders": {"avg": {"type": "String"}}},
+  "@quickStepsAvg": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
   "quickStepsGoal": "Цель {goal} шагов выполнена в {hit} из {days} дней.",
-  "@quickStepsGoal": {"placeholders": {"goal": {"type": "String"}, "hit": {"type": "String"}, "days": {"type": "String"}}},
+  "@quickStepsGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "hit": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "quickStepsBest": "Лучший день: {day}, {steps} шагов.",
-  "@quickStepsBest": {"placeholders": {"day": {"type": "String"}, "steps": {"type": "String"}}},
+  "@quickStepsBest": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
   "quickChartRecovery": "Восстановление за 14 дней",
   "quickChartRecoveryName": "Восстановление",
   "quickChartSleep": "Сон за 7 ночей",
@@ -8013,9 +8607,24 @@
   "alarmSoundTitle": "Пора вставать",
   "alarmSoundBody": "Звонит будильник браслета.",
   "nudgeRedeploy": "Эта установка перестанет открываться {when}. Подключите iPhone к Mac и запустите приложение оттуда снова, чтобы продлить её.",
-  "@nudgeRedeploy": {"placeholders": {"when": {"type": "String"}}},
+  "@nudgeRedeploy": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "installEndsAt": "в {day} в {time}",
-  "@installEndsAt": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "@installEndsAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "redeployTitle": "Переустановите ProjectFit с Mac",
   "alarmTryNow": "Проверить будильник сейчас",
   "alarmTryNowStarted": "Будильник звонит. Дважды коснитесь браслета, чтобы выключить.",
@@ -8036,16 +8645,58 @@
   "fitPlanTitle": "Фитнес-программа",
   "fitPlanCardNone": "План на каждый день на 30, 60 или 90 дней под ваш инвентарь.",
   "fitPlanStarts": "Начало: {date}",
-  "@fitPlanStarts": {"placeholders": {"date": {"type": "String"}}},
+  "@fitPlanStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanFinished": "Программа завершена. Отлично!",
   "fitPlanDayOf": "День {n} из {total}",
-  "@fitPlanDayOf": {"placeholders": {"n": {"type": "String"}, "total": {"type": "String"}}},
+  "@fitPlanDayOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDoneOf": "Выполнено {n} из {total} тренировок",
-  "@fitPlanDoneOf": {"placeholders": {"n": {"type": "String"}, "total": {"type": "String"}}},
+  "@fitPlanDoneOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDayStrength": "{session}, упражнений: {n}",
-  "@fitPlanDayStrength": {"placeholders": {"session": {"type": "String"}, "n": {"type": "String"}}},
+  "@fitPlanDayStrength": {
+    "placeholders": {
+      "session": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDayCardio": "{activity}, {min} мин",
-  "@fitPlanDayCardio": {"placeholders": {"activity": {"type": "String"}, "min": {"type": "String"}}},
+  "@fitPlanDayCardio": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDayRest": "День отдыха",
   "fitPlanSessionFullA": "Всё тело A",
   "fitPlanSessionFullB": "Всё тело B",
@@ -8054,7 +8705,13 @@
   "fitPlanSetupTitle": "Новая программа",
   "fitPlanLength": "Длительность",
   "fitPlanDaysN": "{n} дней",
-  "@fitPlanDaysN": {"placeholders": {"n": {"type": "String"}}},
+  "@fitPlanDaysN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanGoal": "Цель",
   "fitPlanGoalGeneral": "Общая форма",
   "fitPlanGoalStrength": "Сила",
@@ -8084,22 +8741,76 @@
   "fitPlanBuild": "Составить расписание",
   "fitPlanSources": "Основано на рекомендациях ВОЗ 2020 и ACSM: от 150 минут кардио в неделю и силовые минимум два дня.",
   "fitPlanWeekN": "Неделя {n}",
-  "@fitPlanWeekN": {"placeholders": {"n": {"type": "String"}}},
+  "@fitPlanWeekN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanDeload": "Лёгкая неделя: меньше подходов, чтобы тело восстановилось и следующий блок дал больше.",
   "fitPlanDeloadPill": "Лёгкая неделя",
   "fitPlanWarmup": "Сначала 5 минут разминки: лёгкое кардио и разминочный подход.",
   "fitPlanSetsReps": "{sets} × {reps}",
-  "@fitPlanSetsReps": {"placeholders": {"sets": {"type": "String"}, "reps": {"type": "String"}}},
+  "@fitPlanSetsReps": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanSetsSeconds": "{sets} × {sec} с",
-  "@fitPlanSetsSeconds": {"placeholders": {"sets": {"type": "String"}, "sec": {"type": "String"}}},
+  "@fitPlanSetsSeconds": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      },
+      "sec": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanRestBetween": "Отдых {sec} с между подходами",
-  "@fitPlanRestBetween": {"placeholders": {"sec": {"type": "String"}}},
+  "@fitPlanRestBetween": {
+    "placeholders": {
+      "sec": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanCardioSteady": "{activity}, {min} мин в лёгком ровном темпе: можно говорить",
-  "@fitPlanCardioSteady": {"placeholders": {"activity": {"type": "String"}, "min": {"type": "String"}}},
+  "@fitPlanCardioSteady": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanCardioIntervals": "{activity}, интервалы {min} мин: 1 мин интенсивно, 1 мин легко",
-  "@fitPlanCardioIntervals": {"placeholders": {"activity": {"type": "String"}, "min": {"type": "String"}}},
+  "@fitPlanCardioIntervals": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanFinisher": "Затем: {cardio}",
-  "@fitPlanFinisher": {"placeholders": {"cardio": {"type": "String"}}},
+  "@fitPlanFinisher": {
+    "placeholders": {
+      "cardio": {
+        "type": "String"
+      }
+    }
+  },
   "fitPlanRestBody": "Отдых. Достаточно прогулки или растяжки.",
   "fitPlanStart": "Начать тренировку",
   "fitPlanMarkDone": "Отметить выполненной",
@@ -8121,11 +8832,29 @@
   "strengthShareRepsLabel": "Повторы",
   "strengthShareHeartRate": "Ср. пульс",
   "strengthShareRepsCount": "{n} повт.",
-  "@strengthShareRepsCount": {"placeholders": {"n": {"type": "int"}}},
+  "@strengthShareRepsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "strengthShareMore": "+ещё {n}",
-  "@strengthShareMore": {"placeholders": {"n": {"type": "int"}}},
+  "@strengthShareMore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "strengthShareSetsCount": "{n} подх.",
-  "@strengthShareSetsCount": {"placeholders": {"n": {"type": "String"}}},
+  "@strengthShareSetsCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "strengthShareHeaviest": "Самый тяжёлый подход",
   "strengthShareOneRm": "Оценка 1ПМ",
   "strengthShareMostReps": "Больше всего повторов",
@@ -8137,13 +8866,25 @@
   "strengthShareInkLight": "Белый",
   "strengthShareInkDark": "Тёмный",
   "muscleName": "{muscle, select, Abs{Пресс} Biceps{Бицепс} Brachialis{Плечевая} Calves{Икры} Soleus{Камбаловидная} Chest{Грудь} Glutes{Ягодицы} Hamstrings{Бицепс бедра} Lats{Широчайшие} Lower_back{Поясница} Obliquus_externus_abdominis{Косые мышцы} Serratus_anterior{Зубчатая} Quads{Квадрицепс} Shoulders{Плечи} Trapezius{Трапеции} Triceps{Трицепс} other{{muscle}}}",
-  "@muscleName": {"placeholders": {"muscle": {"type": "String"}}},
+  "@muscleName": {
+    "placeholders": {
+      "muscle": {
+        "type": "String"
+      }
+    }
+  },
   "strengthShareAvgReps": "Сред. повт. за подход",
   "strengthShareVolume": "Объём",
   "pserverRowTitle": "Личный сервер",
   "pserverRowSub": "Только для владельца, по умолчанию выключено: хранить старые дни архива на своём сервере в tailnet",
   "pserverIntro": "Когда это включено, дни архива старше {days} дней загружаются на сервер, который вы держите в своей сети tailnet, проверяются там и только потом удаляются с этого телефона. Когда приложению они нужны, они загружаются обратно и проверяются снова. Ничего не отправляется куда-либо ещё, и ничего не отправляется, пока это выключено.",
-  "@pserverIntro": {"placeholders": {"days": {"type": "int"}}},
+  "@pserverIntro": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "pserverEnable": "Использовать мой личный сервер",
   "pserverSetupGroup": "Сервер",
   "pserverUrl": "Адрес сервера",
@@ -8163,12 +8904,33 @@
   "pserverLastError": "Последняя ошибка",
   "pserverNoError": "Нет",
   "pserverError": "Не удалось: {code}",
-  "@pserverError": {"placeholders": {"code": {"type": "String"}}},
+  "@pserverError": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "pserverPassDone": "Загружено: {uploaded}, удалено с телефона: {pruned}",
-  "@pserverPassDone": {"placeholders": {"uploaded": {"type": "int"}, "pruned": {"type": "int"}}},
+  "@pserverPassDone": {
+    "placeholders": {
+      "uploaded": {
+        "type": "int"
+      },
+      "pruned": {
+        "type": "int"
+      }
+    }
+  },
   "pserverNeedsSetup": "Сначала сохраните адрес сервера и токен",
   "pserverOffNote": "Дней архива только на вашем сервере: {count}. Пока это выключено, приложение считает их отсутствующими.",
-  "@pserverOffNote": {"placeholders": {"count": {"type": "int"}}},
+  "@pserverOffNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pserverUrlEmpty": "Введите адрес сервера",
   "pserverUrlNotHttps": "Адрес должен начинаться с https://",
   "pserverUrlNotTailnet": "Укажите имя в вашей сети tailnet, оканчивающееся на .ts.net",
@@ -8182,7 +8944,19 @@
   "sourceTagWatchNoWhoop": "Часы Garmin · у WHOOP нет значения",
   "sourceTagNotAveraged": "WHOOP · без усреднения",
   "sourceChartCaption": "Дни от Garmin: {garmin} · усреднено: {average} · только WHOOP: {whoop}",
-  "@sourceChartCaption": {"placeholders": {"garmin": {"type": "int"}, "average": {"type": "int"}, "whoop": {"type": "int"}}},
+  "@sourceChartCaption": {
+    "placeholders": {
+      "garmin": {
+        "type": "int"
+      },
+      "average": {
+        "type": "int"
+      },
+      "whoop": {
+        "type": "int"
+      }
+    }
+  },
   "primarySourceTitle": "Показывать данные из",
   "primarySourceIntro": "Для дней, которые видели и WHOOP, и часы Garmin. У каждого числа указан источник. Переключение не меняет сохранённые данные.",
   "primarySourceWhoop": "WHOOP",
@@ -8196,33 +8970,78 @@
   "pserverRestore": "Восстановить с сервера",
   "pserverRestoreNote": "Данные этого телефона потеряны или вы восстановили старую резервную копию? «Восстановить с сервера» находит дни, которые хранит ваш сервер, чтобы приложение могло загрузить их обратно, когда они понадобятся. До тех пор ничего не скачивается.",
   "pserverRestoreDone": "На сервере: {listed}; добавлено обратно: {restored}, уже известно: {known}, пропущено: {skipped}",
-  "@pserverRestoreDone": {"placeholders": {"listed": {"type": "int"}, "restored": {"type": "int"}, "known": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@pserverRestoreDone": {
+    "placeholders": {
+      "listed": {
+        "type": "int"
+      },
+      "restored": {
+        "type": "int"
+      },
+      "known": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "bandFirmwareLabel": "Прошивка браслета",
-  "@bandFirmwareLabel": {"description": "Label for the band's running firmware version on the device details screen."},
+  "@bandFirmwareLabel": {
+    "description": "Label for the band's running firmware version on the device details screen."
+  },
   "bandFirmwareUnavailable": "Недоступно",
-  "@bandFirmwareUnavailable": {"description": "Value when the band has not reported a firmware version on this connection."},
+  "@bandFirmwareUnavailable": {
+    "description": "Value when the band has not reported a firmware version on this connection."
+  },
   "alarmBackToSleepTitle": "Вибрировать снова, если я усну опять",
-  "@alarmBackToSleepTitle": {"description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."},
+  "@alarmBackToSleepTitle": {
+    "description": "Alarm screen row. When on, the band buzzes again if the heart rate settles back to a sleeping level after the alarm fired."
+  },
   "homeTodayInDetail": "Сегодня подробно",
-  "@homeTodayInDetail": {"description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."},
+  "@homeTodayInDetail": {
+    "description": "Today tab: title of the folded row under the rings that opens the vitals, the day's heart rate and other devices' readings."
+  },
   "homeDayInDetail": "Этот день подробно",
-  "@homeDayInDetail": {"description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."},
+  "@homeDayInDetail": {
+    "description": "Today tab, on a past day picked in the day switcher: title of the folded row under the rings that opens the vitals and the day's heart rate."
+  },
   "metricDetailRangeShortDay": "Д",
-  "@metricDetailRangeShortDay": {"description": "Metric detail: range chip, abbreviation of 'Today' (one day). Keep to 1-2 characters; the full word is spoken by the screen reader."},
+  "@metricDetailRangeShortDay": {
+    "description": "Metric detail: range chip, abbreviation of 'Today' (one day). Keep to 1-2 characters; the full word is spoken by the screen reader."
+  },
   "metricDetailRangeShortWeek": "Н",
-  "@metricDetailRangeShortWeek": {"description": "Metric detail: range chip, abbreviation of '7 days' (week). Keep to 1-2 characters."},
+  "@metricDetailRangeShortWeek": {
+    "description": "Metric detail: range chip, abbreviation of '7 days' (week). Keep to 1-2 characters."
+  },
   "metricDetailRangeShortMonth": "М",
-  "@metricDetailRangeShortMonth": {"description": "Metric detail: range chip, abbreviation of '30 days' (month). Keep to 1-2 characters."},
+  "@metricDetailRangeShortMonth": {
+    "description": "Metric detail: range chip, abbreviation of '30 days' (month). Keep to 1-2 characters."
+  },
   "metricDetailRangeShort6Months": "6М",
-  "@metricDetailRangeShort6Months": {"description": "Metric detail: range chip, abbreviation of '6 months'. Keep to 2-3 characters."},
+  "@metricDetailRangeShort6Months": {
+    "description": "Metric detail: range chip, abbreviation of '6 months'. Keep to 2-3 characters."
+  },
   "metricDetailRangeShortYear": "Г",
-  "@metricDetailRangeShortYear": {"description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."},
+  "@metricDetailRangeShortYear": {
+    "description": "Metric detail: range chip, abbreviation of 'Year'. Keep to 1-2 characters."
+  },
   "skeletonLoading": "Загрузка",
-  "@skeletonLoading": {"description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."},
+  "@skeletonLoading": {
+    "description": "Spoken by the screen reader over the grey placeholder blocks shown while a screen loads."
+  },
   "fieldTextShow": "Показать",
-  "@fieldTextShow": {"description": "Button on a hidden text field (an access token) that shows what was typed."},
+  "@fieldTextShow": {
+    "description": "Button on a hidden text field (an access token) that shows what was typed."
+  },
   "fieldTextHide": "Скрыть",
-  "@fieldTextHide": {"description": "Button on a shown text field (an access token) that hides what was typed again."},
+  "@fieldTextHide": {
+    "description": "Button on a shown text field (an access token) that hides what was typed again."
+  },
   "devicesCouldNotRenameBand": "Не удалось переименовать браслет. Держите его рядом и попробуйте ещё раз.",
-  "@devicesCouldNotRenameBand": {"description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."}
+  "@devicesCouldNotRenameBand": {
+    "description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."
+  },
+  "pserverCompute": "Обрабатывать мои данные на этом сервере",
+  "pserverComputeNote": "Распознавание тренировок выполняется на вашем сервере, а приложение показывает результат. Если сервер недоступен, телефон считает сам."
 }

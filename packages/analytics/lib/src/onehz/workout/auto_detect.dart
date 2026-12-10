@@ -14,8 +14,12 @@
 // This NEVER writes a row — it only ever SUGGESTS.
 //
 // HYBRID SEAM: every surviving bout is run through a [SportClassifier]; the
-// default returns "detected" (no sport typing). ProjectFit's motion-based HAR typer
-// can be injected to type each bout when high-rate accel features exist.
+// default returns "detected" (no sport typing). The app injects
+// [coarseSportClassifier] (sport_classifier.dart), fed per bout with %HRR, HR
+// variation, 1 Hz motion statistics and the band pedometer's steps/min.
+//
+// Two passes: the primary gate above, then a MODERATE pass for gait-proven
+// effort (walks, hikes) — see [AutoWorkoutDetector.moderateHrrFraction].
 //
 // Pure / headless: no I/O, no clock, dart:math only. All ts/start/end are unix
 // SECONDS. NOT medical advice.
@@ -72,6 +76,45 @@ class MotionPoint {
   final int ts;
   final double intensity;
   const MotionPoint(this.ts, this.intensity);
+}
+
+/// One second's step increment from the band's own pedometer (gen5), aligned
+/// to the HR timeline. Optional; feeds the sport classifier's cadence feature.
+class StepPoint {
+  final int ts;
+
+  /// Steps in this second — fractional once a calibration factor is applied.
+  final double steps;
+  const StepPoint(this.ts, this.steps);
+}
+
+/// Where a day's candidate windows were lost, counted during the detector's
+/// own walk (never recomputed beside it). Counts only — no times, no bpm — so
+/// it can be shown or kept without carrying health data of its own. Both
+/// passes add to the same counters; [keptModerate] says how many of [kept]
+/// came from the moderate pass.
+class DetectionFunnel {
+  int spans = 0;
+  int windows = 0;
+  int droppedTooLong = 0;
+  int droppedSaved = 0;
+  int droppedLowMean = 0;
+  int droppedLowMotion = 0;
+  int droppedNoGait = 0;
+  int kept = 0;
+  int keptModerate = 0;
+
+  Map<String, int> toJson() => {
+        'spans': spans,
+        'windows': windows,
+        'dropped_too_long': droppedTooLong,
+        'dropped_saved': droppedSaved,
+        'dropped_low_mean': droppedLowMean,
+        'dropped_low_motion': droppedLowMotion,
+        'dropped_no_gait': droppedNoGait,
+        'kept': kept,
+        'kept_moderate': keptModerate,
+      };
 }
 
 /// Opt-in suggestion detector.
@@ -183,6 +226,62 @@ class AutoWorkoutDetector {
   /// force (never fabricate an onset that isn't there).
   static const double onsetRiseBpm = 25.0;
 
+  /// The pedometer must have covered at least this share of a bout's effort
+  /// seconds for its steps/min to be handed to the classifier — a counter
+  /// that saw a third of the bout says nothing about the rest of it.
+  static const double minStepCoverage = 0.5;
+
+  /// SECOND PASS — sustained MODERATE effort with proof of gait (walks,
+  /// hikes, a long easy jog). The primary 0.45·HRR gate exists because a
+  /// lower HR bar alone flagged 30 windows on a sedentary week; what those
+  /// windows lacked was movement. This pass lowers the bar to
+  /// RHR + [moderateHrrFraction]·HRR (never below RHR + [moderateMarginBPM])
+  /// but admits a window only when BOTH the wrist moved
+  /// (mean ≥ [motionConfirmMean], no onset bypass) AND the band's own
+  /// pedometer counted a walking cadence (≥ [moderateMinSpm] steps/min). A
+  /// seated elevation — heat, stress, a fever — has no cadence and cannot
+  /// pass. Needs a gen5 pedometer; without one this pass does not run.
+  /// 0.30 is the bottom of the cardiovascular-load band most HR-load models
+  /// start counting at (WHOOP-like strain weights reserve below ~30% as zero;
+  /// see docs/WHOOP_PARITY.md); WHOOP's own detector also catches "long
+  /// walks" (whoop.com/thelocker/how-whoop-detects-and-labels-your-workouts-
+  /// activities, May 2026).
+  static const double moderateHrrFraction = 0.30;
+
+  /// Safety floor for the moderate pass when HRR is narrow.
+  static const int moderateMarginBPM = 25;
+
+  /// A moderate window must be sustained at least this long (20 min) —
+  /// longer than the 12-min primary minimum, because the bar is lower.
+  static const double moderateMinMin = 20.0;
+
+  /// Steps/min the band's pedometer must report over a moderate window.
+  /// 70 sits below brisk walking (~100 spm ≈ moderate intensity, Tudor-Locke
+  /// et al. 2018 Br J Sports Med 52:776) and far above desk fidgeting.
+  static const double moderateMinSpm = 70.0;
+
+  /// A window longer than [maxWorkoutMin] is still suggested — up to this
+  /// cap — when the wrist was clearly moving throughout (mean motion ≥
+  /// [motionConfirmMean], judged without the onset bypass). A three-hour
+  /// ride or hike is a workout; a three-hour seated elevation is not, and
+  /// still fails.
+  static const int maxMotionConfirmedMin = 300;
+
+  /// WARM-UP: once a window qualifies, its start is moved back over the
+  /// contiguous seconds just before it whose HR is at or above
+  /// RHR + [warmupHrrFraction]·HRR, up to [maxWarmupS]. The gate clips the
+  /// climb into the effort (cardiac warm-up takes minutes), so the session
+  /// read as starting late. Moved only after every gate has passed, never
+  /// into an earlier suggestion or a saved workout, and never across a data
+  /// hole longer than [maxGapS].
+  /// When a motion series exists, a warm-up second must also show the wrist
+  /// moving (intensity ≥ [warmupMinMotion]); a second with no motion sample
+  /// is not evidence either way and does not stop the walk. Sitting with a
+  /// raised heart rate before a session is not its warm-up.
+  static const double warmupHrrFraction = 0.30;
+  static const int maxWarmupS = 10 * 60;
+  static const double warmupMinMotion = 0.05;
+
   /// Resting-HR fallback when the caller has no nightly RHR.
   static const int defaultRestingHR = 60;
 
@@ -233,8 +332,10 @@ class AutoWorkoutDetector {
     int? restingBpm,
     int? maxBpm,
     List<MotionPoint>? motion,
+    List<StepPoint>? steps,
     List<SavedWorkoutSpan> savedSpans = const [],
     SportClassifier classify = defaultSportClassifier,
+    DetectionFunnel? funnel,
   }) {
     final n = hrTs.length;
     if (n == 0 || maxBpm == null) return const [];
@@ -248,6 +349,54 @@ class AutoWorkoutDetector {
     final hrrFloor = (rhr + hrrFloorFraction * (maxBpm - rhr)).round();
     final floor = math.max(rhr + elevatedMarginBPM, hrrFloor);
 
+    final primary = _pass(
+      ts: ts, bpm: bpm, rhr: rhr, maxBpm: maxBpm, floor: floor,
+      minSustainS: minSustainedMin * 60.0, gaitProof: false,
+      motion: motion, steps: steps, savedSpans: savedSpans,
+      classify: classify, funnel: funnel,
+    );
+    // Second pass: moderate, gait-proven effort — see [moderateHrrFraction].
+    if (steps == null || steps.isEmpty || motion == null || motion.isEmpty) {
+      return primary;
+    }
+    final modFloor = math.max(rhr + moderateMarginBPM,
+        (rhr + moderateHrrFraction * (maxBpm - rhr)).round());
+    if (modFloor >= floor) return primary;
+    final moderate = _pass(
+      ts: ts, bpm: bpm, rhr: rhr, maxBpm: maxBpm, floor: modFloor,
+      minSustainS: moderateMinMin * 60.0, gaitProof: true,
+      motion: motion, steps: steps,
+      // A primary suggestion counts as taken: the moderate pass never
+      // re-suggests (or swallows) a window the primary pass already found.
+      savedSpans: [
+        ...savedSpans,
+        for (final w in primary) SavedWorkoutSpan(w.startSec, w.endSec),
+      ],
+      classify: classify, funnel: funnel,
+    );
+    if (funnel != null) funnel.keptModerate += moderate.length;
+    if (moderate.isEmpty) return primary;
+    return [...primary, ...moderate]
+      ..sort((a, b) => a.startSec.compareTo(b.startSec));
+  }
+
+  /// One detection pass at [floor]. [gaitProof] is the moderate pass: motion
+  /// confirmation without the onset bypass, plus a walking cadence.
+  static List<DetectedWorkout> _pass({
+    required List<int> ts,
+    required List<int> bpm,
+    required int rhr,
+    required int maxBpm,
+    required int floor,
+    required double minSustainS,
+    required bool gaitProof,
+    required List<MotionPoint>? motion,
+    required List<StepPoint>? steps,
+    required List<SavedWorkoutSpan> savedSpans,
+    required SportClassifier classify,
+    required DetectionFunnel? funnel,
+  }) {
+    final n = ts.length;
     // --- 1+2+3: grow sustained spans tolerating brief dips ---
     final spans = <List<int>>[]; // [start, end]
     int? spanStart;
@@ -256,7 +405,7 @@ class AutoWorkoutDetector {
 
     void closeSpan() {
       if (spanStart != null &&
-          (spanEnd - spanStart!).toDouble() >= minSustainedMin * 60.0) {
+          (spanEnd - spanStart!).toDouble() >= minSustainS) {
         spans.add([spanStart!, spanEnd]);
       }
       spanStart = null;
@@ -277,6 +426,7 @@ class AutoWorkoutDetector {
     }
     closeSpan();
 
+    if (funnel != null) funnel.spans += spans.length;
     if (spans.isEmpty) return const [];
 
     // --- 4: merge spans whose gap is strictly < mergeGapS, and bridge a
@@ -333,15 +483,27 @@ class AutoWorkoutDetector {
     final motionSeries =
         (motion == null || motion.isEmpty) ? null : motion;
     final results = <DetectedWorkout>[];
+    if (funnel != null) funnel.windows += merged.length;
+    final motionAt = <int, double>{
+      if (motion != null)
+        for (final p in motion) p.ts: p.intensity,
+    };
     for (final span in merged) {
       final start = span.start, end = span.end;
 
       // A workout is time-bounded — a multi-hour sustained elevation is lifestyle
-      // activity, not a workout to suggest.
-      if ((end - start) > maxWorkoutMin * 60) continue;
+      // activity, not a workout to suggest. Past [maxWorkoutMin] only a window
+      // the wrist was clearly moving through survives (judged below, after the
+      // motion mean exists), and nothing past [maxMotionConfirmedMin].
+      final tooLong = (end - start) > maxWorkoutMin * 60;
+      if ((end - start) > maxMotionConfirmedMin * 60) {
+        funnel?.droppedTooLong++;
+        continue;
+      }
 
       // 6: never re-suggest a window overlapping a saved workout.
       if (savedSpans.any((s) => _overlaps(start, end, s.startSec, s.endSec))) {
+        funnel?.droppedSaved++;
         continue;
       }
 
@@ -350,11 +512,13 @@ class AutoWorkoutDetector {
       // EFFORT subset outside the bridged rests, which the gates judge.
       final winBpm = <int>[];
       var effortSum = 0, effortCnt = 0;
+      var effortSq = 0.0;
       for (var k = 0; k < n; k++) {
         if (ts[k] >= start && ts[k] <= end) {
           winBpm.add(bpm[k]);
           if (!span.inRest(ts[k])) {
             effortSum += bpm[k];
+            effortSq += bpm[k] * bpm[k].toDouble();
             effortCnt++;
           }
         }
@@ -370,25 +534,41 @@ class AutoWorkoutDetector {
       // its two halves used to produce two. With no rests this is the whole
       // window, exactly as before.
       final winMean = effortSum / effortCnt;
-      if (winMean < floor) continue;
+      if (winMean < floor) {
+        funnel?.droppedLowMean++;
+        continue;
+      }
 
       // 5: motion confirmation when a continuous motion series was supplied.
       double? meanMotion;
+      double? motionCv;
       if (motionSeries != null) {
         var sum = 0.0;
+        var sq = 0.0;
         var cnt = 0;
         for (final p in motionSeries) {
           // Same effort-only rule as the HR mean: a sit-down is still.
           if (p.ts >= start && p.ts <= end && !span.inRest(p.ts)) {
             sum += p.intensity;
+            sq += p.intensity * p.intensity;
             cnt++;
           }
+        }
+        if (cnt >= 2 && sum > 0) {
+          final m = sum / cnt;
+          motionCv = math.sqrt(math.max(0.0, sq / cnt - m * m)) / m;
         }
         // No motion sample inside the window is missing evidence, not a still
         // wrist: reading it as 0.0 g failed the gate and dropped the bout,
         // and handed the classifier an intensity nobody measured. Judge the
         // window on HR alone, as with no motion series at all.
         meanMotion = cnt == 0 ? null : sum / cnt;
+        if (gaitProof && (meanMotion == null || meanMotion < motionConfirmMean)) {
+          // The moderate pass has no onset bypass: its bar is low, so the
+          // wrist must have been seen moving.
+          funnel?.droppedLowMotion++;
+          continue;
+        }
         if (meanMotion != null && meanMotion < motionConfirmMean) {
           // Low-motion but a genuine exercise-like onset — see [onsetRiseBpm].
           final preMean =
@@ -398,10 +578,65 @@ class AutoWorkoutDetector {
           if (preMean == null ||
               earlyMean == null ||
               (earlyMean - preMean) < onsetRiseBpm) {
+            funnel?.droppedLowMotion++;
             continue;
           }
         }
       }
+      if (gaitProof && motionSeries == null) {
+        funnel?.droppedLowMotion++;
+        continue;
+      }
+      // Over [maxWorkoutMin]: kept only with the wrist moving throughout.
+      if (tooLong && (meanMotion == null || meanMotion < motionConfirmMean)) {
+        funnel?.droppedTooLong++;
+        continue;
+      }
+
+      // Step cadence over the effort seconds (classifier feature, and the
+      // moderate pass's gait proof).
+      double? stepsPerMin;
+      if (steps != null && steps.isNotEmpty) {
+        var stepSum = 0.0;
+        var covered = 0;
+        for (final p in steps) {
+          if (p.ts >= start && p.ts <= end && !span.inRest(p.ts)) {
+            stepSum += p.steps;
+            covered++;
+          }
+        }
+        if (covered > 0 && covered >= minStepCoverage * effortCnt) {
+          stepsPerMin = stepSum * 60.0 / covered;
+        }
+      }
+      if (gaitProof && (stepsPerMin == null || stepsPerMin < moderateMinSpm)) {
+        funnel?.droppedNoGait++;
+        continue;
+      }
+
+      // Warm-up — see [warmupHrrFraction]. Bounded by the previous
+      // suggestion of this pass and by any saved workout ending before us.
+      int? lowerBound = results.isEmpty ? null : results.last.endSec;
+      for (final sv in savedSpans) {
+        if (sv.endSec < start && (lowerBound == null || sv.endSec > lowerBound)) {
+          lowerBound = sv.endSec;
+        }
+      }
+      final warmFloor = rhr + warmupHrrFraction * (maxBpm - rhr);
+      final k0 = _lowerBound(ts, start);
+      var kWarm = k0;
+      var prevT = k0 < n ? ts[k0] : start;
+      for (var k = k0 - 1; k >= 0; k--) {
+        if (prevT - ts[k] > maxGapS) break;
+        if (lowerBound != null && ts[k] <= lowerBound) break;
+        if (start - ts[k] > maxWarmupS || bpm[k] < warmFloor) break;
+        final m = motionAt[ts[k]];
+        if (m != null && m < warmupMinMotion) break;
+        kWarm = k;
+        prevT = ts[k];
+      }
+      final effStart = kWarm < k0 ? ts[kWarm] : start;
+      if (kWarm < k0) winBpm.insertAll(0, bpm.sublist(kWarm, k0));
 
       var sum = 0;
       var peak = winBpm.first;
@@ -410,23 +645,39 @@ class AutoWorkoutDetector {
         if (v > peak) peak = v;
       }
       final avg = (sum / winBpm.length).round();
-      final durMin = (end - start) ~/ 60;
+      final durMin = (end - effStart) ~/ 60;
 
       // HYBRID SEAM: type the bout. Default classifier returns "detected".
+      // Classifier features over the EFFORT seconds (bridged rests excluded,
+      // as for every gate above).
+      final hrVar = effortSq / effortCnt - winMean * winMean;
+      final hrCv = effortCnt >= 2 && winMean > 0
+          ? math.sqrt(math.max(0.0, hrVar)) / winMean
+          : null;
+      final meanHrr = maxBpm > rhr
+          ? ((winMean - rhr) / (maxBpm - rhr)).clamp(0.0, 1.0).toDouble()
+          : null;
       final bout = WorkoutBout(
-        startSec: start,
+        startSec: effStart,
         endSec: end,
         avgBpm: avg.toDouble(),
         peakBpm: peak.toDouble(),
-        durationS: (end - start).toDouble(),
+        durationS: (end - effStart).toDouble(),
+        meanHrrFraction: meanHrr,
+        hrCv: hrCv,
       );
       final feats = meanMotion == null
           ? null
-          : MotionFeatures(meanIntensity: meanMotion);
+          : MotionFeatures(
+              meanIntensity: meanMotion,
+              intensityCv: motionCv,
+              stepsPerMin: stepsPerMin,
+            );
       final sport = classify(bout, feats);
 
+      funnel?.kept++;
       results.add(DetectedWorkout(
-        startSec: start,
+        startSec: effStart,
         endSec: end,
         avgBpm: avg,
         peakBpm: peak,
@@ -508,8 +759,10 @@ Metric<List<DetectedWorkout>> autoDetectWorkouts({
   int? restingBpm,
   int? maxBpm,
   List<MotionPoint>? motion,
+  List<StepPoint>? steps,
   List<SavedWorkoutSpan> savedSpans = const [],
   SportClassifier classify = defaultSportClassifier,
+  DetectionFunnel? funnel,
 }) {
   if (maxBpm == null) {
     return const Metric<List<DetectedWorkout>>.absent(
@@ -524,8 +777,10 @@ Metric<List<DetectedWorkout>> autoDetectWorkouts({
     restingBpm: restingBpm,
     maxBpm: maxBpm,
     motion: motion,
+    steps: steps,
     savedSpans: savedSpans,
     classify: classify,
+    funnel: funnel,
   );
   return Metric<List<DetectedWorkout>>(
     value: list,

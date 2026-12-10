@@ -14,6 +14,7 @@ import 'state/clock_format.dart';
 import 'state/locale_controller.dart';
 import 'state/prefs.dart';
 import 'sync/personal_server.dart';
+import 'sync/server_compute.dart';
 import 'telemetry/telemetry_service.dart';
 import 'theme/theme_controller.dart';
 import 'theme/theme_switcher.dart';
@@ -111,6 +112,9 @@ class _ProjectFitAppState extends State<ProjectFitApp> with WidgetsBindingObserv
       // Personal Server Mode (owner-only, opt-in, off by default): the same
       // "when due" foreground hook as backups. No network unless enabled.
       unawaited(PersonalServerSync.instance.runPassIfDue());
+      // Hybrid server compute (owner-only): derive asks the owner's server for
+      // the day's workouts and falls back to the phone's own when it can't.
+      ServerCompute.instance ??= ServerCompute();
       // Re-publish the widget snapshot. `has_data` is decided WHEN THE
       // SNAPSHOT IS WRITTEN (WidgetService.push evaluates isStale there), and
       // the widget process never runs Dart — so a snapshot written while fresh

@@ -410,6 +410,25 @@ priority) and notifications 2011/2012 fire 24 h and 3 h before. App Store builds
   WHOOP identity, setting persistence, option hidden without Garmin, repository round trip on a
   synthetic WHOOP + watch day).
 
+## Auto workout detection + server compute F1 (2026-12-10; v0.28.0)
+- Research notes (WHOOP docs, patents US10548513/US10912495, noop/OpenStrap code) are summarised
+  in the comments of `packages/analytics/lib/src/onehz/workout/sport_classifier.dart` and
+  `auto_detect.dart`; noop is PolyForm Noncommercial: read for ideas only, nothing copied.
+- Analytics: `CoarseSportClassifier` (running / walking / cycling / weight_training, else
+  "detected") from band-pedometer cadence, %HRR, HR CV and 1 Hz motion; detector second pass
+  for gait-proven moderate effort (≥ 20 min, ≥ RHR+0.30·HRR, motion + ≥ 70 spm), moving warm-up
+  back-dating, motion-confirmed sessions up to 300 min, `DetectionFunnel`. Tests:
+  `sport_classifier_test.dart`, `auto_detect_moderate_test.dart`. `kAlgoVersion` 116.
+- Not tuned on real labels yet: compare suggestions against the owner's logged workouts and
+  adjust the ramps in `sport_classifier.dart`.
+- Server compute F1: see `docs/SERVER_MIGRATION.md` (phases F2-F6 open) and ARCHITECTURE §7.2.
+  Deployed on victus (`projectfit-compute`, :8772; Funnel `/pfs/v1/compute`).
+- Pre-existing failures seen on 2026-12-10, not caused by this work: analytics `sleep_test`
+  segmentSleep (a)(b)(d) fail on a clean `main` too; app `ios_ask_plist_test` fails with the
+  owner's uncommitted `Info.plist` change.
+- The eight `app_*.arb` files were rewritten by a JSON round-trip when two keys were added: same
+  content, inline objects expanded. Reformat back if the diff noise matters.
+
 ## Personal Server Mode, F0 (owner, 2026-12-08; not released yet)
 - Owner-only, opt-in, off by default: Profile › Your data › Personal server. Old archive buckets
   (`substrate_archive` days, `raw_archive` days by `captured_at`) are uploaded to the owner's own

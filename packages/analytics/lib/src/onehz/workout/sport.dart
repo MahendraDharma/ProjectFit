@@ -22,12 +22,24 @@ class WorkoutBout {
   final double avgBpm;
   final double peakBpm;
   final double durationS;
+
+  /// Mean heart-rate-reserve fraction (0..1) over the effort seconds, or null
+  /// when resting/max HR was not available to place it.
+  final double? meanHrrFraction;
+
+  /// Coefficient of variation (SD / mean) of the effort-second HR. Low = a
+  /// steady effort (run, ride); high = a saw-tooth (sets then rest). Null
+  /// when fewer than two effort samples.
+  final double? hrCv;
+
   const WorkoutBout({
     required this.startSec,
     required this.endSec,
     required this.avgBpm,
     required this.peakBpm,
     required this.durationS,
+    this.meanHrrFraction,
+    this.hrCv,
   });
 }
 
@@ -48,10 +60,25 @@ class MotionFeatures {
   /// Euclidean-norm-minus-one mean over the bout, only from high-rate; else null.
   final double? enmo;
 
+  /// Coefficient of variation of the per-second intensity over the bout — how
+  /// steady (pedalling, a still wrist on a bar) versus bursty (sets, court
+  /// sports) the motion is. An AMPLITUDE statistic, never a frequency: 1 Hz
+  /// cannot resolve gait or pedal cadence. Null with < 2 samples.
+  final double? intensityCv;
+
+  /// Steps per minute from the band's own on-chip pedometer, averaged over the
+  /// effort seconds the counter covered. The band counts steps on its own
+  /// high-rate accelerometer, so this IS a cadence, unlike anything derived
+  /// from the 1 Hz gravity vector. Null when the strap has no pedometer
+  /// (gen4) or the counter covered too little of the bout to say.
+  final double? stepsPerMin;
+
   const MotionFeatures({
     required this.meanIntensity,
     this.cadenceHz,
     this.enmo,
+    this.intensityCv,
+    this.stepsPerMin,
   });
 }
 
