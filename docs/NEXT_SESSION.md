@@ -462,7 +462,14 @@ priority) and notifications 2011/2012 fire 24 h and 3 h before. App Store builds
 - `ios_ask_plist_test` still fails locally because of the owner's uncommitted `app/ios` changes.
 
 ## Open work, in order
-1. Restyle the detail screens to match the v3 Home.
+1. Restyle the detail screens to match Home: checked 2026-12-10 against renders of the gallery
+   cases and of the live Recovery/Sleep screens. The sky hero, tiles, coaching card and Trends
+   already share Home's tokens and ring colours (`recoveryColor`/`sleepColor`/`strainColor`).
+   Done: Recovery no longer draws its old OpenStrap score ring under the sky's ring
+   (`test/detail_hero_dedup_test.dart`). Left on purpose: Sleep's "Total sleep" card, because
+   the sky follows the primary source (WHOOP / Garmin / average) while the card is the band's
+   own night. What remains is an owner call on the hero itself (tinted panel vs Home's neutral
+   cards), not a mismatch.
 2. Garmin account export (the owner requested it; up to 48 h). Run
    `python3 -I tools/garmin_inventory/inventory.py <zip> -o garmin_report.md --json garmin_report.json`
    outside the repo, then plan the Garmin import path (FIT + Apple Health).

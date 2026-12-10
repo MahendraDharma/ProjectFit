@@ -273,6 +273,14 @@ class _ReadinessDetailState extends State<ReadinessDetail> with RevisionReload {
                     )),
             ]);
           }),
+        ] else if (live) ...[
+          // The sky above already carries today's ring and number; a second
+          // ring here said the same score twice. Only the state line, which
+          // the sky does not say, stays.
+          if (recoveryStateLine(d.head, l) case final note?) ...[
+            Text(note, style: F.cap.copyWith(color: p.ink3)),
+            const SizedBox(height: S.x2),
+          ],
         ] else
           Surface(
             child: Column(children: [
