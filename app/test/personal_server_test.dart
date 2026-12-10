@@ -297,7 +297,7 @@ void main() {
         ),
         const PersonalServerConfig(
           enabled: true,
-          baseUrl: 'https://box.tail0000.ts.net', // implied 443: Funnel port
+          baseUrl: 'https://example.com/pfs', // not the owner's .ts.net name
           token: 'synthetic-test-token',
         ),
       ]) {
@@ -596,27 +596,36 @@ void main() {
   });
 
   group('config', () {
-    test('only an explicit, non-Funnel tailnet https port is accepted', () {
-      expect(validatePersonalServerUrl('https://box.tail0000.ts.net:8771'),
-          isNull);
-      expect(validatePersonalServerUrl('https://box.tail0000.ts.net:8771/'),
-          isNull);
+    test('a tailnet port or a Funnel path on the owner\'s .ts.net name is accepted', () {
+      for (final u in [
+        'https://box.tail0000.ts.net:8771',
+        'https://box.tail0000.ts.net:8771/',
+        'https://box.tail0000.ts.net/pfs',
+        'https://box.tail0000.ts.net/pfs/',
+        'https://box.tail0000.ts.net:10000/pfs',
+      ]) {
+        expect(validatePersonalServerUrl(u), isNull, reason: u);
+      }
       expect(validatePersonalServerUrl(''), PersonalServerUrlProblem.empty);
-      expect(validatePersonalServerUrl('http://box.tail0000.ts.net:8771'),
+      expect(validatePersonalServerUrl('http://box.tail0000.ts.net/pfs'),
           PersonalServerUrlProblem.notHttps);
-      expect(validatePersonalServerUrl('https://example.com:8771'),
+      expect(validatePersonalServerUrl('https://example.com/pfs'),
           PersonalServerUrlProblem.notTailnet);
       for (final u in [
-        'https://box.tail0000.ts.net',
-        'https://box.tail0000.ts.net:443',
-        'https://box.tail0000.ts.net:8443',
-        'https://box.tail0000.ts.net:10000',
+        'https://box.tail0000.ts.net/pfs?x=1',
+        'https://box.tail0000.ts.net/pfs#x',
+        'https://me@box.tail0000.ts.net/pfs',
       ]) {
-        expect(validatePersonalServerUrl(u), PersonalServerUrlProblem.funnelPort,
+        expect(validatePersonalServerUrl(u), PersonalServerUrlProblem.extraParts,
             reason: u);
       }
-      expect(validatePersonalServerUrl('https://box.tail0000.ts.net:8771/x'),
-          PersonalServerUrlProblem.hasPath);
+    });
+
+    test('API paths go under the Funnel mount, without a double slash', () {
+      expect(personalServerBase('https://box.tail0000.ts.net/pfs/'),
+          'https://box.tail0000.ts.net/pfs');
+      expect(personalServerBase(' https://box.tail0000.ts.net:8771/ '),
+          'https://box.tail0000.ts.net:8771');
     });
 
     test('the pass interval gate', () {

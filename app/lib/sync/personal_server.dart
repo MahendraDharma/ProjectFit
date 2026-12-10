@@ -10,10 +10,12 @@
 // THE RULES THIS FILE ENFORCES (CLAUDE.md "Health data"):
 //  * Nothing leaves the phone unless the owner switched the mode on AND saved
 //    a server URL AND a token. Off = no network call of any kind.
-//  * The URL must be the owner's tailnet: https, a MagicDNS `*.ts.net` name,
-//    and an explicit port that Tailscale Funnel cannot publish (Funnel only
-//    serves 443, 8443 and 10000 — https://tailscale.com/kb/1223/funnel), so a
-//    public Funnel endpoint cannot be configured by mistake.
+//  * The URL must be the owner's own Tailscale name: https and a MagicDNS
+//    `*.ts.net` host. Either the tailnet-only port (the phone on the tailnet)
+//    or, since 2026-12-10 at the owner's choice, a Tailscale Funnel path
+//    (`https://<machine>.<tailnet>.ts.net/pfs`), so a phone without Tailscale
+//    reaches it over the internet. Every request but /v1/health carries the
+//    bearer token either way; no other host can be configured.
 //  * Bearer token in the platform keychain/keystore (flutter_secure_storage,
 //    first-unlock like CoachConfig), never in SharedPreferences, never logged.
 //  * Logs and the stored "last error" carry counts and error CODES only —
@@ -77,11 +79,7 @@ const Duration _kBlobTimeout = Duration(seconds: 90);
 // ── configuration ────────────────────────────────────────────────────────────
 
 /// Why a server URL is refused, or null when it is acceptable.
-enum PersonalServerUrlProblem { empty, notHttps, notTailnet, funnelPort, hasPath }
-
-/// The Funnel-capable ports (Tailscale KB 1223). A URL on one of them could
-/// be a public endpoint, so it is refused outright.
-const Set<int> kTailscaleFunnelPorts = {443, 8443, 10000};
+enum PersonalServerUrlProblem { empty, notHttps, notTailnet, extraParts }
 
 PersonalServerUrlProblem? validatePersonalServerUrl(String url) {
   final t = url.trim();
@@ -92,17 +90,23 @@ PersonalServerUrlProblem? validatePersonalServerUrl(String url) {
   if (!host.endsWith('.ts.net') || host == '.ts.net') {
     return PersonalServerUrlProblem.notTailnet;
   }
-  // `hasPort` is false for an implied 443 — which is a Funnel port anyway.
-  if (!u.hasPort || kTailscaleFunnelPorts.contains(u.port)) {
-    return PersonalServerUrlProblem.funnelPort;
-  }
-  if ((u.path.isNotEmpty && u.path != '/') ||
-      u.hasQuery ||
-      u.hasFragment ||
-      u.userInfo.isNotEmpty) {
-    return PersonalServerUrlProblem.hasPath;
+  // A path is allowed: a Funnel mount such as `/pfs` is how the server is
+  // reached without Tailscale on the phone.
+  if (u.hasQuery || u.hasFragment || u.userInfo.isNotEmpty) {
+    return PersonalServerUrlProblem.extraParts;
   }
   return null;
+}
+
+/// The address every API path is appended to: scheme, host, port and any
+/// mount path, without a trailing slash.
+String personalServerBase(String url) {
+  final u = Uri.parse(url.trim());
+  var path = u.path;
+  while (path.endsWith('/')) {
+    path = path.substring(0, path.length - 1);
+  }
+  return '${u.origin}$path';
 }
 
 @immutable
@@ -126,7 +130,7 @@ class PersonalServerConfig {
   bool get usable =>
       enabled && hasToken && validatePersonalServerUrl(baseUrl) == null;
 
-  String get origin => Uri.parse(baseUrl.trim()).origin;
+  String get base => personalServerBase(baseUrl);
 }
 
 /// When the last pass ran and how it ended (`error` is a CODE, see
@@ -199,7 +203,8 @@ class DevicePersonalServerSettings implements PersonalServerSettings {
     final sp = await SharedPreferences.getInstance();
     if (baseUrl != null) {
       final prev = sp.getString(kUrl) ?? '';
-      String o(String s) => Uri.tryParse(s.trim())?.origin ?? s.trim();
+      String o(String s) =>
+          validatePersonalServerUrl(s) == null ? personalServerBase(s) : s.trim();
       final originChanged = prev.isNotEmpty && o(prev) != o(baseUrl);
       await sp.setString(kUrl, baseUrl.trim());
       if (originChanged && token == null) token = '';
@@ -281,7 +286,7 @@ class PersonalServerClient {
   Map<String, String> get _auth => {'Authorization': 'Bearer ${config.token}'};
 
   Uri archiveUri(String kind, String deviceId, int key) => Uri.parse(
-    '${config.origin}/v1/archive/$kind/'
+    '${config.base}/v1/archive/$kind/'
     '${Uri.encodeComponent(personalServerWireDevice(deviceId))}/$key',
   );
 
@@ -394,7 +399,7 @@ class PersonalServerClient {
   /// written by the app (a smoke test, a probe) and are left out.
   Future<List<String>> listDevices(String kind) => _guard(() async {
     final r = await _http
-        .get(Uri.parse('${config.origin}/v1/archive/$kind/'), headers: _auth)
+        .get(Uri.parse('${config.base}/v1/archive/$kind/'), headers: _auth)
         .timeout(_kSmallTimeout);
     _check(r);
     // A v1 server has no listing.
@@ -418,7 +423,7 @@ class PersonalServerClient {
         final r = await _http
             .get(
               Uri.parse(
-                '${config.origin}/v1/archive/$kind/'
+                '${config.base}/v1/archive/$kind/'
                 '${Uri.encodeComponent(personalServerWireDevice(deviceId))}/',
               ),
               headers: _auth,
@@ -444,7 +449,7 @@ class PersonalServerClient {
     try {
       final h = await _guard(
         () => _http
-            .get(Uri.parse('${config.origin}/v1/health'))
+            .get(Uri.parse('${config.base}/v1/health'))
             .timeout(_kSmallTimeout),
       );
       if (h.statusCode != 200) return 'http_${h.statusCode}';

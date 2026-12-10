@@ -87,12 +87,8 @@ class _PersonalServerScreenState extends State<PersonalServerScreen> {
           l?.pserverUrlNotHttps ?? 'The address must start with https://',
         PersonalServerUrlProblem.notTailnet =>
           l?.pserverUrlNotTailnet ?? 'Use your tailnet name, ending in .ts.net',
-        PersonalServerUrlProblem.funnelPort =>
-          l?.pserverUrlFunnelPort ??
-              'Write the port out, and not 443, 8443 or 10000: Tailscale '
-                  'Funnel can make those public',
-        PersonalServerUrlProblem.hasPath =>
-          l?.pserverUrlHasPath ?? 'Only the address and port, with no path',
+        PersonalServerUrlProblem.extraParts =>
+          l?.pserverUrlExtraParts ?? 'No ?, # or user name in the address',
       };
 
   String _err(AppLocalizations? l, String code) =>

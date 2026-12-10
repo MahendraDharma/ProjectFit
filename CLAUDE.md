@@ -45,6 +45,8 @@ What these do not change:
   party. The ONE exception (owner decision, 2026-12-08) is the owner-only, opt-in **Personal
   Server Mode** (`app/lib/sync/personal_server.dart`, off by default): it may send archive
   buckets (`substrate_archive` / `raw_archive` days) only to a server the owner runs, over the
-  owner's tailnet (an `https://*.ts.net` address on a port Tailscale Funnel cannot publish —
-  never a public or Funnel endpoint), with bearer-token auth. Nothing else uses that path, and
+  owner's own Tailscale name (an `https://*.ts.net` address: the tailnet-only port, or — owner
+  decision 2026-12-10, so the phone needs no Tailscale app — the Tailscale Funnel path
+  `https://victus.tail05ccdb.ts.net/pfs`, reachable from the internet), always over TLS with
+  bearer-token auth on every request but `/v1/health`. No other host can be configured. Nothing else uses that path, and
   test fixtures, smoke tests and logs use synthetic data only.

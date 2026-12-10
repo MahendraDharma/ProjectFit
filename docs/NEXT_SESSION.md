@@ -439,6 +439,12 @@ priority) and notifications 2011/2012 fire 24 h and 3 h before. App Store builds
   `server.py.bak-20261208`, `test_server.py.bak-20261208`. Synthetic smoke (device `smoke-test`,
   random bytes) passed through the tailnet and left nothing behind. Header names arrive
   case-canonicalized through Tailscale: read them case-insensitively.
+- **Funnel path (owner decision, 2026-12-10)**: the owner did not want the Tailscale app on the
+  phone, so the server is also published at `https://victus.tail05ccdb.ts.net/pfs` (Funnel :443,
+  `tailscale funnel --bg --https=443 --set-path=/pfs http://127.0.0.1:8770`; the mount prefix is
+  stripped). The app now accepts any `https://*.ts.net` URL with an optional path (only `?`, `#`
+  and user info are refused) and appends API paths to `personalServerBase`. Never turn Funnel
+  :443 off wholesale: `/` and `/panel` share it.
 - Still open: a full `.db` backup taken after pruning lacks the pruned buckets until Restore is
   run. Re-deriving archived history (the follow-up `substrate_archive.dart` describes) must call
   `PersonalServerSync.ensureLocal` first.

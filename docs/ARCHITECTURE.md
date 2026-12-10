@@ -95,7 +95,7 @@ atau istilah produk. Aplikasi memakai **nama sendiri** untuk setiap skor (usulan
        ┆ opt-in saja
 ┌──────────────────────── 6. CLOUD OPSIONAL ────────────────────────────────┐
 │ backup terenkripsi end-to-end · info update · telemetri crash (opt-in)    │
-│ Personal Server Mode: arsip ke server milik pemilik di tailnet (§7.1)     │
+│ Personal Server Mode: arsip ke server milik pemilik (tailnet/Funnel §7.1) │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -312,11 +312,14 @@ Disetujui pemilik 2026-12-08. Tujuannya: HP berhenti menyimpan bucket arsip lama
 (`substrate_archive` ±1 MB/hari, retensi 365 hari; `raw_archive` disimpan selamanya), tanpa
 kehilangan apa pun.
 
-- **Hanya ke server milik pemilik**, lewat tailnet-nya: URL wajib `https://<mesin>.<tailnet>.ts.net`
-  dengan port eksplisit yang tidak bisa dipublikasikan Tailscale Funnel (Funnel hanya 443, 8443,
-  10000), jadi endpoint publik/Funnel tidak bisa dipasang. Token bearer di keychain/keystore
+- **Hanya ke server milik pemilik**, lewat nama Tailscale-nya: URL wajib `https://<mesin>.<tailnet>.ts.net`,
+  baik port tailnet-only (`:8771`) maupun, sejak 2026-12-10 atas keputusan pemilik agar HP tidak
+  perlu app Tailscale, jalur Funnel `https://victus.tail05ccdb.ts.net/pfs` yang terjangkau dari
+  internet. Selalu TLS; setiap permintaan kecuali `/v1/health` wajib token bearer (tanpa token → 401).
+  Host lain tidak bisa dipasang. Token bearer di keychain/keystore
   (`flutter_secure_storage`, first-unlock), tidak pernah di log atau di repositori. Server:
-  `projectfit-server` di victus (stdlib Python, 127.0.0.1, `tailscale serve` tailnet-only).
+  `projectfit-server` di victus (stdlib Python, 127.0.0.1; `tailscale serve` di :8771 dan Funnel
+  `/pfs` di :443).
 - **Mati = nol jaringan.** Aktif hanya bila pemilik menyalakannya di Profil › Data › Server pribadi
   dan menyimpan URL + token.
 - **Bucket:** substrate = satu baris `substrate_archive` (kunci `utc_day`, blob persis seperti
