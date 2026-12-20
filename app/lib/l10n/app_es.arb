@@ -2842,5 +2842,9 @@
     "description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."
   },
   "pserverCompute": "Procesar mis datos en este servidor",
-  "pserverComputeNote": "La detección de entrenamientos se ejecuta en tu servidor y la app muestra el resultado. Si no se puede acceder al servidor, este teléfono lo calcula por sí mismo."
+  "pserverComputeNote": "La detección de entrenamientos se ejecuta en tu servidor y la app muestra el resultado. Si no se puede acceder al servidor, este teléfono lo calcula por sí mismo.",
+  "devicesHrBroadcast": "Transmitir pulso",
+  "devicesHrBroadcastSub": "Permite que Strava y los equipos de gimnasio lean tu pulso",
+  "devicesHrBroadcastConnect": "Conéctate a la banda para cambiarlo",
+  "devicesHrBroadcastFailed": "La banda no confirmó el cambio. Mantenla cerca e inténtalo de nuevo."
 }

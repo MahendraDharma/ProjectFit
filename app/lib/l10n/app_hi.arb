@@ -2813,5 +2813,9 @@
     "description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."
   },
   "pserverCompute": "मेरा डेटा इसी सर्वर पर प्रोसेस करें",
-  "pserverComputeNote": "वर्कआउट की पहचान आपके सर्वर पर चलती है और ऐप उसका नतीजा दिखाता है। सर्वर तक न पहुँच पाने पर यह फ़ोन खुद गणना करता है।"
+  "pserverComputeNote": "वर्कआउट की पहचान आपके सर्वर पर चलती है और ऐप उसका नतीजा दिखाता है। सर्वर तक न पहुँच पाने पर यह फ़ोन खुद गणना करता है।",
+  "devicesHrBroadcast": "हृदय गति प्रसारण",
+  "devicesHrBroadcastSub": "Strava और जिम उपकरण आपकी हृदय गति पढ़ सकते हैं",
+  "devicesHrBroadcastConnect": "इसे बदलने के लिए बैंड से कनेक्ट करें",
+  "devicesHrBroadcastFailed": "बैंड ने बदलाव की पुष्टि नहीं की। उसे पास रखें और फिर कोशिश करें।"
 }

@@ -3310,6 +3310,17 @@ class LocalDb {
     );
   }
 
+  /// Whether any route point is filed under [id] (a session or an import).
+  static Future<bool> hasRoutePoints(String id) async {
+    final db = await instance;
+    return (await db.query('workout_route',
+            columns: ['session_id'],
+            where: 'session_id = ?',
+            whereArgs: [id],
+            limit: 1))
+        .isNotEmpty;
+  }
+
   /// Drop one imported workout AND its route. `deleteSession` cannot do this —
   /// these ids are never in `sessions` — so without the cascade here every
   /// lat/lng point of a removed import would stay on disk unreachable.

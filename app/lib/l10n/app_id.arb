@@ -1665,5 +1665,9 @@
     "description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."
   },
   "pserverCompute": "Olah data saya di server ini",
-  "pserverComputeNote": "Deteksi olahraga dijalankan di server Anda dan aplikasi menampilkan hasilnya. Bila server tidak terjangkau, HP ini menghitungnya sendiri."
+  "pserverComputeNote": "Deteksi olahraga dijalankan di server Anda dan aplikasi menampilkan hasilnya. Bila server tidak terjangkau, HP ini menghitungnya sendiri.",
+  "devicesHrBroadcast": "Siaran detak jantung",
+  "devicesHrBroadcastSub": "Strava dan alat gym bisa membaca detak jantungmu",
+  "devicesHrBroadcastConnect": "Sambungkan band untuk mengubahnya",
+  "devicesHrBroadcastFailed": "Band tidak mengonfirmasi perubahan. Dekatkan lalu coba lagi."
 }

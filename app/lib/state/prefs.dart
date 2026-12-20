@@ -130,4 +130,9 @@ class Prefs {
   /// Where displayed day values come from: `whoop` (default), `garmin` or
   /// `average`. Read through `PrimarySourceSetting` (data/source_choice.dart).
   static const String primarySource = 'data.primary_source';
+
+  /// Last known heart-rate broadcast state of one strap. A mirror of the
+  /// strap's own setting, for when it is not connected or (gen4) cannot say.
+  static String hrBroadcastFor(String deviceId) =>
+      'band.hr_broadcast.$deviceId';
 }

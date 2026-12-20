@@ -1849,6 +1849,13 @@ class _DeviceDetailState extends State<DeviceDetail> {
       forecast: _forecast,
       onFind: app?.buzzBand,
       onRawCapture: s.isBand ? () => goto(c, const RawCaptureScreen()) : null,
+      hrBroadcast: app != null && (s.family == 'gen4' || s.family == 'gen5')
+          ? app.hrBroadcastEnabled
+          : null,
+      hrBroadcastBusy: app?.hrBroadcastBusy ?? false,
+      onHrBroadcast: app != null && app.isConnected && !app.hrBroadcastBusy
+          ? () => _toggleHrBroadcast(c, app)
+          : null,
       onNightSpo2: s.isBand ? () => goto(c, const NightSpo2Screen()) : null,
       liveHr: s.isBand ? app?.liveHr : null,
       onRename: (app != null && app.isConnected)
@@ -2178,6 +2185,17 @@ Future<void> _renameBand(BuildContext c, AppState app, String current) async {
   }
 }
 
+/// Flip the strap's heart-rate broadcast. Success shows on the row itself.
+Future<void> _toggleHrBroadcast(BuildContext c, AppState app) async {
+  final messenger = ScaffoldMessenger.maybeOf(c);
+  final l = AppLocalizations.of(c);
+  if (await app.setHrBroadcast(!app.hrBroadcastEnabled)) return;
+  Toast.error(
+      messenger,
+      l?.devicesHrBroadcastFailed ??
+          'The band did not confirm the change. Keep it close and try again.');
+}
+
 /// Forgetting a band is destructive — it ends the only connection to the one
 /// sensor in the app that measures anything continuously — and it used to
 /// happen on a single tap with no confirmation, leaving this screen still
@@ -2218,6 +2236,14 @@ class DeviceDetailView extends StatelessWidget {
   final VoidCallback? onRawCapture;
   final VoidCallback? onNightSpo2;
 
+  /// Turns the strap's heart-rate broadcast on or off. Null greys the row out
+  /// (no link, or a change still waiting for the strap).
+  final VoidCallback? onHrBroadcast;
+
+  /// Null hides the row: not a WHOOP strap.
+  final bool? hrBroadcast;
+  final bool hrBroadcastBusy;
+
   /// The beat arriving right now, or null when nothing fresh is streaming.
   /// Passed IN rather than read from a provider here: this view is rendered in
   /// tests with no Provider above it, which is the point of it being a view.
@@ -2253,6 +2279,9 @@ class DeviceDetailView extends StatelessWidget {
       this.onFind,
       this.onRawCapture,
       this.onNightSpo2,
+      this.onHrBroadcast,
+      this.hrBroadcast,
+      this.hrBroadcastBusy = false,
       this.onForget,
       this.onSync,
       this.onRename,
@@ -2547,6 +2576,24 @@ class DeviceDetailView extends StatelessWidget {
                             sub: l?.nightSpo2RowSub ??
                                 'Experimental: red/IR light each night, calibrated with Garmin',
                             onTap: onNightSpo2),
+                      ],
+                      if (hrBroadcast case final on?) ...[
+                        Divider(color: p.line, height: 1),
+                        SetRow(LucideIcons.radio, C.red,
+                            l?.devicesHrBroadcast ?? 'Heart rate broadcast',
+                            value: hrBroadcastBusy
+                                ? '…'
+                                : on
+                                    ? (l?.stateOn ?? 'On')
+                                    : (l?.stateOff ?? 'Off'),
+                            sub: onHrBroadcast == null && !hrBroadcastBusy
+                                ? (l?.devicesHrBroadcastConnect ??
+                                    'Connect to the band to change it')
+                                : (l?.devicesHrBroadcastSub ??
+                                    'Lets Strava and gym equipment read your '
+                                        'heart rate'),
+                            chevron: false,
+                            onTap: onHrBroadcast),
                       ],
                       if (onFind != null) ...[
                         Divider(color: p.line, height: 1),

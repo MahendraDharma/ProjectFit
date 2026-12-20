@@ -2813,5 +2813,9 @@
     "description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."
   },
   "pserverCompute": "在此服务器上处理我的数据",
-  "pserverComputeNote": "运动检测在你的服务器上运行，应用显示其结果。服务器无法访问时，由这部手机自行计算。"
+  "pserverComputeNote": "运动检测在你的服务器上运行，应用显示其结果。服务器无法访问时，由这部手机自行计算。",
+  "devicesHrBroadcast": "心率广播",
+  "devicesHrBroadcastSub": "让 Strava 和健身器材读取你的心率",
+  "devicesHrBroadcastConnect": "连接手环后才能更改",
+  "devicesHrBroadcastFailed": "手环未确认更改。请将其靠近后重试。"
 }

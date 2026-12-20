@@ -444,6 +444,10 @@ class DeviceState {
   /// until one arrives, and on a band whose HELLO does not carry it.
   String? firmware;
 
+  /// Whether the strap is broadcasting heart rate over the standard Bluetooth
+  /// service (0x180D). Null when the band has not said on this link.
+  bool? hrBroadcast;
+
   DeviceState({this.connection = 'disconnected'});
 
   /// Back to "no band has ever connected this process".
@@ -472,6 +476,7 @@ class DeviceState {
     strapName = null;
     generation = null;
     firmware = null;
+    hrBroadcast = null;
     connection = 'disconnected';
     standardHrFallback = false;
     needsRepairGuide = false;

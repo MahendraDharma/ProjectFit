@@ -2938,5 +2938,9 @@
     "description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."
   },
   "pserverCompute": "Meine Daten auf diesem Server verarbeiten",
-  "pserverComputeNote": "Die Trainingserkennung läuft auf deinem Server und die App zeigt das Ergebnis. Ist der Server nicht erreichbar, rechnet dieses Telefon selbst."
+  "pserverComputeNote": "Die Trainingserkennung läuft auf deinem Server und die App zeigt das Ergebnis. Ist der Server nicht erreichbar, rechnet dieses Telefon selbst.",
+  "devicesHrBroadcast": "Herzfrequenz senden",
+  "devicesHrBroadcastSub": "Strava und Fitnessgeräte können deine Herzfrequenz lesen",
+  "devicesHrBroadcastConnect": "Zum Ändern mit dem Band verbinden",
+  "devicesHrBroadcastFailed": "Das Band hat die Änderung nicht bestätigt. Halte es in der Nähe und versuche es erneut."
 }

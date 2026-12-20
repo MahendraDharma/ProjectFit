@@ -17421,5 +17421,21 @@
   },
   "@pserverComputeNote": {
     "description": "Note under the pserverCompute switch."
+  },
+  "devicesHrBroadcast": "Heart rate broadcast",
+  "@devicesHrBroadcast": {
+    "description": "Devices: row that turns the strap's standard Bluetooth heart-rate broadcast on or off."
+  },
+  "devicesHrBroadcastSub": "Lets Strava and gym equipment read your heart rate",
+  "@devicesHrBroadcastSub": {
+    "description": "Row sub."
+  },
+  "devicesHrBroadcastConnect": "Connect to the band to change it",
+  "@devicesHrBroadcastConnect": {
+    "description": "Row sub while the band is not connected."
+  },
+  "devicesHrBroadcastFailed": "The band did not confirm the change. Keep it close and try again.",
+  "@devicesHrBroadcastFailed": {
+    "description": "Snackbar: the strap did not confirm the broadcast change."
   }
 }

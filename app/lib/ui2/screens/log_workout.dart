@@ -38,9 +38,8 @@ import '../../models/activity_suggestion.dart';
 import 'detected_activities.dart';
 import '../../data/db.dart';
 import '../../data/journal_fields.dart' show formatMinuteOfDay;
-import '../../data/local_repository.dart';
 import '../../health/health_export.dart';
-import '../../health/health_workout_import.dart' show rememberDeletedUuid;
+import '../../health/imported_workout_score.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/date_text.dart';
 import '../../state/app_state.dart';
@@ -557,29 +556,6 @@ AppState? appOf(BuildContext c) {
   } catch (_) {
     return null;
   }
-}
-
-/// Settle a scoring save against the import it was opened from (#325).
-///
-/// Only a SCORED session supersedes the import. The heart-rate check runs
-/// before the form opens, so a retimed window (or samples pruned meanwhile)
-/// can still save unscored; that copy carries less than the import, so it is
-/// removed and the import kept. False when that happened.
-Future<bool> replaceImportWithScored(
-    LocalRepository repo, String uuid, Map<String, dynamic> saved) async {
-  final id = saved['workout_id'] as String;
-  if (saved['unscored'] == true) {
-    await repo.deleteWorkout(id);
-    return false;
-  }
-  // Superseded first: a tombstone left by a failed supersede would have the
-  // next import pass delete an import that is still the only copy. The other
-  // order's failure only re-imports it beside the scored session.
-  await LocalDb.supersedeImportedWorkout(uuid, id);
-  // The original already sits in the health store; exporting ours too would
-  // put the same workout there twice.
-  await rememberDeletedUuid(uuid);
-  return true;
 }
 
 /// Tapping an imported workout (#325): score its window from the band's own

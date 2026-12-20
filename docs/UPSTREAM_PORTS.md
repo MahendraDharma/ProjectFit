@@ -192,6 +192,7 @@ December fixes:
 | `710784d5` | feat(today): serve last night's resting HR and HRV provisionally while it settles |  |
 | `1641e316` | fix(home): show today's provisional sleep before the night settles | adapted to our Home ring card |
 | `b3e4b660` | alarm: option to buzz again if heart rate settles back to sleep after it fires |  |
+| `1ac1b963` | Add WHOOP Heart Rate Broadcast toggle in Settings | adapted: the switch sits on the band's own page |
 
 ## Looked at and not taken
 

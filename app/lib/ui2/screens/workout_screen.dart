@@ -821,8 +821,14 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
       final on = await AutoWorkoutImport.isEnabled();
       if (!mounted) return;
       setState(() => _autoImport = on);
-      if (on) unawaited(AutoWorkoutImport.maybeRun());
+      if (on) unawaited(_autoImportAndScore());
     }();
+  }
+
+  Future<void> _autoImportAndScore() async {
+    final app = context.read<AppState>();
+    await AutoWorkoutImport.maybeRun();
+    await app.scoreStravaImports();
   }
 
   Future<void> _setAutoImport(bool v) async {
@@ -830,7 +836,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     await AutoWorkoutImport.setEnabled(v);
     // Silent by design: the tick only arms the hourly sweep. The refresh
     // icon beside it is what asks for access.
-    if (v) unawaited(AutoWorkoutImport.maybeRun());
+    if (v) unawaited(_autoImportAndScore());
   }
 
   /// Read the store, then reload the tab so the new rows are in the list the
@@ -880,6 +886,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
       // as an error, so marking a zero-row read as done would put "Refresh" on
       // the button for someone who said no.
       await markImported(HealthImport.workouts);
+      if (!mounted) return;
+      await context.read<AppState>().scoreStravaImports();
       if (!mounted) return;
       final loc = AppLocalizations.of(context);
       final route = !res.routesSupported

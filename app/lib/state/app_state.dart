@@ -107,6 +107,7 @@ import '../notify/notification_prefs.dart';
 import '../gestures/gesture_settings.dart';
 import '../health/auto_workout_import.dart';
 import '../health/health_readings_import.dart';
+import '../health/imported_workout_score.dart';
 import '../sync/full_sync.dart';
 import '../health/health_export.dart';
 import '../health/phone_pedometer.dart';
@@ -1823,6 +1824,7 @@ class AppState extends ChangeNotifier {
     // Same wiring, second notify-class sensor: PMD readings otherwise never
     // reach liveHr/the live trace at all (arm/disarm alone don't feed it).
     PolarPmdLink.instance.reading.addListener(_onPmdReading);
+    insightsRevision.addListener(() => unawaited(scoreStravaImports()));
     _initDone = _init();
     unawaited(nightOptics.start());
     // Notification taps → request a tab switch (the shell listens to navRequest).
@@ -2237,7 +2239,7 @@ class AppState extends ChangeNotifier {
       // permission + a 1 h throttle — see AutoWorkoutImport). Foreground
       // cadence is the trigger: workouts are not live data, and this never
       // prompts.
-      unawaited(AutoWorkoutImport.maybeRun());
+      unawaited(AutoWorkoutImport.maybeRun().then((_) => scoreStravaImports()));
       // Vitals other devices put in Health (Garmin, a watch): display-only,
       // once the user has said yes on a tap, at most hourly, never prompting.
       unawaited(HealthReadingsImporter.maybeRun().then((n) {
@@ -4480,6 +4482,12 @@ class AppState extends ChangeNotifier {
         Prefs.setString(_kStrapName, nm);
       }
     }
+    if (s.hrBroadcast case final on?) {
+      final key = _hrBroadcastPrefKey;
+      if (key != null && Prefs.getBool(key, false) != on) {
+        Prefs.setBool(key, on);
+      }
+    }
     // Battery-low / charging OS notifications (edge-triggered + de-duped inside).
     _deviceAlerts.onDeviceState(
       batteryPct: s.batteryPct,
@@ -5386,6 +5394,45 @@ class AppState extends ChangeNotifier {
     device.strapName = name; // optimistic
     await engine.getStrapName();
     notifyListeners();
+  }
+
+  /// Put the band's heart rate behind runs recorded in Strava. Runs after an
+  /// import and whenever new data lands, since either can be the last piece.
+  Future<void> scoreStravaImports() async {
+    final r = repo;
+    if (r == null || _resetting) return;
+    if (await autoScoreStravaImports(r) > 0) bumpInsights();
+  }
+
+  bool _hrBroadcastBusy = false;
+  bool get hrBroadcastBusy => _hrBroadcastBusy;
+
+  String? get _hrBroadcastPrefKey {
+    final own = paired?.remoteId ?? '';
+    final id = own.isNotEmpty ? own : (device.address ?? '');
+    return id.isEmpty ? null : Prefs.hrBroadcastFor(id);
+  }
+
+  /// The strap's own answer when it gave one on this link, else the last known.
+  bool get hrBroadcastEnabled {
+    final live = device.hrBroadcast;
+    if (live != null) return live;
+    final key = _hrBroadcastPrefKey;
+    return key != null && Prefs.getBool(key, false);
+  }
+
+  /// Turn the strap's heart-rate broadcast on or off. True only when the strap
+  /// confirmed; [_onEngineState] mirrors the new state into preferences.
+  Future<bool> setHrBroadcast(bool enabled) async {
+    if (!isConnected || _hrBroadcastBusy) return false;
+    _hrBroadcastBusy = true;
+    notifyListeners();
+    try {
+      return await engine.setHrBroadcast(enabled);
+    } finally {
+      _hrBroadcastBusy = false;
+      notifyListeners();
+    }
   }
 
   // ── session: drain history, go live, stay connected ──────────────────────────

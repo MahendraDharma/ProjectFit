@@ -2602,6 +2602,11 @@ class BleEngine {
       state.batteryPackPct = null;
       _batteryPackEventTs = null;
     }
+    // Another app can change it while this one is away, so off the link the
+    // remembered preference answers instead.
+    if (p == BleConnState.idle || p == BleConnState.error) {
+      state.hrBroadcast = null;
+    }
     onState(state);
   }
 
@@ -6088,6 +6093,7 @@ class BleEngine {
         if (h.batteryPct != null) state.batteryPct = h.batteryPct!.toDouble();
         state.charging = h.charging;
         state.wristOn = h.wristOn;
+        state.hrBroadcast = h.hrBroadcast;
         state.firmware = h.firmwareVersion;
         onState(state);
         unawaited(LocalDb.noteBandFirmware(h.firmwareVersion));
@@ -8647,6 +8653,52 @@ class BleEngine {
       payload,
     );
     _log('SET_ADVERTISING_NAME → "$name"');
+  }
+
+  /// True when the live connection is a WHOOP strap (gen4 or gen5/MG).
+  bool get isWhoopLink {
+    final s = _session;
+    if (s == null || !s.connected || s.closing) return false;
+    return {kWhoopGen4.id, kWhoopGen5.id}.contains(s.entry.id);
+  }
+
+  /// Turn the strap's heart-rate broadcast (the standard Bluetooth Heart Rate
+  /// Service, 0x180D) on or off, so Strava or gym equipment can read it. The
+  /// body is the bare state byte on both generations. Ported from
+  /// OpenStrap/edge (see docs/UPSTREAM_PORTS.md).
+  ///
+  /// SET_GENERIC_HR_PROFILE is in `dangerousCmds` because the strap keeps the
+  /// setting across a reboot. This is the second audited `allowDangerous`: it
+  /// is sent only from a user's tap, and the same tap turns it off again.
+  ///
+  /// True only once the strap itself confirmed.
+  Future<bool> setHrBroadcast(
+    bool enabled, {
+    Duration timeout = CommandAwaiter.defaultTimeout,
+  }) async {
+    final session = _session;
+    if (session == null || !isWhoopLink) return false;
+    final seq = _seq.nextLive();
+    final pending =
+        _awaiter.register(seq, Cmd.setGenericHrProfile, timeout: timeout);
+    final frame = buildCommand(seq, Cmd.setGenericHrProfile,
+        [enabled ? 0x01 : 0x00], session.band);
+    if (!await _write(frame, owner: session, allowDangerous: true)) {
+      pending.cancel();
+      _log('SET_GENERIC_HR_PROFILE($enabled) write failed.');
+      return false;
+    }
+    final r = await pending.response;
+    if (r == null || r.status != CommandAwaiter.statusSuccess) {
+      _log('SET_GENERIC_HR_PROFILE($enabled) not confirmed '
+          '(status=${r?.status ?? 'timeout'}).');
+      return false;
+    }
+    if (!identical(_session, session) || !session.connected) return false;
+    state.hrBroadcast = enabled;
+    onState(state);
+    _log('SET_GENERIC_HR_PROFILE → ${enabled ? 'on' : 'off'}');
+    return true;
   }
 
   // main's throttled poll (a raw send here was 2,880 round-trips a day), and

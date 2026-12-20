@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:projectfit/data/db.dart';
 import 'package:projectfit/data/local_repository.dart';
+import 'package:projectfit/health/imported_workout_score.dart';
 import 'package:projectfit/ui2/activity/catalogue.dart';
 import 'package:projectfit/ui2/screens/log_workout.dart';
 import 'package:path/path.dart' as p;

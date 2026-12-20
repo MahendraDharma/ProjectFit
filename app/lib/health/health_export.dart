@@ -31,6 +31,7 @@ import '../data/db.dart';
 import '../data/series_codec.dart';
 import 'health_heart_rate_batch.dart';
 import 'health_sleep_session.dart';
+import 'imported_workout_score.dart' show scoredImportSessionIds;
 
 /// What we can do with the health store right now.
 enum HealthLinkState {
@@ -1529,6 +1530,11 @@ class HealthExporter {
     final st = (r['start_ts'] as num?)?.toInt();
     final en = (r['end_ts'] as num?)?.toInt();
     if (st == null || en == null || en <= st) {
+      return null; // skip, not a failure
+    }
+    // Scored from an import: the app that recorded it already wrote this
+    // workout to the store.
+    if ((await scoredImportSessionIds()).contains(r['id'])) {
       return null; // skip, not a failure
     }
     try {

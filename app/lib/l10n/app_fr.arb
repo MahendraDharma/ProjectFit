@@ -2813,5 +2813,9 @@
     "description": "Devices: renaming the band failed (the write to the band did not get through). Replaces a message that showed the raw error."
   },
   "pserverCompute": "Traiter mes données sur ce serveur",
-  "pserverComputeNote": "La détection des entraînements s'exécute sur ton serveur et l'app affiche le résultat. Si le serveur est injoignable, ce téléphone fait le calcul lui-même."
+  "pserverComputeNote": "La détection des entraînements s'exécute sur ton serveur et l'app affiche le résultat. Si le serveur est injoignable, ce téléphone fait le calcul lui-même.",
+  "devicesHrBroadcast": "Diffusion du pouls",
+  "devicesHrBroadcastSub": "Permet à Strava et aux appareils de sport de lire votre pouls",
+  "devicesHrBroadcastConnect": "Connectez le bracelet pour modifier ce réglage",
+  "devicesHrBroadcastFailed": "Le bracelet n’a pas confirmé la modification. Gardez-le à proximité et réessayez."
 }
